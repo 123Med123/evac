@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '../a11y/i18n';
 
 /**
  * A step-by-step "How to play" guide with one picture and one short sentence per step. Works with the
@@ -16,6 +17,7 @@ const STEPS: { art: string; text: string; alt: string }[] = [
 ];
 
 export function HowTo({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const [i, setI] = useState(0);
   const nextRef = useRef<HTMLButtonElement>(null);
   const closeNow = useRef(onClose);
@@ -39,28 +41,28 @@ export function HowTo({ onClose }: { onClose: () => void }) {
   return (
     <div className="a11y-backdrop">
       <div className="a11y-panel howto-panel" role="dialog" aria-modal="true" aria-label="How to play">
-        <h2>How to play</h2>
+        <h2>{t('howto.title')}</h2>
         <p className="howto-count" aria-live="polite">
-          Step {i + 1} of {STEPS.length}
+          {t('howto.progress', { n: i + 1 })}
         </p>
         <img className="howto-art" src={`${import.meta.env.BASE_URL}art/${step.art}.svg`} alt={step.alt} width={800} height={500} />
-        <p className="howto-text">{step.text}</p>
+        <p className="howto-text">{t(`howto.step${i + 1}`)}</p>
         <div className="account-actions">
           <button type="button" onClick={() => setI((v) => Math.max(0, v - 1))} disabled={i === 0}>
-            Back
+            {t('howto.back')}
           </button>
           {last ? (
             <button ref={nextRef} type="button" className="easy-primary" onClick={onClose}>
-              Start playing
+              {t('howto.start')}
             </button>
           ) : (
             <button ref={nextRef} type="button" className="easy-primary" onClick={() => setI((v) => v + 1)}>
-              Next step
+              {t('howto.next')}
             </button>
           )}
           {!last && (
             <button type="button" onClick={onClose}>
-              Skip guide
+              {t('howto.skip')}
             </button>
           )}
         </div>

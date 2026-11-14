@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { BagItem, BagResult } from '../contracts';
-import { EASY_TEXT } from '../a11y/easyText';
-import { say } from '../a11y/voice';
+import { useT } from '../a11y/i18n';
+import { speakKey } from '../a11y/voice';
 
 /**
  * Easy mode go-bag: the same items as the standard bag, but with no timer. Big tick cards, plain words.
@@ -14,9 +14,14 @@ interface Props {
 }
 
 export function EasyBag({ items, placeName, onDone }: Props) {
+  const t = useT();
+  const tx = (key: string, fallback: string) => {
+    const v = t(key);
+    return v === key ? fallback : v;
+  };
   const [packed, setPacked] = useState<Set<string>>(new Set());
   useEffect(() => {
-    say(`${EASY_TEXT.bagTitle}. ${EASY_TEXT.bagIntro}`);
+    speakKey('pack_now', 'bag.intro');
   }, []);
 
   const toggle = (id: string) =>
@@ -33,8 +38,10 @@ export function EasyBag({ items, placeName, onDone }: Props) {
     <main className="easy-bag" aria-label="Pack your go-bag">
       <header>
         <p className="easy-kicker">{placeName}</p>
-        <h1>{EASY_TEXT.bagTitle}</h1>
-        <p className="easy-lead">{EASY_TEXT.bagIntro}</p>
+        <h1>{t('bag.title')}</h1>
+        <p className="easy-lead">
+          {t('bag.intro')} {t('bag.noTimer')}
+        </p>
       </header>
       <ul className="easy-bag-list">
         {items.map((it) => {
@@ -46,8 +53,8 @@ export function EasyBag({ items, placeName, onDone }: Props) {
                   {it.emoji}
                 </span>
                 <span className="easy-bag-text">
-                  <strong>{it.label}</strong>
-                  <span>{it.why}</span>
+                  <strong>{tx(`bag.item.${it.id}.name`, it.label)}</strong>
+                  <span>{tx(`bag.item.${it.id}.why`, it.why)}</span>
                 </span>
                 <span className="easy-bag-tick" aria-hidden>
                   {on ? '✓' : ''}
@@ -66,7 +73,7 @@ export function EasyBag({ items, placeName, onDone }: Props) {
           className="easy-primary"
           onClick={() => onDone({ packedIds: [...packed], delaySeconds: items.filter((i) => packed.has(i.id)).reduce((s, i) => s + i.seconds, 0) })}
         >
-          {EASY_TEXT.bagReady}
+          {t('bag.done')}
         </button>
       </footer>
     </main>

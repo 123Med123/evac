@@ -55,6 +55,12 @@ npm run release        # builds the game and assembles release/evac-offline/
 
 Zip `release/evac-offline` and hand it over. On any computer: install Node.js once, then double-click `start.bat` (Windows) or run `sh start.command` (Mac/Linux). It serves the game on http://localhost:5180 with no internet. `npm run offline` does the same from this source folder after `npm run build`. A test (`src/offline.test.ts`) guards that nothing the game needs loads from the internet.
 
+## Languages, voice and credits for Easy mode
+
+Easy mode can be switched to Hindi, Telugu, Tamil, Bengali, Marathi, Gujarati, Kannada, Malayalam, Urdu or Spanish (Comfort settings, Language). The text lives in public/locales/simple/ (one flat JSON file per language, all with the same keys as English). **These translations are drafts that native speakers have not yet reviewed**; the settings screen says so, and the safety lines (floodwater, slow down, car health) should be checked first. Urdu switches the page to right-to-left. Every spoken line also appears as a caption.
+
+Spoken help uses 25 recorded English clips (public/audio/voice/en, listed in manifest.json); other languages use the computer's own voices. Credits: English clips were synthesised with the SLT voice of CMU Flite (permissive licence, see https://github.com/festvox/flite/blob/master/COPYING); fonts are Atkinson Hyperlegible Next and Noto Sans (SIL Open Font Licence 1.1, licence files in src/a11y/fonts); sound cues, illustrations and thumbnails are original Evac work (cues are CC0); map data (c) OpenStreetMap contributors, elevation from Mapzen Terrain Tiles.
+
 ## Score and high scores
 
 `src/game/scoring.ts` turns a run into named parts (distance, reaching a shelter, people rescued, go-bag choices, car condition, crashes) and the results screen shows each one. Scores are saved on the results screen with a name, and the **High scores** table (per mode) lets you rename or delete an entry.

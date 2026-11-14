@@ -7,10 +7,10 @@ import { EvacRenderer } from '../render/scene';
 import { NEVER, type World } from '../world/build';
 import { levelAt } from '../world/flood';
 import { bestRoute } from '../world/route';
-import { EASY_TEXT } from '../a11y/easyText';
+import { t } from '../a11y/i18n';
 import { TEXT_SCALES, getSettings, setSettings } from '../a11y/settings';
 import { playCue } from '../a11y/cues';
-import { say, stopSpeaking } from '../a11y/voice';
+import { say, speakKey, stopSpeaking } from '../a11y/voice';
 import { A11yPanel } from '../screens/A11yPanel';
 import { EasyHud } from './EasyHud';
 import type { Arrow } from '../game/assist';
@@ -111,7 +111,7 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
   themeRef.current = theme;
 
   useEffect(() => {
-    if (easy) say(`${EASY_TEXT.introTitle}. ${EASY_TEXT.driveStart}`);
+    if (easy) say(`${t('drive.intro.title')}. ${t('drive.intro.body')}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -156,6 +156,10 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
       pausedRef.current = !pausedRef.current;
       setPaused(pausedRef.current);
       sound.setPaused(pausedRef.current);
+      if (easy) {
+        if (pausedRef.current) speakKey('paused', 'drive.paused.title');
+        else speakKey('resumed', 'drive.paused.resume');
+      }
       keys.clear();
       last = performance.now();
     };
@@ -269,17 +273,17 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
           }
           if (ev.crash) sound.bump();
           if (easy) {
-            if (ev.pickedUp) say(EASY_TEXT.pickedUp);
+            if (ev.pickedUp) speakKey('person_aboard', 'drive.goal.deliver');
             if (ev.delivered) {
               playCue('success');
-              say(EASY_TEXT.delivered);
+              speakKey('rescue_done', 'drive.arrived');
             } else if (ev.arrived) {
               playCue('arrive');
-              say(EASY_TEXT.arrived);
+              speakKey('arrived_safe', 'drive.arrived');
             }
             if (ev.crash) {
               playCue('error');
-              say(EASY_TEXT.bump);
+              speakKey('crash', 'drive.crash');
             }
           }
           if (ev.pickedUp) sound.pickup();
@@ -479,8 +483,8 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
       {intro && (
         <div className="drive-intro">
           <p className="hud-label">{world.name}</p>
-          <h1>{easy ? EASY_TEXT.introTitle : 'Get to the green beacon.'}</h1>
-          {easy && <p>{EASY_TEXT.driveStart}</p>}
+          <h1>{easy ? t('drive.intro.title') : 'Get to the green beacon.'}</h1>
+          {easy && <p>{t('drive.intro.body')}</p>}
           <p>
             Nearest shelter: <strong>{target?.name ?? 'high ground'}</strong>. Floodwater damages your car. Then keep rescuing people (orange) for points.
           </p>

@@ -1,0 +1,202 @@
+[
+  {
+    "lang": "en",
+    "key": "welcome",
+    "file": "en/welcome.ogg",
+    "text": "Welcome to Evac.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "how_to_start",
+    "file": "en/how_to_start.ogg",
+    "text": "Choose Easy mode to begin.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "pack_now",
+    "file": "en/pack_now.ogg",
+    "text": "Choose what to pack.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "bag_done",
+    "file": "en/bag_done.ogg",
+    "text": "Your bag is ready.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "leaving_home",
+    "file": "en/leaving_home.ogg",
+    "text": "Hold Go to move.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "turn_left",
+    "file": "en/turn_left.ogg",
+    "text": "Turn left.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "turn_right",
+    "file": "en/turn_right.ogg",
+    "text": "Turn right.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "go_straight",
+    "file": "en/go_straight.ogg",
+    "text": "Go straight.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "turn_around",
+    "file": "en/turn_around.ogg",
+    "text": "Turn around.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "slow_down",
+    "file": "en/slow_down.ogg",
+    "text": "Slow down.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "water_ahead",
+    "file": "en/water_ahead.ogg",
+    "text": "Stop. Floodwater is ahead.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "water_deep_stop",
+    "file": "en/water_deep_stop.ogg",
+    "text": "Turn around. Never drive through floodwater.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "pickup_here",
+    "file": "en/pickup_here.ogg",
+    "text": "Stop here to give them a ride.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "person_aboard",
+    "file": "en/person_aboard.ogg",
+    "text": "Your passenger is in the car.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "shelter_ahead",
+    "file": "en/shelter_ahead.ogg",
+    "text": "The shelter is ahead.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "arrived_safe",
+    "file": "en/arrived_safe.ogg",
+    "text": "You reached the shelter.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "rescue_done",
+    "file": "en/rescue_done.ogg",
+    "text": "Your passenger reached the shelter.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "health_low",
+    "file": "en/health_low.ogg",
+    "text": "Your car has little health left.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "crash",
+    "file": "en/crash.ogg",
+    "text": "You hit something.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "paused",
+    "file": "en/paused.ogg",
+    "text": "Game paused.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "resumed",
+    "file": "en/resumed.ogg",
+    "text": "Game resumed.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "game_over",
+    "file": "en/game_over.ogg",
+    "text": "This round has ended.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "well_done",
+    "file": "en/well_done.ogg",
+    "text": "Well done.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "saved_score",
+    "file": "en/saved_score.ogg",
+    "text": "Your score is saved.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  },
+  {
+    "lang": "en",
+    "key": "offline_ok",
+    "file": "en/offline_ok.ogg",
+    "text": "You can still play offline.",
+    "licence": "Original Evac script and generated clip. CMU Flite attribution in LICENCES.md.",
+    "voice": "CMU Flite slt (US English)"
+  }
+]

@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { Arrow } from '../game/assist';
-import { ARROW_TEXT, CLOCK, EASY_TEXT, distanceText, goalText } from '../a11y/easyText';
+import { CLOCK, EASY_TEXT } from '../a11y/easyText';
 import { playCue } from '../a11y/cues';
-import { say } from '../a11y/voice';
+import { useT } from '../a11y/i18n';
+import { onCaption, say, speakKey } from '../a11y/voice';
 
 /**
  * The Easy mode drive screen overlay: one big arrow, one plain sentence, two huge buttons.
@@ -58,29 +59,77 @@ function ArrowGlyph({ arrow }: { arrow: Arrow }) {
 }
 
 export function EasyHud({ data, shelterName, helpOpen, onGo, onStop, onPause, onHelp }: Props) {
+  const t = useT();
   const { arrow } = data;
   const hp = Math.max(0, data.health / data.maxHealth);
-  const line = data.noRoad ? EASY_TEXT.noRoad : !data.going && arrow === 'none' ? EASY_TEXT.waiting : ARROW_TEXT[arrow];
+  const chasing = !!data.mission && !data.mission.aboard;
+  const goal = !data.mission ? t('drive.goal.shelter') : data.mission.aboard ? t('drive.goal.deliver') : t('drive.goal.pickup');
+  const arrowText: Record<Arrow, string> = {
+    straight: t('drive.turn.straight'),
+    left: t('drive.turn.left'),
+    right: t('drive.turn.right'),
+    arrive: chasing ? t('drive.goal.pickup') : t('drive.goal.shelter'),
+    stop: t('drive.stop'),
+    none: '',
+  };
+  const line = data.noRoad ? EASY_TEXT.noRoad : !data.going && arrow === 'none' ? EASY_TEXT.waiting : arrowText[arrow];
+  const metres = Math.max(10, Math.round(data.distanceM / 10) * 10);
 
-  // Speak turns and stops, but never "straight on" (that would nag).
+  // The words of anything spoken, shown for a few seconds.
+  const [caption, setCaption] = useState('');
   useEffect(() => {
-    if (arrow === 'left' || arrow === 'right' || arrow === 'arrive') playCue(arrow);
-    if (arrow === 'left' || arrow === 'right' || arrow === 'arrive' || arrow === 'stop') say(ARROW_TEXT[arrow], { interrupt: false });
+    let timer = 0;
+    const off = onCaption((words) => {
+      setCaption(words);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setCaption(''), 4500);
+    });
+    return () => {
+      off();
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  // Say turns and stops, but never "straight on" (that would nag).
+  useEffect(() => {
+    if (arrow === 'left') {
+      playCue('left');
+      speakKey('turn_left', 'drive.turn.left');
+    } else if (arrow === 'right') {
+      playCue('right');
+      speakKey('turn_right', 'drive.turn.right');
+    } else if (arrow === 'arrive') {
+      playCue('arrive');
+      if (chasing) speakKey('pickup_here', 'drive.goal.pickup');
+      else speakKey('shelter_ahead', 'drive.goal.shelter');
+    } else if (arrow === 'stop') speakKey('pickup_here', 'drive.goal.pickup');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arrow]);
   useEffect(() => {
     if (data.noRoad) say(EASY_TEXT.noRoad);
   }, [data.noRoad]);
   const wet = data.depth > 0.04;
+  const deep = data.depth > 0.3;
+  const low = hp < 0.35;
   useEffect(() => {
-    if (wet) playCue('danger');
+    if (wet) {
+      playCue('danger');
+      speakKey('water_ahead', 'drive.water.ahead');
+    }
   }, [wet]);
+  useEffect(() => {
+    if (deep) speakKey('water_deep_stop', 'drive.water.deep');
+  }, [deep]);
+  useEffect(() => {
+    if (low) speakKey('health_low', 'drive.health.low');
+  }, [low]);
 
   return (
     <div className="easy-hud">
       <section className="easy-card easy-goal" aria-live="polite">
-        <span className="easy-label">Your goal</span>
-        <strong>{goalText(data.mission, shelterName)}</strong>
-        <span>{distanceText(data.distanceM)}</span>
+        <strong>{goal}</strong>
+        <span>{t('drive.distance', { n: metres })}</span>
+        {!chasing && <span className="easy-sub">{shelterName}</span>}
         {data.mission && data.mission.left >= 0 && <span className="easy-sub">Time left for this: {CLOCK(data.mission.left)}</span>}
       </section>
 
@@ -91,11 +140,10 @@ export function EasyHud({ data, shelterName, helpOpen, onGo, onStop, onPause, on
 
       <section className="easy-card easy-status">
         <div className="easy-meter" role="meter" aria-label="Car health" aria-valuemin={0} aria-valuemax={data.maxHealth} aria-valuenow={Math.round(data.health)} data-low={hp < 0.35}>
-          <span className="easy-label">Car health</span>
+          <span className="easy-label">{t('drive.health.value', { n: Math.round(hp * 100) })}</span>
           <div className="easy-bar">
             <span style={{ width: `${hp * 100}%` }} />
           </div>
-          <span>{hp >= 0.7 ? 'Good' : hp >= 0.35 ? 'Damaged' : 'Very damaged'}</span>
         </div>
         <div>
           <span className="easy-label">Score</span>
@@ -118,25 +166,31 @@ export function EasyHud({ data, shelterName, helpOpen, onGo, onStop, onPause, on
       )}
       {data.depth > 0.04 && (
         <p className="easy-warn" role="alert">
-          Water on the road: the car is slowing down.
+          {t('drive.water.ahead')}
+        </p>
+      )}
+
+      {caption && (
+        <p className="easy-caption" role="status">
+          {caption}
         </p>
       )}
 
       <div className="easy-controls">
         <button type="button" className="easy-btn easy-btn-go" onClick={onGo} aria-pressed={data.going}>
-          <span aria-hidden>▶</span> {EASY_TEXT.go}
+          <span aria-hidden>▶</span> {t('drive.go')}
           <small>{data.going ? 'Driving' : 'Space bar or Up arrow'}</small>
         </button>
         <button type="button" className="easy-btn easy-btn-stop" onClick={onStop}>
-          <span aria-hidden>■</span> {EASY_TEXT.stop}
+          <span aria-hidden>■</span> {t('drive.stop')}
           <small>Down arrow</small>
         </button>
         <button type="button" className="easy-btn easy-btn-small" onClick={onPause}>
-          {EASY_TEXT.pause}
+          {t('drive.pause.button')}
           <small>Esc</small>
         </button>
         <button type="button" className="easy-btn easy-btn-small" onClick={onHelp} aria-expanded={helpOpen}>
-          {EASY_TEXT.help}
+          {t('drive.help.button')}
           <small>H</small>
         </button>
       </div>

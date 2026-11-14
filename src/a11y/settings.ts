@@ -17,6 +17,8 @@ export interface A11ySettings {
   motion: 'full' | 'reduced';
   /** Stop the 30-second light/dark switch (it can be tiring); Easy mode turns this on. */
   holdTheme: boolean;
+  /** Show the words of every spoken line on the screen. */
+  captions: boolean;
   /** 'steer' = the car steers itself, you choose when to go. 'auto' = the car also drives itself. */
   assist: 'off' | 'steer' | 'auto';
 }
@@ -30,6 +32,7 @@ export const STANDARD_DEFAULTS: A11ySettings = {
   sound: true,
   motion: 'full',
   holdTheme: false,
+  captions: true,
   assist: 'off',
 };
 
@@ -42,6 +45,7 @@ export const EASY_DEFAULTS: A11ySettings = {
   sound: true,
   motion: 'reduced',
   holdTheme: true,
+  captions: true,
   assist: 'steer',
 };
 
@@ -90,13 +94,15 @@ export function setSettings(patch: Partial<A11ySettings>): void {
 
 /** Switch to a mode and take on that mode's defaults (the player can still change each one afterwards). */
 export function chooseMode(mode: 'standard' | 'easy'): void {
-  setSettings(mode === 'easy' ? { ...EASY_DEFAULTS } : { ...STANDARD_DEFAULTS, voiceLang: current.voiceLang });
+  setSettings(mode === 'easy' ? { ...EASY_DEFAULTS, voiceLang: current.voiceLang } : { ...STANDARD_DEFAULTS, voiceLang: current.voiceLang });
 }
 
 function subscribe(l: () => void): () => void {
   listeners.add(l);
   return () => listeners.delete(l);
 }
+
+export const subscribeSettings = subscribe;
 
 export function useSettings(): A11ySettings {
   return useSyncExternalStore(subscribe, getSettings, getSettings);

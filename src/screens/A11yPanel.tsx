@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { TEXT_SCALES, setSettings, useSettings } from '../a11y/settings';
+import { LANGUAGES, useT } from '../a11y/i18n';
 import { say } from '../a11y/voice';
 
 /** Comfort settings: text size, contrast, spoken help, calm motion. Reachable from the start screen and the pause menu. */
 export function A11yPanel({ onClose }: { onClose: () => void }) {
   const s = useSettings();
+  const t = useT();
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     closeRef.current?.focus();
@@ -63,6 +65,26 @@ export function A11yPanel({ onClose }: { onClose: () => void }) {
         {toggle('Keep one colour theme', 'Stops the screen switching between light and dark', s.holdTheme, (v) => setSettings({ holdTheme: v }))}
         {s.mode === 'easy' &&
           toggle('Car drives itself', 'Off: you press GO and STOP. On: the car goes by itself and only stops for people and shelters.', s.assist === 'auto', (v) => setSettings({ assist: v ? 'auto' : 'steer' }))}
+
+        <div className="a11y-row">
+          <div>
+            <strong>{t('settings.language')}</strong>
+            <span>Language of the Easy mode screens and the spoken help</span>
+          </div>
+          <select className="a11y-select" value={s.voiceLang} onChange={(e) => setSettings({ voiceLang: e.target.value })} aria-label={t('settings.language')}>
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.native}
+              </option>
+            ))}
+          </select>
+        </div>
+        {toggle('Sound captions', 'Shows the words of spoken help on the screen', s.captions, (v) => setSettings({ captions: v }))}
+        {s.voiceLang !== 'en' && (
+          <p className="account-note" role="note">
+            This translation is a draft that has not yet been checked by a native speaker. Some labels are still in English. In a real flood, follow local alerts and official guidance.
+          </p>
+        )}
 
         <button ref={closeRef} type="button" className="easy-primary" onClick={onClose}>
           Done
