@@ -1,0 +1,344 @@
+import { useEffect, useRef, useState } from 'react';
+import { NO_INPUT, startDrive, stepDrive, type DriveInput, type DriveMods, type DriveState, type TurnPreview } from '../game/drive';
+import type { Snapshot } from '../game/plan';
+import { sound } from '../game/sound';
+import { EvacRenderer } from '../render/scene';
+import { NEVER, type World } from '../world/build';
+import { levelAt } from '../world/flood';
+import { bestRoute } from '../world/route';
+
+/**
+ * The drive. One animation-frame loop: fixed 60 Hz sim steps → render → HUD snapshot at 10 Hz.
+ * Keyboard (free driving): ↑/W go · ↓/S brake & reverse · ←/A and →/D steer · R repair kit.
+ * Buildings and the barrier wall at the map edge are solid; grass is slow.
+ */
+
+interface Hud {
+  time: number;
+  speed: number;
+  depth: number;
+  rise: number;
+  hint: string;
+  turn: TurnPreview;
+  health: number;
+  maxHealth: number;
+  score: number;
+  rescues: number;
+  kits: number;
+  mission: { aboard: boolean; left: number; neighbour: boolean } | null;
+  toast: string;
+  outcome: DriveState['outcome'];
+  autopilot: boolean;
+}
+
+const fmt = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
+
+interface Props {
+  world: World;
+  departAt: number;
+  mods: DriveMods;
+  skin: string;
+  theme: 'light' | 'dark';
+  onFinish: (st: DriveState, snap: Snapshot) => void;
+}
+
+export function DriveScreen({ world, departAt, mods, skin, theme, onFinish }: Props) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const miniRef = useRef<HTMLCanvasElement>(null);
+  const rendererRef = useRef<EvacRenderer | null>(null);
+  const [hud, setHud] = useState<Hud | null>(null);
+  const [intro, setIntro] = useState(true);
+  const finishRef = useRef(onFinish);
+  finishRef.current = onFinish;
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
+
+  useEffect(() => {
+    rendererRef.current?.setTheme(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const renderer = new EvacRenderer(canvas, world);
+    rendererRef.current = renderer;
+    renderer.setSkin(skin);
+    renderer.setTheme(themeRef.current);
+    renderer.onThunder = () => sound.thunder();
+    // Free driving: steer anywhere. Buildings are solid and the map edge is a wall of barriers.
+    const st = startDrive(world, departAt, mods, true);
+    const keys = new Set<string>();
+    let uturn = false;
+    let repair = false;
+    let autopilot: number[] | null = null;
+
+    const down = (e: KeyboardEvent) => {
+      if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+      if (e.repeat) return;
+      keys.add(e.code);
+      if (e.code === 'Space') uturn = true;
+      if (e.code === 'KeyR') repair = true;
+      // Autopilot follows the road graph, so it only exists in the road-riding mode (not free driving).
+      if (e.code === 'KeyP' && !st.free) {
+        if (autopilot) autopilot = null;
+        else {
+          const e0 = world.edges[st.edge]!;
+          const next = st.dir === 1 ? e0.b : e0.a;
+          const goal = st.mission && !st.mission.aboard && st.reachedSafety ? [st.mission.node] : world.shelters.map((s) => s.node);
+          const r = bestRoute(world, next, st.time, goal);
+          autopilot = r ? r.edges : [];
+        }
+      }
+    };
+    const up = (e: KeyboardEvent) => keys.delete(e.code);
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+
+    sound.rain(1);
+    let frame = 0;
+    let last = performance.now();
+    let acc = 0;
+    let hudAt = 0;
+    let introLeft = 2.6;
+    let endAt: number | null = null;
+    let finished = false;
+
+    const loop = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      if (introLeft > 0) {
+        introLeft -= dt;
+        renderer.setOverview(Math.max(0, introLeft / 2.6));
+        if (introLeft <= 0) setIntro(false);
+      } else if (!st.outcome) {
+        acc += dt;
+        while (acc >= 1 / 60) {
+          acc -= 1 / 60;
+          const input: DriveInput = autopilot
+            ? { ...NO_INPUT, throttle: true, plan: autopilot, repair }
+            : {
+                throttle: keys.has('ArrowUp') || keys.has('KeyW'),
+                brake: keys.has('ArrowDown') || keys.has('KeyS'),
+                left: keys.has('ArrowLeft') || keys.has('KeyA'),
+                right: keys.has('ArrowRight') || keys.has('KeyD'),
+                uturn,
+                repair,
+              };
+          uturn = false;
+          repair = false;
+          const ev = stepDrive(world, st, input, 1 / 60);
+          if (ev.splash) {
+            sound.splash();
+            renderer.splash();
+          }
+          if (ev.crash) sound.bump();
+          if (ev.pickedUp) sound.pickup();
+          if (ev.delivered || ev.arrived) sound.arrive();
+          // Autopilot drives one leg at a time: press P again for the next one.
+          if (ev.pickedUp || ev.arrived) autopilot = null;
+          if (ev.missionFailed) sound.splash();
+          if (ev.swept) sound.fail();
+          if (st.outcome) break;
+        }
+      }
+
+      if (st.outcome && endAt === null) {
+        endAt = now;
+        renderer.setOverview(1);
+      }
+      const level = levelAt(world.schedule, st.time);
+      const target = st.mission && !st.mission.aboard ? world.nodes[st.mission.node]! : null;
+      renderer.render({ x: st.x, y: st.y, heading: st.heading, speed: st.speed, depth: st.depth }, level, target, dt);
+      sound.engine(Math.min(1, Math.abs(st.speed) / 15), st.outcome || introLeft > 0 ? 0 : 1);
+      sound.waterRush(st.outcome || introLeft > 0 ? 0 : Math.min(1, st.depth / 1.2));
+
+      if (now - hudAt > 100) {
+        hudAt = now;
+        drawMinimap(miniRef.current, world, st);
+        const m = st.mission;
+        setHud({
+          time: st.time,
+          speed: st.speed,
+          depth: st.depth,
+          rise: level - world.schedule.startLevel,
+          hint: st.hint,
+          turn: st.nextTurn,
+          health: st.health,
+          maxHealth: st.maxHealth,
+          score: Math.round(st.score),
+          rescues: st.rescues,
+          kits: st.repairKits,
+          mission: m ? { aboard: m.aboard, left: Number.isFinite(m.deadline) ? m.deadline - st.time : -1, neighbour: m.neighbour } : null,
+          toast: st.time - st.toastAt < 2.5 ? st.toast : '',
+          outcome: st.outcome,
+          autopilot: !!autopilot,
+        });
+      }
+
+      if (endAt !== null && !finished && now - endAt > 3200) {
+        finished = true;
+        sound.rain(0);
+        finishRef.current(st, renderer.snapshot(level));
+        return;
+      }
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      sound.rain(0);
+      sound.engine(0, 0);
+      sound.waterRush(0);
+      renderer.dispose();
+      rendererRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [world, departAt]);
+
+  const peakIn = hud ? world.schedule.duration - hud.time : world.schedule.duration;
+  const target = world.shelters[0];
+  const hp = hud ? Math.max(0, hud.health / hud.maxHealth) : 1;
+  return (
+    <div className="drive">
+      <canvas ref={canvasRef} className="drive-canvas" aria-label={`3D view of ${world.name} flooding`} />
+      <canvas ref={miniRef} className="minimap" width={260} height={260} aria-hidden />
+
+      {hud && (
+        <>
+          <div className="hud-top">
+            <div className="hud-block hud-health" data-low={hp < 0.3}>
+              <span className="hud-label">Car health</span>
+              <div className="health-bar" role="meter" aria-label="Car health" aria-valuemin={0} aria-valuemax={hud.maxHealth} aria-valuenow={Math.round(hud.health)}>
+                <span style={{ width: `${hp * 100}%` }} />
+              </div>
+              <span className="health-num">
+                {Math.ceil(hud.health)} / {hud.maxHealth}
+                {hud.kits > 0 && <> · 🧰 ×{hud.kits} (R)</>}
+              </span>
+            </div>
+            <div className="hud-block">
+              <span className="hud-label">Score</span>
+              <span className="hud-big hud-score">{hud.score.toLocaleString()}</span>
+            </div>
+            <div className="hud-block">
+              <span className="hud-label">{peakIn > 0 ? 'Flood peak in' : 'Flood at peak'}</span>
+              <span className="hud-big" data-danger={peakIn > 0 && peakIn < 45}>
+                {peakIn > 0 ? fmt(peakIn) : `+${hud.rise.toFixed(1)} m`}
+              </span>
+            </div>
+            {hud.mission && (
+              <div className="hud-chip" data-on={hud.mission.aboard} data-urgent={hud.mission.left >= 0 && hud.mission.left < 15}>
+                {hud.mission.aboard
+                  ? `✓ Aboard: get to a shelter${hud.mission.left >= 0 ? ` · ${Math.ceil(hud.mission.left)}s` : ''}`
+                  : `⚠ ${hud.mission.neighbour ? 'Neighbour' : 'Someone'} needs a ride${hud.mission.left >= 0 ? ` · ${Math.ceil(hud.mission.left)}s` : ''}`}
+              </div>
+            )}
+          </div>
+
+          {hud.toast && !hud.outcome && (
+            <div className="hud-toast" key={hud.toast}>
+              {hud.toast}
+            </div>
+          )}
+          {hud.hint && !hud.outcome && (
+            <div className="hud-hint" data-danger={hud.hint.includes('Deep') || hud.hint.includes('Dead')}>
+              {hud.hint}
+            </div>
+          )}
+
+          <div className="hud-bottom">
+            <div className="hud-speed">
+              <strong>{Math.round(Math.abs(hud.speed) * 3.6)}</strong>
+              <span>km/h{hud.speed < -0.3 ? ' · reverse' : ''}</span>
+            </div>
+            <div className="hud-depth" data-wet={hud.depth > 0.03}>
+              <span className="hud-label">Water under car</span>
+              <div className="depth-bar">
+                <span style={{ width: `${Math.min(100, (hud.depth / 0.3) * 100)}%` }} />
+              </div>
+              <span>{Math.round(hud.depth * 100)} cm{hud.depth > 0.04 ? ' · taking damage!' : ''}</span>
+            </div>
+            <p className="hud-keys">
+              <kbd>↑</kbd> go · <kbd>↓</kbd> brake / reverse · <kbd>←</kbd>/<kbd>→</kbd> steer · <kbd>R</kbd> repair · barriers and buildings are solid
+              {hud.autopilot ? ' · AUTOPILOT' : ''}
+            </p>
+          </div>
+        </>
+      )}
+
+      {intro && (
+        <div className="drive-intro">
+          <p className="hud-label">{world.name}</p>
+          <h1>Get to the green beacon.</h1>
+          <p>
+            Nearest shelter: <strong>{target?.name ?? 'high ground'}</strong>. Floodwater damages your car. Then keep rescuing people (orange) for points.
+          </p>
+        </div>
+      )}
+
+      {hud?.outcome && (
+        <div className="drive-outcome" data-outcome="swept">
+          <h1>Car wrecked</h1>
+          <p>Just 12 inches of moving water can carry away most cars.</p>
+          <p>
+            Final score <strong>{hud.score.toLocaleString()}</strong> · {hud.rescues} rescued
+          </p>
+        </div>
+      )}
+      <p className="attribution">{world.attribution}</p>
+    </div>
+  );
+}
+
+/** North-up minimap: roads turn blue as they flood; car, shelters and the rescue target marked. */
+function drawMinimap(canvas: HTMLCanvasElement | null, w: World, st: DriveState) {
+  const ctx = canvas?.getContext('2d');
+  if (!canvas || !ctx) return;
+  const t = w.terrain;
+  const S = canvas.width;
+  const sx = (x: number) => ((x - t.minX) / (t.maxX - t.minX)) * S;
+  const sy = (y: number) => ((t.maxY - y) / (t.maxY - t.minY)) * S;
+  ctx.clearRect(0, 0, S, S);
+  ctx.fillStyle = 'rgba(7,11,18,0.82)';
+  ctx.fillRect(0, 0, S, S);
+  ctx.lineCap = 'round';
+  for (const e of w.edges) {
+    const flooded = e.blockTime < NEVER && e.blockTime <= st.time;
+    ctx.strokeStyle = flooded ? '#2f9cff' : 'rgba(238,243,251,0.35)';
+    ctx.lineWidth = flooded ? 3 : 1.6;
+    ctx.beginPath();
+    e.points.forEach(([x, y], i) => (i ? ctx.lineTo(sx(x), sy(y)) : ctx.moveTo(sx(x), sy(y))));
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255,209,102,0.8)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  st.trail.forEach(([x, y], i) => (i ? ctx.lineTo(sx(x), sy(y)) : ctx.moveTo(sx(x), sy(y))));
+  ctx.stroke();
+  const dot = (x: number, y: number, r: number, c: string) => {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.arc(sx(x), sy(y), r, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  for (const s of w.shelters) dot(s.x, s.y, 6, '#3ddc97');
+  if (st.mission && !st.mission.aboard) {
+    const n = w.nodes[st.mission.node]!;
+    dot(n.x, n.y, 6, '#ffb547');
+  }
+  ctx.save();
+  ctx.translate(sx(st.x), sy(st.y));
+  ctx.rotate(-st.heading);
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(8, 0);
+  ctx.lineTo(-6, 5);
+  ctx.lineTo(-3, 0);
+  ctx.lineTo(-6, -5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}

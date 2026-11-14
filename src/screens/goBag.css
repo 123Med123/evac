@@ -1,0 +1,171 @@
+.bag-screen {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: clamp(20px, 3.6vw, 64px) max(22px, calc((100% - 1440px) / 2));
+  background:
+    radial-gradient(ellipse at 78% 0%, #173652, transparent 62%),
+    linear-gradient(155deg, #0a1320, var(--bg, #070b12) 65%);
+  color: var(--ink, #eef3fb);
+  font-family: var(--font, system-ui, sans-serif);
+}
+.bag-header { animation: bag-enter 320ms ease-out both; }
+.bag-location { color: var(--water, #2f9cff); font-weight: 750; margin: 0 0 6px; overflow-wrap: anywhere; }
+.bag-title { margin: 0; font-size: clamp(34px, 4.6vw, 78px); line-height: 1; letter-spacing: -.045em; }
+.bag-story { color: var(--ink-2, #bbc4d2); margin: 10px 0 20px; line-height: 1.45; }
+.bag-controls {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(105px, .75fr) minmax(125px, 1fr) minmax(150px, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 2vw, 32px);
+  padding: 12px clamp(14px, 2vw, 28px);
+  margin-bottom: 16px;
+  background: var(--panel, #0f1623);
+  border: 1px solid #34516c;
+  border-radius: var(--radius, 14px);
+  box-shadow: 0 12px 25px #070b1266;
+}
+.bag-counter { display: grid; gap: 4px; }
+.bag-label { color: var(--ink-2, #bbc4d2); font-size: .78rem; font-weight: 750; letter-spacing: .055em; text-transform: uppercase; }
+.bag-number { font-variant-numeric: tabular-nums; font-size: clamp(32px, 4vw, 68px); line-height: .95; font-weight: 850; letter-spacing: -.055em; }
+.bag-clock { color: #a9d9ff; }
+.bag-time-track { width: min(100%, 132px); height: 3px; border-radius: 4px; overflow: hidden; background: #2c4259; }
+.bag-time-fill { display: block; height: 100%; background: currentColor; color: var(--water, #2f9cff); transition: width 220ms ease-out; }
+.bag-controls[data-urgent="true"] .bag-clock,
+.bag-controls[data-urgent="true"] .bag-time-fill { color: var(--danger, #ff5a5f); }
+.bag-tally { color: var(--ink-2, #bbc4d2); font-size: .77rem; font-variant-numeric: tabular-nums; }
+.bag-unit { font-size: .46em; letter-spacing: 0; }
+.bag-water { display: flex; gap: 10px; align-items: center; }
+.bag-gauge { position: relative; overflow: hidden; flex: 0 0 28px; height: 64px; border: 1px solid #527695; border-radius: 6px; background: #0a111c; }
+.bag-gauge-fill {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 11px, #b3deff55 11px 12px),
+    linear-gradient(0deg, var(--water-deep, #0b4f9c), var(--water, #2f9cff));
+  box-shadow: inset 0 2px #b7dfff;
+  transition: height 360ms cubic-bezier(.2, .7, .25, 1);
+}
+.bag-leave {
+  min-height: 52px;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 clamp(14px, 2.3vw, 34px);
+  font: inherit;
+  font-weight: 850;
+  white-space: nowrap;
+  color: #11161e;
+  background: var(--accent, #ffd166);
+  cursor: pointer;
+}
+.bag-leave:hover { background: #ffe09a; }
+.bag-leave span { margin-left: .6em; }
+.bag-leave:disabled, .bag-card:disabled { cursor: default; }
+.bag-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(8px, 1vw, 16px);
+  padding: 0 0 68px;
+  margin: 0;
+  list-style: none;
+  animation: bag-enter 360ms 50ms ease-out both;
+}
+.bag-slot { position: relative; min-width: 0; }
+.bag-slot:focus-within, .bag-slot:hover { z-index: 2; }
+.bag-card {
+  width: 100%;
+  height: 100%;
+  min-height: clamp(80px, 7.7vw, 135px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid #2a3e55;
+  border-radius: var(--radius, 14px);
+  padding: clamp(10px, 1vw, 17px);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  scroll-margin-top: 180px;
+  background: linear-gradient(145deg, #18283a, var(--panel, #0f1623) 75%);
+  cursor: pointer;
+  transition: background 160ms, border-color 160ms, transform 130ms, box-shadow 160ms;
+}
+.bag-card:hover { border-color: #759bbf; background: var(--panel-2, #151f30); }
+.bag-card:active { transform: scale(.96); }
+.bag-card[aria-pressed="true"] { border-color: var(--safe, #3ddc97); background: linear-gradient(145deg, #1c3a34, #111f23 85%); box-shadow: inset 0 -3px #3ddc9755; }
+.bag-card:focus-visible, .bag-leave:focus-visible { outline: 3px solid var(--accent, #ffd166); outline-offset: 3px; }
+.bag-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 3px; }
+.bag-icon { font-size: clamp(24px, 2.5vw, 40px); line-height: 1; }
+.bag-cost { font-size: .77rem; color: var(--ink-2, #bbc4d2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bag-card[aria-pressed="true"] .bag-cost { color: var(--safe, #3ddc97); }
+.bag-card-bottom { display: flex; align-items: end; justify-content: space-between; gap: 6px; }
+.bag-indicator { flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 1px solid #537391; color: #b8d4ee; font-size: .85rem; line-height: 1; }
+.bag-card[aria-pressed="true"] .bag-indicator { background: var(--safe, #3ddc97); border-color: transparent; color: #0b231a; animation: bag-check 180ms ease-out both; }
+.bag-card-label { font-weight: 750; overflow-wrap: anywhere; }
+.bag-reason {
+  position: absolute;
+  inset: calc(100% - 5px) auto auto 0;
+  min-width: 100%;
+  width: max(145px, 100%);
+  box-sizing: border-box;
+  pointer-events: none;
+  padding: 9px;
+  border: 1px solid #526b86;
+  border-radius: 8px;
+  background: #101b2a;
+  color: var(--ink, #eef3fb);
+  font-size: .8rem;
+  line-height: 1.3;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.bag-slot:hover .bag-reason, .bag-slot:focus-within .bag-reason { opacity: 1; visibility: visible; }
+.bag-slot:nth-child(5n) .bag-reason { right: 0; left: auto; }
+@keyframes bag-check { from { transform: scale(.72); } to { transform: scale(1); } }
+@keyframes bag-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 730px) {
+  .bag-controls { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .bag-gauge { height: 33px; flex-basis: 17px; }
+  .bag-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bag-slot:nth-child(n) .bag-reason { right: auto; left: 0; }
+  .bag-slot:nth-child(3n) .bag-reason { right: 0; left: auto; }
+}
+@media (max-width: 390px) {
+  .bag-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bag-slot:nth-child(n) .bag-reason { right: auto; left: 0; }
+  .bag-slot:nth-child(2n) .bag-reason { right: 0; left: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bag-header, .bag-grid, .bag-card[aria-pressed="true"] .bag-indicator { animation: none; }
+  .bag-card, .bag-gauge-fill, .bag-time-fill { transition: none; }
+  .bag-card:active { transform: none; }
+}
+
+/* Surface tokens let the app's theme change reach every interactive surface. */
+.bag-screen { background: var(--bg); }
+.bag-controls, .bag-card, .bag-reason { background: var(--panel); border-color: var(--ink-3); }
+.bag-card:hover { background: var(--panel-2); border-color: var(--water); }
+.bag-gauge { background: var(--panel-2); border-color: var(--ink-2); }
+.bag-cost, .bag-tally, .bag-story, .bag-label { color: var(--ink-2); }
+.bag-clock { color: var(--ink); }
+.bag-time-track { background: var(--panel-2); }
+.bag-indicator { color: var(--ink); border-color: var(--ink-2); }
+.bag-card[aria-pressed="true"] { background: var(--panel-2); border-color: var(--safe); }
+.bag-card[aria-pressed="true"] .bag-cost { color: var(--ink); }
+.bag-screen, .bag-controls, .bag-card, .bag-reason, .bag-label, .bag-story, .bag-cost,
+.bag-indicator, .bag-clock, .bag-leave, .bag-tally, .bag-gauge {
+  transition: background-color .6s, color .6s, border-color .6s, transform .13s;
+}
+:root[data-theme='light'] .bag-card[aria-pressed="true"] .bag-indicator { color: #fff; background: #087746; }
+:root[data-theme='light'] .bag-card:focus-visible,
+:root[data-theme='light'] .bag-leave:focus-visible { outline-color: var(--water); }
+@media (prefers-reduced-motion: reduce) {
+  .bag-screen, .bag-controls, .bag-card, .bag-reason, .bag-label, .bag-story, .bag-cost,
+  .bag-indicator, .bag-clock, .bag-leave, .bag-tally, .bag-gauge { transition: none; }
+}
+:root[data-theme='light'] .bag-location { color: #075bb0; }

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "rain_loop",
+    "file": "audio/rain_loop.ogg",
+    "loop": true,
+    "volume": 0.55,
+    "license": "CC0",
+    "source": "https://freesound.org/people/susdennehy/sounds/702453/",
+    "author": "susdennehy"
+  },
+  {
+    "id": "water_rush_loop",
+    "file": "audio/water_rush_loop.ogg",
+    "loop": true,
+    "volume": 0.48,
+    "license": "CC0",
+    "source": "https://freesound.org/people/RyanKingArt/sounds/726522/",
+    "author": "RyanKingArt"
+  },
+  {
+    "id": "engine_loop",
+    "file": "audio/engine_loop.ogg",
+    "loop": true,
+    "volume": 0.42,
+    "license": "CC0",
+    "source": "https://freesound.org/people/RichieMcMullen/sounds/386793/",
+    "author": "RichieMcMullen"
+  },
+  {
+    "id": "thunder_1",
+    "file": "audio/thunder_1.ogg",
+    "loop": false,
+    "volume": 0.75,
+    "license": "CC0",
+    "source": "https://freesound.org/people/Fission9/sounds/534023/",
+    "author": "Fission9"
+  },
+  {
+    "id": "thunder_2",
+    "file": "audio/thunder_2.ogg",
+    "loop": false,
+    "volume": 0.68,
+    "license": "CC0",
+    "source": "https://freesound.org/people/benmerrill328/sounds/613276/",
+    "author": "benmerrill328"
+  },
+  {
+    "id": "thunder_3",
+    "file": "audio/thunder_3.ogg",
+    "loop": false,
+    "volume": 0.68,
+    "license": "CC0",
+    "source": "https://freesound.org/people/rcroller/sounds/424136/",
+    "author": "rcroller"
+  },
+  {
+    "id": "splash_small",
+    "file": "audio/splash_small.ogg",
+    "loop": false,
+    "volume": 0.46,
+    "license": "CC0",
+    "source": "https://freesound.org/people/kyles/sounds/452179/",
+    "author": "kyles"
+  },
+  {
+    "id": "splash_big",
+    "file": "audio/splash_big.ogg",
+    "loop": false,
+    "volume": 0.72,
+    "license": "CC0",
+    "source": "https://freesound.org/people/kyles/sounds/452178/",
+    "author": "kyles"
+  },
+  {
+    "id": "wiper",
+    "file": "audio/wiper.ogg",
+    "loop": false,
+    "volume": 0.4,
+    "license": "CC0",
+    "source": "https://freesound.org/people/RutgerMuller/sounds/50768/",
+    "author": "RutgerMuller"
+  },
+  {
+    "id": "door",
+    "file": "audio/door.ogg",
+    "loop": false,
+    "volume": 0.65,
+    "license": "CC0",
+    "source": "https://freesound.org/people/AardsReal/sounds/842579/",
+    "author": "AardsReal"
+  },
+  {
+    "id": "wreck",
+    "file": "audio/wreck.ogg",
+    "loop": false,
+    "volume": 0.75,
+    "license": "CC0",
+    "source": "https://freesound.org/people/FOSSarts/sounds/761713/",
+    "author": "FOSSarts"
+  },
+  {
+    "id": "siren_far",
+    "file": "audio/siren_far.ogg",
+    "loop": true,
+    "volume": 0.24,
+    "license": "CC0",
+    "source": "https://freesound.org/people/TuneSeeker/sounds/802079/",
+    "author": "TuneSeeker"
+  }
+]
