@@ -23,6 +23,10 @@ export interface EasyHudData {
   mission: { aboard: boolean; neighbour: boolean; left: number } | null;
   toast: string;
   depth: number;
+  /** A shelter has been reached at least once: the run can be finished with a score. */
+  safe: boolean;
+  /** Safe, and the next person cannot be reached over a dry road right now. */
+  unreachable: boolean;
 }
 
 interface Props {
@@ -33,6 +37,8 @@ interface Props {
   onStop: () => void;
   onPause: () => void;
   onHelp: () => void;
+  /** End the run and see the score. */
+  onFinish: () => void;
 }
 
 function ArrowGlyph({ arrow }: { arrow: Arrow }) {
@@ -58,12 +64,13 @@ function ArrowGlyph({ arrow }: { arrow: Arrow }) {
   );
 }
 
-export function EasyHud({ data, shelterName, helpOpen, onGo, onStop, onPause, onHelp }: Props) {
+export function EasyHud({ data, shelterName, helpOpen, onGo, onStop, onPause, onHelp, onFinish }: Props) {
   const t = useT();
   const { arrow } = data;
   const hp = Math.max(0, data.health / data.maxHealth);
-  const chasing = !!data.mission && !data.mission.aboard;
-  const goal = !data.mission ? t('drive.goal.shelter') : data.mission.aboard ? t('drive.goal.deliver') : t('drive.goal.pickup');
+  // Someone is waiting AND the car is really on its way to them (not parked because their road is under water).
+  const chasing = !!data.mission && !data.mission.aboard && !data.unreachable;
+  const goal = data.unreachable ? EASY_TEXT.safeHere : !data.mission ? t('drive.goal.shelter') : data.mission.aboard ? t('drive.goal.deliver') : t('drive.goal.pickup');
   const arrowText: Record<Arrow, string> = {
     straight: t('drive.turn.straight'),
     left: t('drive.turn.left'),
@@ -72,7 +79,7 @@ export function EasyHud({ data, shelterName, helpOpen, onGo, onStop, onPause, on
     stop: t('drive.stop'),
     none: '',
   };
-  const line = data.noRoad ? EASY_TEXT.noRoad : !data.going && arrow === 'none' ? EASY_TEXT.waiting : arrowText[arrow];
+  const line = data.unreachable ? EASY_TEXT.safeHereLine : data.noRoad ? EASY_TEXT.noRoad : !data.going && arrow === 'none' ? EASY_TEXT.waiting : arrowText[arrow];
   const metres = Math.max(10, Math.round(data.distanceM / 10) * 10);
 
   // The words of anything spoken, shown for a few seconds.
@@ -108,6 +115,9 @@ export function EasyHud({ data, shelterName, helpOpen, onGo, onStop, onPause, on
   useEffect(() => {
     if (data.noRoad) say(EASY_TEXT.noRoad);
   }, [data.noRoad]);
+  useEffect(() => {
+    if (data.unreachable) say(EASY_TEXT.safeHereSpoken);
+  }, [data.unreachable]);
   const wet = data.depth > 0.04;
   const deep = data.depth > 0.3;
   const low = hp < 0.35;
@@ -129,7 +139,8 @@ export function EasyHud({ data, shelterName, helpOpen, onGo, onStop, onPause, on
       <section className="easy-card easy-goal" aria-live="polite">
         <strong>{goal}</strong>
         <span>{t('drive.distance', { n: metres })}</span>
-        {!chasing && <span className="easy-sub">{shelterName}</span>}
+        {!chasing && !data.unreachable && <span className="easy-sub">{shelterName}</span>}
+        {data.unreachable && <span className="easy-sub">{EASY_TEXT.safeHereSub}</span>}
         {data.mission && data.mission.left >= 0 && <span className="easy-sub">Time left for this: {CLOCK(data.mission.left)}</span>}
       </section>
 
@@ -185,6 +196,12 @@ export function EasyHud({ data, shelterName, helpOpen, onGo, onStop, onPause, on
           <span aria-hidden>■</span> {t('drive.stop')}
           <small>Down arrow</small>
         </button>
+        {data.safe && (
+          <button type="button" className="easy-btn easy-btn-small easy-btn-finish" data-prominent={data.unreachable} onClick={onFinish}>
+            {EASY_TEXT.finish}
+            <small>{EASY_TEXT.finishSub}</small>
+          </button>
+        )}
         <button type="button" className="easy-btn easy-btn-small" onClick={onPause}>
           {t('drive.pause.button')}
           <small>Esc</small>

@@ -44,6 +44,7 @@ Easy mode is an extra way to play for people who find the standard game fast or 
 - Comfort settings: text size, high contrast, calm screen (no motion or flashing), keep one colour theme, optionally let the car drive itself.
 - Gentler rules: slower top speed, more time for rescues, the flood arrives more slowly, crashes and water do less damage, and the go-bag has no timer.
 - Keys: Space/Up go, Down stop, Esc pause, H help, M mute, V voice on/off, + and - text size.
+- **Ending a run:** a run used to end only when the car was wrecked. Now the player can choose **Finish and see my score** (in the pause menu in both modes, and as a button on the screen once a shelter has been reached). That opens the results, the score breakdown and **Save score** (found by testing the save flow end to end). In Easy mode, if the next person's road is already under water, the screen says "You are safe at the shelter" and offers Finish.
 
 ## Runs with no internet
 
@@ -53,7 +54,7 @@ Playing needs nothing from the internet: the seven flood towns, the practice val
 npm run release        # builds the game and assembles release/evac-offline/
 ```
 
-Zip `release/evac-offline` and hand it over. On any computer: install Node.js once, then double-click `start.bat` (Windows) or run `sh start.command` (Mac/Linux). It serves the game on http://localhost:5180 with no internet. `npm run offline` does the same from this source folder after `npm run build`. A test (`src/offline.test.ts`) guards that nothing the game needs loads from the internet.
+Zip `release/evac-offline` and hand it over. **On Windows nothing needs installing:** double-click `start.bat`. It runs `serve.ps1` with the Windows PowerShell that ships with Windows 10/11, which compiles a tiny web server with the built-in .NET Framework and opens the game in the browser (tested from a fresh extraction with Node.js removed from PATH and a Chrome whose DNS only resolves localhost: 225 requests, all to localhost, none failed). If PowerShell is blocked it falls back to Node.js when installed. On Mac/Linux run `sh start.command` (uses Node.js or Python 3 if present; not tested on those systems). It serves the game on http://localhost:5180 with no internet. `npm run offline` does the same from this source folder after `npm run build`. A test (`src/offline.test.ts`) guards that nothing the game needs loads from the internet.
 
 ## Languages, voice and credits for Easy mode
 

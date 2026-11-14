@@ -24,6 +24,12 @@ export const EASY_TEXT = {
   bump: 'A gentle bump. The car is fine. Keep going.',
   water: 'There is water on the road. The car is slowing down.',
   lowHealth: 'The car is damaged. Take care.',
+  safeHere: 'You are safe at the shelter.',
+  safeHereSub: 'The road to the next person is under water.',
+  safeHereLine: 'You can finish now.',
+  safeHereSpoken: 'You are safe at the shelter. You can finish now and see your score.',
+  finish: 'Finish',
+  finishSub: 'See my score',
 } as const;
 
 export const ARROW_TEXT: Record<Arrow, string> = {

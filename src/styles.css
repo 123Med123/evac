@@ -401,6 +401,18 @@ kbd {
   color: var(--danger);
 }
 
+.hud-finish {
+  pointer-events: auto;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 2px solid var(--safe);
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--panel);
+  cursor: pointer;
+}
+
 .hud-keys {
   margin: 0 0 0 auto;
   font-size: 13px;

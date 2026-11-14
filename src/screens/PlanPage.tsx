@@ -12,7 +12,7 @@ interface PlanPageProps {
 
 const HEADLINES: Record<PlanData['outcome'], string> = {
   escaped: 'You made it out',
-  trapped: 'Trapped by the water',
+  trapped: 'You ended the run before reaching a shelter',
   swept: 'Swept away',
 };
 

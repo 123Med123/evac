@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { NO_INPUT, startDrive, stepDrive, type DriveInput, type DriveMods, type DriveState, type TurnPreview } from '../game/drive';
+import { NO_INPUT, finishRun, startDrive, stepDrive, type DriveInput, type DriveMods, type DriveState, type TurnPreview } from '../game/drive';
 import type { CurrentWeather } from '../data/weather';
 import type { Snapshot } from '../game/plan';
 import { sound } from '../game/sound';
@@ -41,6 +41,10 @@ interface Hud {
   distanceM: number;
   going: boolean;
   noRoad: boolean;
+  /** The player has reached a shelter at least once, so the run can be finished with a score. */
+  safe: boolean;
+  /** Safe, and the next person to rescue cannot be reached over a dry road right now (Easy mode). */
+  unreachable: boolean;
   /** Deepest water the car has been in this run (metres); tells a flood death from a crash. */
   maxDepth: number;
 }
@@ -79,6 +83,7 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
   const [muted, setMuted] = useState(sound.isMuted());
   const pausedRef = useRef(false);
   const togglePauseRef = useRef<() => void>(() => {});
+  const finishNowRef = useRef<() => void>(() => {});
   const stRef = useRef<DriveState | null>(null);
   const [exporting, setExporting] = useState(false);
 
@@ -165,6 +170,19 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
       last = performance.now();
     };
     togglePauseRef.current = togglePause;
+    // End the run on purpose and go to the score screen (from the pause menu or the Finish button).
+    finishNowRef.current = () => {
+      if (st.outcome || introLeft > 0) return;
+      if (pausedRef.current) {
+        pausedRef.current = false;
+        setPaused(false);
+        sound.setPaused(false);
+        last = performance.now();
+      }
+      keys.clear();
+      if (st.reachedSafety) sound.success();
+      finishRun(st);
+    };
 
     const down = (e: KeyboardEvent) => {
       if (introLeft > 0 && (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowUp' || e.code === 'KeyW')) {
@@ -348,6 +366,8 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
           distanceM: st.assist?.distanceM ?? 0,
           going: !!st.assist && (st.assist.cruise || (st.assist.mode === 'auto' && !st.assist.waiting) || keys.has('Space') || keys.has('ArrowUp') || keys.has('KeyW')),
           noRoad: !!st.assist && !st.assist.path && !st.outcome,
+          safe: st.reachedSafety,
+          unreachable: st.reachedSafety && !!st.assist && !!m && !m.aboard && !st.assist.chasing,
         });
       }
 
@@ -441,6 +461,11 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
               </div>
               <span>{Math.round(hud.depth * 100)} cm{hud.depth > 0.04 ? ' · taking damage!' : ''}</span>
             </div>
+            {hud.safe && !easy && !hud.outcome && (
+              <button type="button" className="hud-finish" onClick={() => finishNowRef.current()}>
+                Finish and see my score
+              </button>
+            )}
             <p className="hud-keys">
               <kbd>↑</kbd> go · <kbd>↓</kbd> brake / reverse · <kbd>←</kbd>/<kbd>→</kbd> steer · <kbd>R</kbd> repair · <kbd>Esc</kbd> pause · <kbd>M</kbd> {muted ? 'unmute' : 'mute'}
               {hud.autopilot ? ' · AUTOPILOT' : ''}
@@ -464,6 +489,8 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
             mission: hud.mission ? { aboard: hud.mission.aboard, neighbour: hud.mission.neighbour, left: hud.mission.left } : null,
             toast: hud.toast,
             depth: hud.depth,
+            safe: hud.safe,
+            unreachable: hud.unreachable,
           }}
           shelterName={target?.name ?? 'the shelter'}
           helpOpen={helpOpen}
@@ -471,6 +498,7 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
           onStop={() => stopRef.current()}
           onPause={() => togglePauseRef.current()}
           onHelp={() => helpToggleRef.current()}
+          onFinish={() => finishNowRef.current()}
         />
       )}
 
@@ -480,6 +508,7 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
           <p>The flood waits for you.</p>
           <div className="drive-pause-actions">
             <button type="button" onClick={() => togglePauseRef.current()}>Resume</button>
+            <button type="button" onClick={() => finishNowRef.current()}>Finish and see my score</button>
             <button type="button" onClick={() => setMuted(sound.toggleMute())}>{muted ? 'Unmute sound' : 'Mute sound'}</button>
             <button type="button" onClick={() => setShowA11y(true)}>Comfort settings</button>
             <button type="button" onClick={() => void saveTown()} disabled={exporting}>{exporting ? 'Exporting…' : 'Export 3D town (.glb)'}</button>
@@ -510,12 +539,21 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
       )}
 
       {hud?.outcome && (
-        <div className="drive-outcome" data-outcome="swept">
-          <h1>Car wrecked</h1>
-          {hud.maxDepth >= 0.1 ? (
-            <p>Just 12 inches of moving water can carry away most cars.</p>
+        <div className="drive-outcome" data-outcome={hud.outcome}>
+          {hud.outcome === 'swept' ? (
+            <>
+              <h1>Car wrecked</h1>
+              {hud.maxDepth >= 0.1 ? (
+                <p>Just 12 inches of moving water can carry away most cars.</p>
+              ) : (
+                <p>Crashes did this, not the flood. Slow down near buildings, trees and barriers.</p>
+              )}
+            </>
           ) : (
-            <p>Crashes did this, not the flood. Slow down near buildings, trees and barriers.</p>
+            <>
+              <h1>{hud.outcome === 'escaped' ? 'You made it' : 'Run finished'}</h1>
+              <p>{hud.outcome === 'escaped' ? 'You reached safety. Here is your score.' : 'You ended the run before reaching a shelter.'}</p>
+            </>
           )}
           <p>
             Final score <strong>{hud.score.toLocaleString()}</strong> · {hud.rescues} rescued

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bestRoute } from '../world/route';
 import { departureTime, prepareWorld } from '../world/setup';
 import { syntheticBundle } from '../world/synthetic';
-import { NO_INPUT, NO_MODS, startDrive, stepDrive, type DriveInput, type DriveState } from './drive';
+import { NO_INPUT, NO_MODS, finishRun, startDrive, stepDrive, type DriveInput, type DriveState } from './drive';
 import { buy, equip, modsFromWallet, newWallet, sell, settleRun } from './wallet';
 
 const world = prepareWorld(syntheticBundle());
@@ -53,6 +53,30 @@ describe('drive: score, health, endless play', () => {
     st.mission = null; // nobody to fail
     drive(st, () => NO_INPUT, world.schedule.duration + 60);
     if (st.health > 0) expect(st.outcome).toBeNull();
+  });
+
+  it('lets the player finish the run on purpose: escaped after reaching safety, trapped before', () => {
+    const safe = autopilot(0);
+    expect(safe.reachedSafety).toBe(true);
+    finishRun(safe);
+    expect(safe.outcome).toBe('escaped');
+    expect(safe.speed).toBe(0);
+    const before = safe.score;
+    stepDrive(world, safe, { ...NO_INPUT, throttle: true }, 1 / 30);
+    expect(safe.score).toBe(before); // a finished run no longer changes
+
+    const early = startDrive(world, 0);
+    finishRun(early);
+    expect(early.outcome).toBe('trapped');
+  });
+
+  it('finishing never overrides a wrecked car', () => {
+    const st = startDrive(world, 0);
+    st.health = 0;
+    stepDrive(world, st, NO_INPUT, 1 / 30);
+    expect(st.outcome).toBe('swept');
+    finishRun(st);
+    expect(st.outcome).toBe('swept');
   });
 
   it('missing a rescue deadline costs health', () => {

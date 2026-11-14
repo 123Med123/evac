@@ -87,7 +87,7 @@ export interface DriveState {
   mission: Mission | null;
   neighbourAboard: boolean;
   pickup: number;
-  /** Only ever 'swept' (health reached zero): the single game-over condition. */
+  /** 'swept' (health reached zero), or 'escaped' / 'trapped' when the player chooses to finish the run and see the score. */
   outcome: DriveOutcome | null;
   shelter: number | null;
   trail: XY[];
@@ -249,6 +249,16 @@ export function spawnMission(w: World, st: DriveState, fromNode: number): void {
   }
   // Deadlines tighten as you rescue more people: 75 s down to 40 s.
   st.mission = { node: pick.i, deadline: st.time + Math.max(40, 75 - st.rescues * 5) * (st.assist?.deadlineScale ?? 1), aboard: false, neighbour: false };
+}
+
+/**
+ * The player chooses to end the run and see their score (pause menu, or the Finish button once they are safe).
+ * Without this a run only ended when the car was wrecked, so a player who did well could never reach the results.
+ */
+export function finishRun(st: DriveState): void {
+  if (st.outcome) return;
+  st.outcome = st.reachedSafety ? 'escaped' : 'trapped';
+  st.speed = 0;
 }
 
 export function stepDrive(w: World, st: DriveState, input: DriveInput, dt: number): DriveEvents {

@@ -468,6 +468,17 @@
   font-size: 1.15em;
   min-width: calc(6rem * var(--ts));
 }
+/* "Finish: see my score": quiet while the player may still want to help others, prominent once nothing else can be done. */
+.easy-btn-finish {
+  min-width: calc(8rem * var(--ts));
+  border-color: var(--easy-go);
+}
+.easy-hud .easy-btn-finish[data-prominent='true'] {
+  background: var(--easy-go);
+  color: #fff;
+  font-size: 1.5em;
+  min-width: calc(11rem * var(--ts));
+}
 .easy-help {
   pointer-events: auto;
   grid-column: 1 / -1;
