@@ -75,6 +75,7 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
   const goRef = useRef<() => void>(() => {});
   const stopRef = useRef<() => void>(() => {});
   const helpToggleRef = useRef<() => void>(() => {});
+  const skipIntroRef = useRef<() => void>(() => {});
   const [muted, setMuted] = useState(sound.isMuted());
   const pausedRef = useRef(false);
   const togglePauseRef = useRef<() => void>(() => {});
@@ -166,6 +167,11 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
     togglePauseRef.current = togglePause;
 
     const down = (e: KeyboardEvent) => {
+      if (introLeft > 0 && (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowUp' || e.code === 'KeyW')) {
+        e.preventDefault();
+        skipIntroRef.current();
+        return;
+      }
       // While paused the pause dialog owns the keyboard: leave Space/Enter/Tab alone so focused buttons work.
       if (pausedRef.current && e.code !== 'Escape' && e.code !== 'KeyP' && e.code !== 'KeyM') return;
       if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
@@ -228,6 +234,13 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
     let acc = 0;
     let hudAt = 0;
     let introLeft = 2.6;
+    // The opening fly-over can be skipped (a slow computer can take a long time to play it).
+    skipIntroRef.current = () => {
+      if (introLeft <= 0) return;
+      introLeft = 0;
+      setIntro(false);
+      renderer.setOverview(0);
+    };
     let endAt: number | null = null;
     let finished = false;
 
@@ -481,7 +494,7 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
       {showA11y && <A11yPanel onClose={() => setShowA11y(false)} />}
 
       {intro && (
-        <div className="drive-intro">
+        <div className="drive-intro" onClick={() => skipIntroRef.current()} role="presentation">
           <p className="hud-label">{world.name}</p>
           <h1>{easy ? t('drive.intro.title') : 'Get to the green beacon.'}</h1>
           {easy && <p>{t('drive.intro.body')}</p>}

@@ -6,7 +6,7 @@
   "description": "Evac: your real neighbourhood, flooding. Plan, escape, and leave with a real evacuation plan.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit -p . && vite build",
+    "build": "tsc --noEmit -p . && vite build && node scripts/warm-list.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
