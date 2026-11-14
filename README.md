@@ -59,7 +59,15 @@ Zip `release/evac-offline` and hand it over. On any computer: install Node.js on
 
 `src/game/scoring.ts` turns a run into named parts (distance, reaching a shelter, people rescued, go-bag choices, car condition, crashes) and the results screen shows each one. Scores are saved on the results screen with a name, and the **High scores** table (per mode) lets you rename or delete an entry.
 
-Storage sits behind one interface, `ScoreRepository` in `src/game/highScores.ts` (`list`, `add`, `update`, `remove`). The default keeps scores in this browser. To use a database such as Supabase, write a class with those four methods and register it once at start-up with `setScoreRepository(...)`; no screen needs to change.
+Storage sits behind one interface, `ScoreRepository` in `src/game/highScores.ts` (`list`, `add`, `update`, `remove`). With no setup it keeps scores in this browser.
+
+### Supabase database (add, change, delete)
+
+1. In Supabase open **SQL Editor** and run `supabase/schema.sql` (creates the `scores` table and the row-level-security rules: anyone can read, add and delete; only the name can be changed).
+2. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Project settings, API; use the **anon** key, never the service_role key).
+3. Restart `npm run dev` (or rebuild). The game now saves, lists, renames and deletes scores in Supabase (`src/game/supabaseScores.ts`, plain fetch, no extra package).
+
+If Supabase cannot be reached the game falls back to the scores saved in the browser, so it still works offline. For the live site, add the two variables in the Vercel project settings and redeploy.
 
 ## Build a place from coordinates
 

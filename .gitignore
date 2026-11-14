@@ -8,3 +8,4 @@ release/
 
 .vercel
 .env*
+!.env.example
