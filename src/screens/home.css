@@ -1,0 +1,202 @@
+/* Start screen. Colours come from the shared tokens, so it works in light, dark and high contrast. */
+.home {
+  position: relative;
+  min-height: 100vh;
+  padding: 0 clamp(16px, 4vw, 56px) 56px;
+  color: var(--ink);
+  background: var(--bg);
+  overflow: hidden;
+  isolation: isolate;
+}
+.home > *:not(.bits-aurora) {
+  position: relative;
+  z-index: 1;
+}
+.home-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 0;
+}
+.home-brand {
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  font-size: 1.05rem;
+}
+.home-nav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.home-nav-actions button,
+.home-chip {
+  min-height: 40px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  backdrop-filter: blur(8px);
+}
+.home-nav-actions button {
+  cursor: pointer;
+  font-weight: 600;
+}
+.home-nav-actions button:hover {
+  border-color: var(--accent);
+}
+.home-hero {
+  max-width: 980px;
+  padding: clamp(28px, 7vh, 80px) 0 28px;
+}
+.home-kicker {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+.home-hero h1 {
+  margin: 0;
+  font-size: clamp(2.6rem, 8vw, 5.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.home-tag {
+  margin: 16px 0 0;
+  font-size: clamp(1.1rem, 2.4vw, 1.6rem);
+  color: var(--ink-2);
+  max-width: 34ch;
+}
+.home-stats {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+.home-stats li {
+  display: grid;
+  gap: 2px;
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+}
+.home-stats strong {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+.home-stats li > span {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+.home-block {
+  max-width: 1100px;
+  margin-top: 30px;
+}
+.home-block h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+.home-block h3 {
+  margin: 26px 0 12px;
+  font-size: 1.05rem;
+  color: var(--ink-2);
+}
+.home-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+.home-modes .bits-spot {
+  display: grid;
+  gap: 6px;
+}
+.home-modes .bits-spot strong {
+  font-size: 1.3rem;
+}
+.home-modes .bits-spot > span {
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+.home-search {
+  display: grid;
+  gap: 8px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+  backdrop-filter: blur(8px);
+}
+.home-search label {
+  font-weight: 700;
+}
+.home-search > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.home-search input {
+  flex: 1 1 280px;
+  min-height: 56px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 2px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.05rem;
+}
+.home-search small {
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+.home-towns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+.home-towns > div {
+  display: grid;
+}
+.home-town {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  height: 100%;
+}
+.home-town em {
+  font-style: normal;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+}
+.home-town strong {
+  font-size: 1.1rem;
+}
+.home-town > span {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+.home-foot {
+  margin-top: 40px;
+  color: var(--ink-3);
+  font-size: 0.85rem;
+}
+:root[data-theme='light'] .home {
+  --aurora-a: #7cc0ff;
+  --aurora-b: #8be9c0;
+  --aurora-c: #c3b4ff;
+}

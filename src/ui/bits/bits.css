@@ -1,0 +1,206 @@
+/* Motion components. Every animation is switched off when data-calm is true. */
+
+.bits-aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.bits-aurora span {
+  position: absolute;
+  width: 55vmax;
+  height: 55vmax;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  animation: bits-drift 22s ease-in-out infinite alternate;
+}
+.bits-aurora span:nth-child(1) {
+  background: radial-gradient(circle, var(--aurora-a, #2f9cff), transparent 65%);
+  top: -25vmax;
+  left: -15vmax;
+}
+.bits-aurora span:nth-child(2) {
+  background: radial-gradient(circle, var(--aurora-b, #3ddc97), transparent 65%);
+  top: -10vmax;
+  right: -25vmax;
+  animation-duration: 28s;
+  animation-delay: -6s;
+  opacity: 0.4;
+}
+.bits-aurora span:nth-child(3) {
+  background: radial-gradient(circle, var(--aurora-c, #7c5cff), transparent 65%);
+  bottom: -35vmax;
+  left: 20vmax;
+  animation-duration: 34s;
+  animation-delay: -12s;
+  opacity: 0.35;
+}
+.bits-aurora[data-calm='true'] span {
+  animation: none;
+}
+:root[data-theme='light'] .bits-aurora span {
+  opacity: 0.35;
+}
+@keyframes bits-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6vmax, 4vmax, 0) scale(1.15);
+  }
+}
+
+.bits-shiny {
+  background: linear-gradient(110deg, var(--ink) 35%, var(--accent) 50%, var(--ink) 65%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: bits-shine 4.5s linear infinite;
+}
+.bits-shiny[data-calm='true'] {
+  animation: none;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--ink);
+}
+@keyframes bits-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+
+.bits-blur span {
+  display: inline-block;
+  animation: bits-focus 0.7s ease-out both;
+  animation-delay: var(--d);
+}
+.bits-blur[data-calm='true'] span {
+  animation: none;
+}
+@keyframes bits-focus {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+.bits-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.bits-spot {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  border-radius: 18px;
+  padding: 18px 20px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+  backdrop-filter: blur(8px);
+}
+button.bits-spot {
+  cursor: pointer;
+}
+.bits-spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.bits-spot:hover::before,
+.bits-spot:focus-visible::before {
+  opacity: 1;
+}
+.bits-spot:hover {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  transform: translateY(-2px);
+}
+.bits-spot[data-on='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+:root[data-motion='reduced'] .bits-spot:hover {
+  transform: none;
+}
+
+.bits-star {
+  position: relative;
+  overflow: hidden;
+  border: none;
+  padding: 2px;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+.bits-star-glow {
+  position: absolute;
+  inset: -60%;
+  background: conic-gradient(from 0deg, transparent 0 70%, var(--accent) 85%, transparent 100%);
+  animation: bits-spin 4s linear infinite;
+}
+.bits-star[data-calm='true'] .bits-star-glow {
+  animation: none;
+  background: var(--accent);
+  inset: 0;
+}
+.bits-star-face {
+  position: relative;
+  display: block;
+  padding: 0 24px;
+  min-height: 52px;
+  line-height: 52px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+.bits-star:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+@keyframes bits-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bits-stagger > div {
+  animation: bits-rise 0.6s ease-out both;
+  animation-delay: var(--d);
+}
+.bits-stagger[data-calm='true'] > div {
+  animation: none;
+}
+@keyframes bits-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

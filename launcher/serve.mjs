@@ -1,0 +1,87 @@
+// Evac offline launcher: a tiny web server with no dependencies and no internet access needed.
+// It serves the built game (the "app" folder next to this file, or "dist" when run from the source folder)
+// on http://localhost:5180 and opens it in the default browser. Needs only Node.js 18 or newer.
+import { createServer } from 'node:http';
+import { existsSync, createReadStream, statSync } from 'node:fs';
+import { extname, join, normalize, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process';
+
+const here = fileURLToPath(new URL('.', import.meta.url));
+const root = [join(here, 'app'), join(here, '..', 'dist')].find((p) => existsSync(join(p, 'index.html')));
+if (!root) {
+  console.error('Could not find the game files (an "app" folder with index.html next to this file). Run "npm run build" first.');
+  process.exit(1);
+}
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ogg': 'audio/ogg',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.txt': 'text/plain; charset=utf-8',
+  '.gz': 'application/gzip',
+};
+
+const server = createServer((req, res) => {
+  try {
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    let rel = decodeURIComponent(url.pathname);
+    if (rel.endsWith('/')) rel += 'index.html';
+    const file = resolve(root, '.' + normalize('/' + rel));
+    // Never serve anything outside the game folder.
+    if (file !== root && !file.startsWith(root + sep)) {
+      res.writeHead(403).end('Forbidden');
+      return;
+    }
+    let target = file;
+    if (!existsSync(target) || statSync(target).isDirectory()) target = join(root, 'index.html');
+    const type = TYPES[extname(target).toLowerCase()] ?? 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
+    createReadStream(target).pipe(res);
+  } catch {
+    res.writeHead(400).end('Bad request');
+  }
+});
+
+function openBrowser(url) {
+  if (process.argv.includes('--no-open')) return;
+  const cmd = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
+  try {
+    spawn(cmd[0], cmd[1], { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+  } catch {
+    /* the address is printed below anyway */
+  }
+}
+
+function listen(port, tries = 0) {
+  server.once('error', (e) => {
+    if (e.code === 'EADDRINUSE' && tries < 15) listen(port + 1, tries + 1);
+    else {
+      console.error('Could not start the server:', e.message);
+      process.exit(1);
+    }
+  });
+  server.listen(port, '127.0.0.1', () => {
+    const url = `http://localhost:${port}/`;
+    console.log('\n  Evac is running (no internet needed).');
+    console.log(`  Open ${url} in Chrome, Edge or Firefox.`);
+    console.log('  Press Ctrl+C in this window to stop.\n');
+    openBrowser(url);
+  });
+}
+
+listen(Number(process.env.PORT) || 5180);

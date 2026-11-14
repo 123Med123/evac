@@ -9,10 +9,14 @@ import { Scores } from './screens/Scores';
 import { SHOP_ITEMS } from './game/shopItems';
 import { sound } from './game/sound';
 import { buy, equip, loadWallet, modsFromWallet, saveWallet, sell, settleRun, skinColor, type Result } from './game/wallet';
-import { A11yPanel, ModePicker } from './screens/A11yPanel';
+import { A11yPanel } from './screens/A11yPanel';
+import { Home } from './screens/Home';
+import { parseCoordinates } from './app/coordinates';
 import { EasyBag } from './screens/EasyBag';
 import { GoBag } from './screens/GoBag';
 import { chooseMode, useSettings } from './a11y/settings';
+import { useOnline } from './app/network';
+import { searchOffline } from './data/offlineSearch';
 import { PlanPage } from './screens/PlanPage';
 import { Shop } from './screens/Shop';
 import { DriveScreen } from './ui/DriveScreen';
@@ -101,6 +105,7 @@ export function App() {
   const easy = a11y.mode === 'easy';
   const [a11yOpen, setA11yOpen] = useState(false);
   const [scoresOpen, setScoresOpen] = useState(false);
+  const online = useOnline();
   const { theme, left } = useAutoTheme(a11y.holdTheme);
 
   useEffect(() => {
@@ -136,7 +141,7 @@ export function App() {
       sound.alert();
       // Real weather at that place right now (Open-Meteo; rounded coordinates only). Never blocks the game.
       setWeather(undefined);
-      void fetchWeather(bundle.center.lat, bundle.center.lon).then(setWeather);
+      if (navigator.onLine) void fetchWeather(bundle.center.lat, bundle.center.lon).then(setWeather);
       setScreen({ kind: 'bag', world });
     } catch (e) {
       if (ticket !== loadTicket.current) return;
@@ -283,100 +288,67 @@ export function App() {
     );
   }
 
+  const openTown = (t: DemoTown) =>
+    void open(
+      t.name,
+      async () => {
+        const res = await fetch(t.file);
+        if (!res.ok) throw new Error(`Couldn't load ${t.name}.`);
+        const bundle = (await res.json()) as Bundle;
+        // The demo files predate the country field: fill it in from the town id.
+        return { ...bundle, country: bundle.country ?? DEMO_COUNTRY[t.id] };
+      },
+      // The real gauge record of this town's historic flood, if we have one.
+      async () => {
+        const res = await fetch(t.file.replace(/\.json$/, '.flood.json'));
+        if (!res.ok) return undefined;
+        const j = (await res.json()) as { points?: [number, number][] };
+        return j.points ? curveFromGauge(j.points) : undefined;
+      },
+    );
+
   const search = searchAddress;
+  const runSearch = () => {
+    const q = query.trim();
+    if (!q || !search) return;
+    if (online) {
+      void open(q, () => search(q));
+      return;
+    }
+    if (parseCoordinates(q)) {
+      setScreen({ kind: 'start', error: 'You are offline, so a new map cannot be downloaded. Pick one of the saved towns below.' });
+      return;
+    }
+    // Offline: look through the towns saved inside the game.
+    const hit = searchOffline(q, towns)[0];
+    if (hit) openTown(hit);
+    else setScreen({ kind: 'start', error: 'You are offline, so only the saved towns can be opened. Try Ellicott City, Hoboken, Hyderabad, Chennai or Mumbai.' });
+  };
   return (
-    <main className="start">
-      {themePill}
-      <section className="start-hero">
-        <p className="start-kicker">A flood evacuation game</p>
-        <h1 className="start-title">EVAC</h1>
-        <p className="start-tag">Your real neighbourhood. A real flood. Minutes to get out.</p>
-        <p className="start-why">
-          Only 31% of people in FEMA's 2023 survey had learned their evacuation routes. Evac builds the streets you actually live on, floods them using real
-          terrain, and sends you home with a printable plan.
-        </p>
-        <div className="start-wallet">
-          <span>🪙 {wallet.coins.toLocaleString()} coins</span>
-          <span>Best score {wallet.bestScore.toLocaleString()}</span>
-          <button type="button" onClick={() => setShopOpen(true)}>
-            Open shop
-          </button>
-          <button type="button" onClick={() => setScoresOpen(true)}>
-            High scores
-          </button>
-        </div>
-      </section>
-
-      <ModePicker mode={a11y.mode} onPick={chooseMode} onOpenSettings={() => setA11yOpen(true)} />
-
-      <section className="start-pick">
-        {search && (
-          <form
-            className="start-search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const q = query.trim();
-              if (q) void open(q, () => search(q));
-            }}
-          >
-            <label htmlFor="addr">Your address or coordinates</label>
-            <div>
-              <input id="addr" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="An address, or coordinates like 17.385, 78.487" autoComplete="street-address" />
-              <button type="submit">Build it</button>
-            </div>
-            <small>You can paste an address, a latitude and longitude (for example 17.385, 78.487), or a link from OpenStreetMap or Google Maps. Your address is sent to OpenStreetMap's search service to find it, and the place's rounded coordinates to Open-Meteo for the current weather. Nothing is stored.</small>
-          </form>
-        )}
-
-        <h2>{search ? 'Or try a real flood town' : 'Choose a neighbourhood'}</h2>
-        <ul className="start-towns">
-          {towns.map((t) => (
-            <li key={t.id}>
-              <button
-                type="button"
-                onClick={() =>
-                  void open(
-                    t.name,
-                    async () => {
-                      const res = await fetch(t.file);
-                      if (!res.ok) throw new Error(`Couldn't load ${t.name}.`);
-                      const bundle = (await res.json()) as Bundle;
-                      // The demo files predate the country field: fill it in from the town id.
-                      return { ...bundle, country: bundle.country ?? DEMO_COUNTRY[t.id] };
-                    },
-                    // The real gauge record of this town's historic flood, if we have one.
-                    async () => {
-                      const res = await fetch(t.file.replace(/\.json$/, '.flood.json'));
-                      if (!res.ok) return undefined;
-                      const j = (await res.json()) as { points?: [number, number][] };
-                      return j.points ? curveFromGauge(j.points) : undefined;
-                    },
-                  )
-                }
-              >
-                <strong>{t.name}</strong>
-                <span>{t.blurb}</span>
-              </button>
-            </li>
-          ))}
-          <li>
-            <button type="button" onClick={() => void open('Practice valley', async () => syntheticBundle())}>
-              <strong>Practice valley</strong>
-              <span>A generated river town. Works with no internet.</span>
-            </button>
-          </li>
-        </ul>
-        {screen.error && (
-          <p className="start-error" role="alert">
-            {screen.error}
-          </p>
-        )}
-      </section>
-      <footer className="start-foot">Map data © OpenStreetMap contributors · Elevation: Mapzen Terrain Tiles (AWS Open Data)</footer>
+    <>
+      <Home
+        towns={towns}
+        countryOf={(id) => DEMO_COUNTRY[id]}
+        coins={wallet.coins}
+        bestScore={wallet.bestScore}
+        online={online}
+        error={screen.error}
+        mode={a11y.mode}
+        query={query}
+        onQuery={setQuery}
+        onSearch={runSearch}
+        onOpenTown={openTown}
+        onPractice={() => void open('Practice valley', async () => syntheticBundle())}
+        onShop={() => setShopOpen(true)}
+        onScores={() => setScoresOpen(true)}
+        onSettings={() => setA11yOpen(true)}
+        onPickMode={chooseMode}
+        themePill={themePill}
+      />
       {shop}
       {a11yOpen && <A11yPanel onClose={() => setA11yOpen(false)} />}
       {scoresOpen && <Scores initialMode={a11y.mode} onClose={() => setScoresOpen(false)} />}
-    </main>
+    </>
   );
 }
 
