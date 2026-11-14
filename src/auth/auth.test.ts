@@ -31,7 +31,6 @@ describe('sign-in helpers', () => {
     expect(friendlyError('User already registered')).toMatch(/already an account/);
     expect(friendlyError('Password should be at least 6 characters')).toMatch(/longer password/);
     expect(friendlyError('TypeError: Failed to fetch')).toMatch(/No internet/);
-    expect(friendlyError('Unsupported provider: provider is not enabled')).toMatch(/not switched on/);
     expect(friendlyError('???')).toMatch(/went wrong/);
   });
 

@@ -67,9 +67,9 @@ The live project is wired up (table `scores`, table `profiles`, Auth). To set up
 
 1. In Supabase run `supabase/schema.sql`, then `supabase/accounts.sql` (SQL Editor, or `npx supabase db query --remote=<ref> -f <file>`). The second file is additive: it gives `scores` an optional `user_id` and adds a `profiles` table; no existing column changes.
 2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the anon key, never the service_role key). Restart `npm run dev`.
-3. In Authentication settings turn on anonymous sign-ins (for guests), set the site URL and redirect URLs to where the game runs, and optionally enable the Google and GitHub providers.
+3. In Authentication settings turn on anonymous sign-ins (for guests) and set the site URL and redirect URLs to where the game runs.
 
-**Five ways to sign in** (all Supabase Auth): email and password (with forgot-password), an emailed magic link, Google, GitHub, and a guest account that can later be upgraded with an email. Playing without signing in still works.
+**Three ways to sign in** (all Supabase Auth): email and password (with forgot-password), an emailed magic link, and a guest account that can later be upgraded with an email. Playing without signing in still works.
 
 **Saved per player:** coins, shop items and skin, best score in each mode and the number of drives (`profiles`), plus every score they set (`scores.user_id`). Signing in merges this computer's wallet with the saved one (larger coins and best score win, all items kept), so nothing is lost. The home page shows the signed-in player's progress and the high-score table has a My scores tab.
 

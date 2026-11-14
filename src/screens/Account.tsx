@@ -5,7 +5,6 @@ import {
   sendMagicLink,
   signInEmail,
   signInGuest,
-  signInProvider,
   signOut,
   signUpEmail,
   upgradeGuest,
@@ -16,16 +15,15 @@ import { useProfile } from '../auth/profile';
 import { useOnline } from '../app/network';
 
 /**
- * Sign in, create an account, or continue as a guest. Five ways in: email and password, an emailed link,
- * Google, GitHub, or a guest account. Signed in, it shows the saved progress and offers to sign out.
+ * Sign in, create an account, or continue as a guest. Three ways in: email and password, an emailed link,
+ * or a guest account. Signed in, it shows the saved progress and offers to sign out.
  * Plain words and big controls throughout (this screen is also used in Easy mode).
  */
-type Tab = 'password' | 'link' | 'social' | 'guest';
+type Tab = 'password' | 'link' | 'guest';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'password', label: 'Email and password' },
   { id: 'link', label: 'Email link' },
-  { id: 'social', label: 'Google or GitHub' },
   { id: 'guest', label: 'Guest' },
 ];
 
@@ -97,17 +95,6 @@ function SignedOut({ online }: { online: boolean }) {
       </div>
       {tab === 'password' && <PasswordForm busy={auth.busy} />}
       {tab === 'link' && <LinkForm busy={auth.busy} />}
-      {tab === 'social' && (
-        <div className="account-social">
-          <button type="button" disabled={auth.busy} onClick={() => void signInProvider('google')}>
-            Continue with Google
-          </button>
-          <button type="button" disabled={auth.busy} onClick={() => void signInProvider('github')}>
-            Continue with GitHub
-          </button>
-          <small>You will go to that website to sign in and then come straight back here.</small>
-        </div>
-      )}
       {tab === 'guest' && (
         <div className="account-social">
           <button type="button" disabled={auth.busy} onClick={() => void signInGuest()}>
@@ -220,7 +207,7 @@ function SignedIn() {
   const [password, setPassword] = useState('');
   const [problem, setProblem] = useState('');
   const user = auth.user!;
-  const via = user.guest ? 'a guest account' : user.provider === 'email' ? 'email' : user.provider === 'google' ? 'Google' : user.provider === 'github' ? 'GitHub' : user.provider;
+  const via = user.guest ? 'a guest account' : 'email';
 
   return (
     <>

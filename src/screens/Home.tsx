@@ -24,6 +24,7 @@ interface Props {
   onShop: () => void;
   onScores: () => void;
   onSettings: () => void;
+  onHowTo: () => void;
   onAccount: () => void;
   /** Name of the signed-in player, or null. */
   accountName: string | null;
@@ -47,6 +48,9 @@ export function Home(p: Props) {
         <div className="home-nav-actions">
           <span className="home-chip">🪙 {p.coins.toLocaleString()}</span>
           <span className="home-chip">Best {p.bestScore.toLocaleString()}</span>
+          <button type="button" onClick={p.onHowTo}>
+            How to play
+          </button>
           <button type="button" onClick={p.onShop}>
             Shop
           </button>
@@ -119,7 +123,7 @@ export function Home(p: Props) {
             <>
               <div>
                 <strong>Keep your progress on any computer.</strong>
-                <span>Sign in with email, a link, Google, GitHub, or as a guest. You can also just play.</span>
+                <span>Sign in with email, an emailed link, or as a guest. You can also just play.</span>
               </div>
               <button type="button" onClick={p.onAccount}>
                 Sign in or create an account
@@ -147,7 +151,8 @@ export function Home(p: Props) {
         <h2 id="where-h">2. Where do you live?</h2>
         {!p.online && (
           <p className="offline-banner" role="status">
-            You are offline. Everything still works with the saved towns. Searching a new address needs the internet.
+            <img src={`${import.meta.env.BASE_URL}art/offline.svg`} alt="" width={56} height={42} />
+            <span>You are offline. Everything still works with the saved towns. Searching a new address needs the internet.</span>
           </p>
         )}
         <form
@@ -184,6 +189,7 @@ export function Home(p: Props) {
           {[
             ...p.towns.map((t) => (
               <SpotlightCard key={t.id} onClick={() => p.onOpenTown(t)} className="home-town">
+                <img className="home-thumb" src={`${import.meta.env.BASE_URL}thumbs/${t.id}.webp`} alt="" width={640} height={360} loading="lazy" />
                 <em>{COUNTRY_NAME[p.countryOf(t.id) ?? ''] ?? 'Real flood'}</em>
                 <strong>{t.name}</strong>
                 <span>{t.blurb}</span>

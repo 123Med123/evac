@@ -3,22 +3,18 @@ import { useSyncExternalStore } from 'react';
 import { getClient, supabaseConfigured } from './client';
 
 /**
- * Sign-in for the game. Five ways in, all through Supabase Auth:
+ * Sign-in for the game. Three ways in, all through Supabase Auth:
  *   1. email + password        (create account / sign in / forgot password)
  *   2. email magic link        (no password to remember: a link is emailed)
- *   3. Google                  (needs the provider switched on in Supabase)
- *   4. GitHub                  (same)
- *   5. guest                   (anonymous account: progress is saved, upgrade later)
+ *   3. guest                   (anonymous account: progress is saved, upgrade later)
  * Playing without signing in at all still works exactly as before (progress stays in this browser).
  */
-
-export type Provider = 'google' | 'github';
 
 export interface AuthUser {
   id: string;
   email?: string;
   name: string;
-  /** email, google, github, anonymous ... */
+  /** email or anonymous */
   provider: string;
   guest: boolean;
 }
@@ -84,7 +80,6 @@ export function friendlyError(raw: string): string {
   if (m.includes('password') && (m.includes('least') || m.includes('weak') || m.includes('short'))) return 'Please choose a longer password (at least 8 characters).';
   if (m.includes('email not confirmed')) return 'Please open the email we sent you and confirm your address first.';
   if (m.includes('rate limit') || m.includes('too many')) return 'Too many tries. Please wait a minute and try again.';
-  if (m.includes('provider is not enabled') || m.includes('unsupported provider')) return 'That sign-in method is not switched on for this game yet.';
   if (m.includes('anonymous') && m.includes('disabled')) return 'Guest accounts are not switched on for this game yet.';
   if (m.includes('failed to fetch') || m.includes('network') || m.includes('load failed')) return 'No internet connection. You can still play without signing in.';
   if (m.includes('valid email') || m.includes('invalid email')) return 'Please type a valid email address.';
@@ -149,8 +144,6 @@ export const sendMagicLink = (email: string) =>
     error: (await c.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: here() } })).error,
     note: 'We emailed you a sign-in link. Open it on this computer.',
   }));
-
-export const signInProvider = (provider: Provider) => run(async (c) => ({ error: (await c.auth.signInWithOAuth({ provider, options: { redirectTo: here() } })).error }));
 
 export const signInGuest = () => run(async (c) => ({ error: (await c.auth.signInAnonymously()).error }));
 

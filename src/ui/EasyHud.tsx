@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { Arrow } from '../game/assist';
 import { ARROW_TEXT, CLOCK, EASY_TEXT, distanceText, goalText } from '../a11y/easyText';
+import { playCue } from '../a11y/cues';
 import { say } from '../a11y/voice';
 
 /**
@@ -63,11 +64,16 @@ export function EasyHud({ data, shelterName, helpOpen, onGo, onStop, onPause, on
 
   // Speak turns and stops, but never "straight on" (that would nag).
   useEffect(() => {
+    if (arrow === 'left' || arrow === 'right' || arrow === 'arrive') playCue(arrow);
     if (arrow === 'left' || arrow === 'right' || arrow === 'arrive' || arrow === 'stop') say(ARROW_TEXT[arrow], { interrupt: false });
   }, [arrow]);
   useEffect(() => {
     if (data.noRoad) say(EASY_TEXT.noRoad);
   }, [data.noRoad]);
+  const wet = data.depth > 0.04;
+  useEffect(() => {
+    if (wet) playCue('danger');
+  }, [wet]);
 
   return (
     <div className="easy-hud">

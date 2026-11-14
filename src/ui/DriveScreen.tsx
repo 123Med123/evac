@@ -9,6 +9,7 @@ import { levelAt } from '../world/flood';
 import { bestRoute } from '../world/route';
 import { EASY_TEXT } from '../a11y/easyText';
 import { TEXT_SCALES, getSettings, setSettings } from '../a11y/settings';
+import { playCue } from '../a11y/cues';
 import { say, stopSpeaking } from '../a11y/voice';
 import { A11yPanel } from '../screens/A11yPanel';
 import { EasyHud } from './EasyHud';
@@ -269,9 +270,17 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
           if (ev.crash) sound.bump();
           if (easy) {
             if (ev.pickedUp) say(EASY_TEXT.pickedUp);
-            if (ev.delivered) say(EASY_TEXT.delivered);
-            else if (ev.arrived) say(EASY_TEXT.arrived);
-            if (ev.crash) say(EASY_TEXT.bump);
+            if (ev.delivered) {
+              playCue('success');
+              say(EASY_TEXT.delivered);
+            } else if (ev.arrived) {
+              playCue('arrive');
+              say(EASY_TEXT.arrived);
+            }
+            if (ev.crash) {
+              playCue('error');
+              say(EASY_TEXT.bump);
+            }
           }
           if (ev.pickedUp) sound.pickup();
           if (ev.delivered) sound.success();

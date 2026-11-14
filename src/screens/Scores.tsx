@@ -70,7 +70,10 @@ export function Scores({ initialMode, userId, onClose }: { initialMode: PlayMode
         </header>
 
         {rows.length === 0 ? (
-          <p className="scores-empty">No scores yet. Finish a drive and save yours.</p>
+          <div className="scores-empty">
+            <img src={`${import.meta.env.BASE_URL}art/empty-leaderboard.svg`} alt="" width={200} height={150} />
+            <p>No scores yet. Finish a drive and save yours.</p>
+          </div>
         ) : (
           <ol className="scores-list">
             {rows.map((r, i) => (

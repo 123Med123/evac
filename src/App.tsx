@@ -7,6 +7,7 @@ import { BREAKDOWN_ROWS, calculateFinalScore, type ScoreBreakdown } from './game
 import { cleanName, getScoreRepository, isHighScore, MAX_NAME, type PlayMode } from './game/highScores';
 import { Scores } from './screens/Scores';
 import { Account } from './screens/Account';
+import { HowTo } from './screens/HowTo';
 import { useAuth } from './auth/auth';
 import { clearProfile, pushProgress, syncOnSignIn, useProfile } from './auth/profile';
 import { SHOP_ITEMS } from './game/shopItems';
@@ -112,6 +113,7 @@ export function App() {
   const auth = useAuth();
   const { profile } = useProfile();
   const [accountOpen, setAccountOpen] = useState(false);
+  const [howToOpen, setHowToOpen] = useState(false);
   const walletRef = useRef<Wallet | null>(null);
   const { theme, left } = useAutoTheme(a11y.holdTheme);
 
@@ -376,6 +378,7 @@ export function App() {
         onScores={() => setScoresOpen(true)}
         onSettings={() => setA11yOpen(true)}
         onAccount={() => setAccountOpen(true)}
+        onHowTo={() => setHowToOpen(true)}
         accountName={auth.status === 'in' ? auth.user?.name ?? null : null}
         accountEnabled={auth.status !== 'off'}
         profile={auth.status === 'in' ? profile : null}
@@ -385,6 +388,7 @@ export function App() {
       {shop}
       {a11yOpen && <A11yPanel onClose={() => setA11yOpen(false)} />}
       {accountOpen && <Account onClose={() => setAccountOpen(false)} />}
+      {howToOpen && <HowTo onClose={() => setHowToOpen(false)} />}
       {scoresOpen && <Scores initialMode={a11y.mode} userId={auth.user?.id} onClose={() => setScoresOpen(false)} />}
     </>
   );
