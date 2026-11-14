@@ -40,9 +40,15 @@ interface Props {
   skin: string;
   theme: 'light' | 'dark';
   onFinish: (st: DriveState, snap: Snapshot) => void;
+  /** Leave the drive and go back to the start screen (from the pause menu). */
+  onQuit?: () => void;
 }
 
-export function DriveScreen({ world, departAt, mods, skin, theme, onFinish }: Props) {
+export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQuit }: Props) {
+  const [paused, setPaused] = useState(false);
+  const [muted, setMuted] = useState(sound.isMuted());
+  const pausedRef = useRef(false);
+  const togglePauseRef = useRef<() => void>(() => {});
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const miniRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<EvacRenderer | null>(null);
@@ -72,9 +78,28 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish }: Pr
     let repair = false;
     let autopilot: number[] | null = null;
 
+    const togglePause = () => {
+      if (st.outcome || introLeft > 0) return;
+      pausedRef.current = !pausedRef.current;
+      setPaused(pausedRef.current);
+      sound.setPaused(pausedRef.current);
+      keys.clear();
+      last = performance.now();
+    };
+    togglePauseRef.current = togglePause;
+
     const down = (e: KeyboardEvent) => {
       if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
       if (e.repeat) return;
+      if (e.code === 'Escape' || e.code === 'KeyP') {
+        togglePause();
+        return;
+      }
+      if (e.code === 'KeyM') {
+        setMuted(sound.toggleMute());
+        return;
+      }
+      if (pausedRef.current) return;
       keys.add(e.code);
       if (e.code === 'Space') uturn = true;
       if (e.code === 'KeyR') repair = true;
@@ -106,6 +131,10 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish }: Pr
     const loop = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
+      if (pausedRef.current) {
+        frame = requestAnimationFrame(loop);
+        return;
+      }
       if (introLeft > 0) {
         introLeft -= dt;
         renderer.setOverview(Math.max(0, introLeft / 2.6));
@@ -192,6 +221,7 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish }: Pr
       sound.rain(0);
       sound.engine(0, 0);
       sound.waterRush(0);
+      sound.setPaused(false);
       renderer.dispose();
       rendererRef.current = null;
     };
@@ -262,11 +292,26 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish }: Pr
               <span>{Math.round(hud.depth * 100)} cm{hud.depth > 0.04 ? ' · taking damage!' : ''}</span>
             </div>
             <p className="hud-keys">
-              <kbd>↑</kbd> go · <kbd>↓</kbd> brake / reverse · <kbd>←</kbd>/<kbd>→</kbd> steer · <kbd>R</kbd> repair · barriers and buildings are solid
+              <kbd>↑</kbd> go · <kbd>↓</kbd> brake / reverse · <kbd>←</kbd>/<kbd>→</kbd> steer · <kbd>R</kbd> repair · <kbd>Esc</kbd> pause · <kbd>M</kbd> {muted ? 'unmute' : 'mute'}
               {hud.autopilot ? ' · AUTOPILOT' : ''}
             </p>
           </div>
         </>
+      )}
+
+      {paused && (
+        <div className="drive-pause" role="dialog" aria-label="Game paused">
+          <h2>Paused</h2>
+          <p>The flood waits for you.</p>
+          <div className="drive-pause-actions">
+            <button type="button" onClick={() => togglePauseRef.current()}>Resume</button>
+            <button type="button" onClick={() => setMuted(sound.toggleMute())}>{muted ? 'Unmute sound' : 'Mute sound'}</button>
+            {onQuit && (
+              <button type="button" onClick={onQuit}>Quit to menu</button>
+            )}
+          </div>
+          <small>Esc or P resumes · arrow keys / WASD drive · M mutes</small>
+        </div>
       )}
 
       {intro && (

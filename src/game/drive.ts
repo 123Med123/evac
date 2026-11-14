@@ -1,6 +1,7 @@
 import { IMPASSABLE_DEPTH, roadDistances, sampleArrival, type Place, type World, type XY } from '../world/build';
 import { depthAt, levelAt } from '../world/flood';
 import { heightAt } from '../world/geo';
+import { planProps } from '../world/propsPlan';
 import { PICKUP_SECONDS } from '../world/setup';
 
 /**
@@ -523,14 +524,30 @@ function onRoad(ix: FreeIndex, x: number, y: number): boolean {
   return false;
 }
 
-/** Does a car at (x, y) pointing along heading overlap a building? (the centre plus the four corners) */
-function carHits(w: World, ix: FreeIndex, x: number, y: number, heading: number): boolean {
+/**
+ * Does a car at (x, y) pointing along heading hit something solid: a building, a tree, a streetlight pole,
+ * a shelter or (once water has closed the street) a barricade? Buildings are tested at the centre and corners;
+ * the smaller props at nine points over the car body so a thin pole cannot slip between the corners.
+ */
+function carHits(w: World, ix: FreeIndex, x: number, y: number, heading: number, level: number): boolean {
   const fx = Math.cos(heading);
   const fy = Math.sin(heading);
   if (inBuilding(w, ix, x, y)) return true;
   for (const a of [-CAR_HALF_L, CAR_HALF_L]) {
     for (const b of [-CAR_HALF_W, CAR_HALF_W]) {
       if (inBuilding(w, ix, x + fx * a - fy * b, y + fy * a + fx * b)) return true;
+    }
+  }
+  for (const o of planProps(w).obstacles) {
+    if (o.level !== undefined && level < o.level) continue;
+    const reach = o.r + CAR_HALF_L + 0.6;
+    if (Math.abs(o.x - x) > reach || Math.abs(o.y - y) > reach) continue;
+    for (const a of [-CAR_HALF_L, 0, CAR_HALF_L]) {
+      for (const b of [-CAR_HALF_W, 0, CAR_HALF_W]) {
+        const dx = x + fx * a - fy * b - o.x;
+        const dy = y + fy * a + fx * b - o.y;
+        if (dx * dx + dy * dy < (o.r + 0.2) * (o.r + 0.2)) return true;
+      }
     }
   }
   return false;
@@ -545,6 +562,7 @@ function bearingWord(dx: number, dy: number): string {
 function stepFree(w: World, st: DriveState, input: DriveInput, dt: number, ev: DriveEvents): void {
   const t = w.terrain;
   const ix = freeIndex(w);
+  const level = levelAt(w.schedule, st.time);
 
   // Steering eases in; the car turns harder when moving, and less at top speed. Reversing flips the turn.
   const target = input.left ? 1 : input.right ? -1 : 0;
@@ -567,11 +585,11 @@ function stepFree(w: World, st: DriveState, input: DriveInput, dt: number, ev: D
   // Buildings are solid: slide along a wall if we can, otherwise stop dead.
   let blocked = false;
   let scraped = false;
-  if (carHits(w, ix, nx, ny, st.heading)) {
-    if (!carHits(w, ix, nx, st.y, st.heading)) {
+  if (carHits(w, ix, nx, ny, st.heading, level)) {
+    if (!carHits(w, ix, nx, st.y, st.heading, level)) {
       ny = st.y;
       scraped = true;
-    } else if (!carHits(w, ix, st.x, ny, st.heading)) {
+    } else if (!carHits(w, ix, st.x, ny, st.heading, level)) {
       nx = st.x;
       scraped = true;
     } else {

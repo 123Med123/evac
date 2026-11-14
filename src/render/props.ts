@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { NEVER, type World, type XY } from '../world/build';
+import type { World } from '../world/build';
+import { planProps } from '../world/propsPlan';
 
 /**
  * Friend A's hand-built models (public/models/*.glb, CC0) placed around the neighbourhood:
@@ -11,25 +12,6 @@ import { NEVER, type World, type XY } from '../world/build';
 
 const NAMES = ['shelter', 'sandbags', 'tree_a', 'tree_b', 'streetlight', 'barricade', 'person'] as const;
 type Name = (typeof NAMES)[number];
-
-/** Small deterministic random so a town looks the same every time it is loaded. */
-function rng(seed: number): () => number {
-  let s = seed >>> 0 || 1;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
-
-function inside(p: XY, poly: XY[]): boolean {
-  let c = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i]!;
-    const [xj, yj] = poly[j]!;
-    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) c = !c;
-  }
-  return c;
-}
 
 export class Props {
   readonly group = new THREE.Group();
@@ -79,7 +61,7 @@ export class Props {
     );
     if (this.disposed) return;
     const w = this.world;
-    const rand = rng(w.nodes.length * 7919 + w.edges.length);
+    const plan = planProps(w);
 
     // Lowest point of each model sits at y = 0 so it stands on the terrain.
     const place = (name: Name, x: number, y: number, rotY: number, scale = 1): THREE.Object3D | null => {
@@ -97,54 +79,11 @@ export class Props {
       return wrap;
     };
 
-    // Shelters, with sandbags stacked beside them.
-    for (const s of w.shelters) {
-      place('shelter', s.x + 9, s.y + 6, 0.3);
-      place('sandbags', s.x + 9, s.y + 1, 0.3, 0.8);
-    }
-
-    // Trees in the parks.
-    let trees = 0;
-    for (const poly of w.parks) {
-      if (poly.length < 3 || trees >= 70) continue;
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      for (const [x, y] of poly) {
-        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
-        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
-      }
-      const want = Math.min(14, Math.max(2, Math.round(((maxX - minX) * (maxY - minY)) / 900)));
-      for (let k = 0, tries = 0; k < want && tries < want * 12 && trees < 70; tries++) {
-        const p: XY = [minX + rand() * (maxX - minX), minY + rand() * (maxY - minY)];
-        if (!inside(p, poly)) continue;
-        place(rand() < 0.5 ? 'tree_a' : 'tree_b', p[0], p[1], rand() * Math.PI * 2, 0.8 + rand() * 0.5);
-        k++;
-        trees++;
-      }
-    }
-
-    // Streetlights roughly every 70 m along the longer roads, set just off the carriageway.
-    let lights = 0;
-    for (const e of w.edges) {
-      if (lights >= 70 || e.length < 40 || e.kind === 'service') continue;
-      let next = rand() * 40;
-      let travelled = 0;
-      for (let i = 1; i < e.points.length && lights < 70; i++) {
-        const [ax, ay] = e.points[i - 1]!;
-        const [bx, by] = e.points[i]!;
-        const seg = Math.hypot(bx - ax, by - ay);
-        if (seg < 1e-3) continue;
-        const dx = (bx - ax) / seg;
-        const dy = (by - ay) / seg;
-        while (next - travelled < seg && lights < 70) {
-          const d = next - travelled;
-          const side = lights % 2 ? 1 : -1;
-          if (place('streetlight', ax + dx * d - dy * 5.5 * side, ay + dy * d + dx * 5.5 * side, Math.atan2(dx, dy) + (side > 0 ? Math.PI : 0))) lights++;
-          else break;
-          next += 70;
-        }
-        travelled += seg;
-      }
-    }
+    // Shelters, sandbags, trees and streetlights from the shared plan (the same plan makes them solid).
+    for (const s of plan.shelters) place('shelter', s.x, s.y, s.yaw);
+    for (const s of plan.sandbags) place('sandbags', s.x, s.y, s.yaw, 0.8);
+    for (const t of plan.trees) place(t.kind, t.x, t.y, t.yaw, t.scale);
+    for (const l of plan.lights) place('streetlight', l.x, l.y, l.yaw);
     this.group.traverse((o) => {
       if (o instanceof THREE.Mesh && o.name === 'lamp') {
         const m = (o.material as THREE.MeshStandardMaterial).clone();
@@ -155,19 +94,12 @@ export class Props {
     });
     this.setNight(this.night);
 
-    // "Road closed" barricades that appear where water closes a street.
-    let blocked = 0;
-    for (const e of w.edges) {
-      if (blocked >= 24 || e.blockLevel >= NEVER || e.length < 25 || e.points.length < 2) continue;
-      const mid = Math.floor(e.points.length / 2);
-      const [px, py] = e.points[mid]!;
-      const [qx, qy] = e.points[Math.min(mid + 1, e.points.length - 1)]!;
-      const [rx, ry] = e.points[Math.max(mid - 1, 0)]!;
-      const o = place('barricade', px, py, Math.atan2(qx - rx, qy - ry) + Math.PI / 2, 1.1);
+    // "Road closed" barricades that appear where water closes a street (and are solid from then on).
+    for (const b of plan.barricades) {
+      const o = place('barricade', b.x, b.y, b.yaw, 1.1);
       if (!o) break;
       o.visible = false;
-      this.barricades.push({ obj: o, level: e.blockLevel });
-      blocked++;
+      this.barricades.push({ obj: o, level: b.level });
     }
 
     // The neighbour: a waving figure on the orange beacon.

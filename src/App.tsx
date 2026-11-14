@@ -143,6 +143,7 @@ export function App() {
           mods={modsFromWallet(wallet)}
           skin={skinColor(wallet)}
           theme={theme}
+          onQuit={() => setScreen({ kind: 'start' })}
           onFinish={(st, snap) => {
             const settled = settleRun(wallet, st.score, st.repairKits);
             setWallet(settled.wallet);

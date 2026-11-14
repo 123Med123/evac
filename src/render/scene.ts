@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { World, XY } from '../world/build';
 import { heightAt } from '../world/geo';
@@ -116,6 +117,12 @@ export class EvacRenderer {
   private lastHeading = 0;
   private roll = 0;
   private pitch = 0;
+  // Quality governor: if frames take too long, render fewer pixels (and give them back when it recovers).
+  private basePixelRatio = 1;
+  private pixelScale = 1;
+  private frameEma = 1 / 60;
+  private slowFor = 0;
+  private fastFor = 0;
   private baseHemi = 0.9;
   /** Called when a thunderclap should be heard (a moment after the flash). */
   onThunder: (() => void) | null = null;
@@ -130,6 +137,7 @@ export class EvacRenderer {
       this.weatherFailed = true;
     };
     this.renderer.setPixelRatio(dpr);
+    this.basePixelRatio = dpr;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
@@ -153,6 +161,12 @@ export class EvacRenderer {
     this.waterUniforms = (water.material as THREE.ShaderMaterial).uniforms;
     this.scene.add(water);
     this.scene.add(this.buildRoads());
+    this.scene.add(this.buildRoadMarkings());
+    // A neutral studio-style environment gives wet roads, paint and glass something to reflect (no asset download).
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.3;
+    pmrem.dispose();
     this.buildingsMesh = this.buildBuildings();
     this.scene.add(this.buildingsMesh);
     this.scene.add(this.buildBarriers());
@@ -257,6 +271,7 @@ export class EvacRenderer {
       l.mat.emissiveIntensity = day ? l.day : l.night;
     }
     this.sky.setNight(!day);
+    this.scene.environmentIntensity = day ? 0.4 : 0.14;
     this.props.setNight(!day);
     this.nightU.value = day ? 0 : 1;
     const w = this.waterUniforms;
@@ -266,9 +281,37 @@ export class EvacRenderer {
     (w.uFogColor!.value as THREE.Color).copy(sky);
   }
 
+  /** Watch the frame time; sustained slowness lowers the render resolution, sustained headroom raises it again. */
+  private governQuality(frameSeconds: number): void {
+    // Ignore long stalls (tab hidden, window dragged): they say nothing about the GPU.
+    if (frameSeconds <= 0 || frameSeconds > 0.25) return;
+    this.frameEma += (frameSeconds - this.frameEma) * 0.06;
+    if (this.frameEma > 0.03) {
+      this.slowFor += frameSeconds;
+      this.fastFor = 0;
+    } else if (this.frameEma < 0.019) {
+      this.fastFor += frameSeconds;
+      this.slowFor = 0;
+    } else {
+      this.slowFor = 0;
+      this.fastFor = 0;
+    }
+    let next = this.pixelScale;
+    if (this.slowFor > 2.5 && this.pixelScale > 0.55) next = Math.max(0.55, this.pixelScale * 0.8);
+    else if (this.fastFor > 8 && this.pixelScale < 1) next = Math.min(1, this.pixelScale * 1.15);
+    if (next !== this.pixelScale) {
+      this.pixelScale = next;
+      this.slowFor = 0;
+      this.fastFor = 0;
+      this.renderer.setPixelRatio(this.basePixelRatio * this.pixelScale);
+      this.resize();
+    }
+  }
+
   render(car: CarPose, level: number, rescue: { x: number; y: number } | null, frameSeconds: number): void {
     const dt = Math.min(frameSeconds, 0.1);
     this.time += dt;
+    this.governQuality(frameSeconds);
     this.waterUniforms.uLevel!.value = level;
     this.waterY.value = (level - this.base) * VZ;
     this.waterUniforms.uTime!.value = this.time;
@@ -548,7 +591,77 @@ export class EvacRenderer {
     geo.computeVertexNormals();
     const mesh = new THREE.Mesh(
       geo,
-      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }),
+      // Rain-soaked asphalt: low roughness so it picks up reflections of the sky and the headlights.
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.22, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }),
+    );
+    mesh.renderOrder = 1;
+    return mesh;
+  }
+
+  /**
+   * Lane markings: a dashed centre line (yellow on the big roads, white elsewhere) and solid white edge lines
+   * on wide roads, as one merged mesh sitting a hair above the asphalt.
+   */
+  private buildRoadMarkings(): THREE.Mesh {
+    const pos: number[] = [];
+    const col: number[] = [];
+    const idx: number[] = [];
+    const white = new THREE.Color('#d9d9d2');
+    const yellow = new THREE.Color('#d9b43a');
+    const lift = 0.3;
+    // A point at distance s along a polyline, and its unit direction.
+    const at = (pts: XY[], cum: number[], s: number) => {
+      let i = 1;
+      while (i < cum.length - 1 && cum[i]! < s) i++;
+      const a = pts[i - 1]!;
+      const b = pts[i]!;
+      const seg = cum[i]! - cum[i - 1]! || 1;
+      const k = Math.min(1, Math.max(0, (s - cum[i - 1]!) / seg));
+      const dx = (b[0] - a[0]) / seg;
+      const dy = (b[1] - a[1]) / seg;
+      return { x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, dx, dy };
+    };
+    const strip = (pts: XY[], cum: number[], from: number, to: number, offset: number, half: number, c: THREE.Color) => {
+      const base = pos.length / 3;
+      const steps = Math.max(1, Math.ceil((to - from) / 1.5));
+      for (let k = 0; k <= steps; k++) {
+        const p = at(pts, cum, from + ((to - from) * k) / steps);
+        // Perpendicular (left of travel) offset, then the half-width either side of it.
+        const nx = -p.dy;
+        const ny = p.dx;
+        const l = this.toV(p.x + nx * (offset - half), p.y + ny * (offset - half), lift);
+        const r = this.toV(p.x + nx * (offset + half), p.y + ny * (offset + half), lift);
+        pos.push(l.x, l.y, l.z, r.x, r.y, r.z);
+        col.push(c.r, c.g, c.b, c.r, c.g, c.b);
+        if (k > 0) {
+          const a = base + (k - 1) * 2;
+          idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+        }
+      }
+    };
+    for (const e of this.world.edges) {
+      const width = ROAD_WIDTH[e.kind] ?? 6;
+      if (e.bridge || width < 6 || e.length < 14 || e.points.length < 2) continue;
+      const cum = [0];
+      for (let i = 1; i < e.points.length; i++) cum.push(cum[i - 1]! + Math.hypot(e.points[i]![0] - e.points[i - 1]![0], e.points[i]![1] - e.points[i - 1]![1]));
+      const total = cum[cum.length - 1]!;
+      const major = width >= 8;
+      // Keep clear of junctions: start and stop a few metres in.
+      const margin = Math.min(5, total / 4);
+      for (let s = margin; s + 3.2 < total - margin; s += 7) strip(e.points, cum, s, s + 3.2, 0, 0.09, major ? yellow : white);
+      if (width >= 8) {
+        strip(e.points, cum, margin, total - margin, width / 2 - 0.55, 0.07, white);
+        strip(e.points, cum, margin, total - margin, -(width / 2 - 0.55), 0.07, white);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(
+      geo,
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 }),
     );
     mesh.renderOrder = 1;
     return mesh;

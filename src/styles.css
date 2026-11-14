@@ -791,3 +791,50 @@ body,
   background: rgb(7 11 18 / 0.82);
   color: rgb(238 243 251 / 0.92);
 }
+
+/* Pause menu (Esc / P) */
+.drive-pause {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  background: rgb(5 8 14 / 0.72);
+  backdrop-filter: blur(6px);
+  color: #eef3fb;
+  text-align: center;
+}
+.drive-pause h2 {
+  margin: 0;
+  font-size: 48px;
+  letter-spacing: 0.04em;
+}
+.drive-pause p {
+  margin: 0 0 8px;
+  color: rgb(238 243 251 / 0.85);
+}
+.drive-pause-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.drive-pause-actions button {
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  color: #04140c;
+  background: #3ddc97;
+}
+.drive-pause-actions button:nth-child(n + 2) {
+  color: #eef3fb;
+  background: rgb(238 243 251 / 0.14);
+}
+.drive-pause small {
+  color: rgb(238 243 251 / 0.65);
+}

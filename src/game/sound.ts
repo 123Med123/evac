@@ -9,6 +9,35 @@ export class Sound {
   private noise: AudioBuffer | null = null;
   private engineOsc: { o: OscillatorNode; o2: OscillatorNode; f: BiquadFilterNode; g: GainNode } | null = null;
   /** Recorded CC0 samples (public/audio, see manifest.json); the synthesised sounds are the fallback. */
+  private muted = false;
+  private paused = false;
+
+  private applyGain(): void {
+    if (this.ctx && this.master) this.master.gain.setTargetAtTime(this.muted || this.paused ? 0 : 0.7, this.ctx.currentTime, 0.05);
+  }
+
+  /** Mute / unmute everything (remembered between visits). Returns the new state. */
+  toggleMute(): boolean {
+    this.muted = !this.muted;
+    this.applyGain();
+    try {
+      localStorage.setItem('evac.muted', this.muted ? '1' : '0');
+    } catch {
+      /* storage may be unavailable */
+    }
+    return this.muted;
+  }
+
+  isMuted(): boolean {
+    return this.muted;
+  }
+
+  /** Silence while the game is paused. */
+  setPaused(p: boolean): void {
+    this.paused = p;
+    this.applyGain();
+  }
+
   private samples = new Map<string, { buffer: AudioBuffer; volume: number; loop: boolean }>();
   private loops = new Map<string, { src: AudioBufferSourceNode; gain: GainNode }>();
 
@@ -86,7 +115,12 @@ export class Sound {
     const ctx = new Ctor();
     this.ctx = ctx;
     this.master = ctx.createGain();
-    this.master.gain.value = 0.7;
+    try {
+      this.muted = localStorage.getItem('evac.muted') === '1';
+    } catch {
+      /* storage may be unavailable */
+    }
+    this.master.gain.value = this.muted || this.paused ? 0 : 0.7;
     this.master.connect(ctx.destination);
     this.noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = this.noise.getChannelData(0);
