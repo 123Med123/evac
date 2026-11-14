@@ -3,6 +3,7 @@ import { depthAt, levelAt } from '../world/flood';
 import { heightAt } from '../world/geo';
 import { planProps } from '../world/propsPlan';
 import { PICKUP_SECONDS } from '../world/setup';
+import { assistStep, newAssist, type AssistOptions, type AssistState } from './assist';
 
 /**
  * The drive. The car rides the real road graph (arcade "on rails" steering: you choose turns at
@@ -26,6 +27,8 @@ const MISSION_FAIL_DAMAGE = 20;
 const REPAIR_AMOUNT = 40;
 
 export interface DriveInput {
+  /** Explicit steering, -1 (right) to 1 (left). When set it replaces left/right (used by Easy mode). */
+  steer?: number;
   throttle: boolean;
   brake: boolean;
   left: boolean;
@@ -103,6 +106,12 @@ export interface DriveState {
   inShelter: boolean;
   /** Game time of the last collision (rate-limits crash damage). */
   lastCrash: number;
+  /** Easy mode: the car steers itself along a safe route; the player decides when to go and stop. */
+  assist?: AssistState;
+  /** Number of collisions this run (for the score breakdown). */
+  crashes: number;
+  /** Where the score came from, for the end-of-run breakdown. */
+  parts: { distance: number; safety: number; rescues: number };
 }
 
 export interface DriveEvents {
@@ -158,7 +167,7 @@ export function chooseExit(w: World, node: number, arrivedVia: number, heading: 
   return scored.reduce((a, b) => (Math.abs(b.turn) < Math.abs(a.turn) ? b : a)).ei;
 }
 
-export function startDrive(w: World, departAt: number, mods: DriveMods = NO_MODS, free = false): DriveState {
+export function startDrive(w: World, departAt: number, mods: DriveMods = NO_MODS, free = false, assist?: Partial<AssistOptions>): DriveState {
   const home = w.home;
   const target = w.shelters[0];
   const options = w.nodes[home]!.edges;
@@ -209,6 +218,9 @@ export function startDrive(w: World, departAt: number, mods: DriveMods = NO_MODS
     steer: 0,
     inShelter: false,
     lastCrash: -99,
+    crashes: 0,
+    parts: { distance: 0, safety: 0, rescues: 0 },
+    ...(assist ? { assist: newAssist(assist) } : {}),
   };
 }
 
@@ -236,13 +248,14 @@ export function spawnMission(w: World, st: DriveState, fromNode: number): void {
     return;
   }
   // Deadlines tighten as you rescue more people: 75 s down to 40 s.
-  st.mission = { node: pick.i, deadline: st.time + Math.max(40, 75 - st.rescues * 5), aboard: false, neighbour: false };
+  st.mission = { node: pick.i, deadline: st.time + Math.max(40, 75 - st.rescues * 5) * (st.assist?.deadlineScale ?? 1), aboard: false, neighbour: false };
 }
 
 export function stepDrive(w: World, st: DriveState, input: DriveInput, dt: number): DriveEvents {
   const ev: DriveEvents = { splash: false, pickedUp: false, arrived: false, swept: false, junction: false, delivered: false, missionFailed: false, repaired: false, crash: false };
   if (st.outcome) return ev;
   st.time += dt;
+  if (st.assist) input = assistStep(w, st, input, dt);
 
   // --- Repair kits (shop consumable).
   if (input.repair && st.repairKits > 0 && st.health < st.maxHealth) {
@@ -257,11 +270,11 @@ export function stepDrive(w: World, st: DriveState, input: DriveInput, dt: numbe
   if (depth > 0.02 && st.depth <= 0.02) ev.splash = true;
   st.depth = depth;
   st.maxDepth = Math.max(st.maxDepth, depth);
-  if (depth > 0.04) st.health -= (depth * 70 + (depth > IMPASSABLE_DEPTH ? 30 : 0)) * dt * (1 - st.mods.armour);
+  if (depth > 0.04) st.health -= (depth * 70 + (depth > IMPASSABLE_DEPTH ? 30 : 0)) * dt * (1 - st.mods.armour) * (st.assist?.damageScale ?? 1);
 
   // --- Mission deadline.
   if (st.mission && st.time > st.mission.deadline) {
-    st.health -= MISSION_FAIL_DAMAGE;
+    st.health -= MISSION_FAIL_DAMAGE * (st.assist?.damageScale ?? 1);
     st.missionsFailed++;
     ev.missionFailed = true;
     toast(st, `Too late. Someone was lost (−${MISSION_FAIL_DAMAGE} health)`);
@@ -279,7 +292,7 @@ export function stepDrive(w: World, st: DriveState, input: DriveInput, dt: numbe
 
   // --- Throttle / brake / reverse. Water drags the car down hard.
   const drag = depth > SLOW_DEPTH ? Math.max(0, 1 - (depth - SLOW_DEPTH) / (IMPASSABLE_DEPTH - SLOW_DEPTH)) : 1;
-  const top = MAX_SPEED * st.mods.speed * Math.max(0.2, drag);
+  const top = Math.min(st.assist?.speedCap ?? Infinity, MAX_SPEED * st.mods.speed * Math.max(0.2, drag));
   if (input.throttle) st.speed = Math.min(Math.max(top, st.speed), st.speed + ACCEL * dt);
   else if (input.brake) st.speed = Math.max(-REVERSE_MAX, st.speed - BRAKE * dt);
   else st.speed *= Math.exp(-dt * 0.6);
@@ -295,7 +308,11 @@ export function stepDrive(w: World, st: DriveState, input: DriveInput, dt: numbe
     // --- Move along the road; hand over to the next road at junctions.
     let move = st.speed * dt;
     st.distance += Math.abs(move);
-    st.score += Math.abs(move) / 10;
+    {
+      const d = Math.abs(move) / 10;
+      st.score += d;
+      st.parts.distance += d;
+    }
     for (let guard = 0; move !== 0 && guard < 8; guard++) {
       const e = w.edges[st.edge]!;
       const next = st.s + move * st.dir;
@@ -354,6 +371,10 @@ export function stepDrive(w: World, st: DriveState, input: DriveInput, dt: numbe
         if (m.neighbour) st.neighbourAboard = true;
         st.pickup = 0;
         ev.pickedUp = true;
+        if (st.assist) {
+          st.assist.cruise = st.assist.mode === 'auto';
+          st.assist.waiting = true;
+        }
         toast(st, 'Aboard! Get them to a shelter');
       }
     } else if (near) st.hint = 'Stop here to pick them up.';
@@ -366,11 +387,16 @@ function arriveAtNode(w: World, st: DriveState, node: number, ev: DriveEvents) {
   const shelter = w.shelters.findIndex((s) => s.node === node);
   if (shelter < 0) return;
   ev.arrived = true;
+  if (st.assist) {
+    st.assist.cruise = st.assist.mode === 'auto';
+    st.assist.waiting = true;
+  }
   st.shelter = shelter;
   if (!st.reachedSafety) {
     st.reachedSafety = true;
     st.firstSafeAt = st.time;
     st.score += 500;
+    st.parts.safety += 500;
     toast(st, '+500 Reached safety! Now rescue others');
   }
   const m = st.mission;
@@ -378,6 +404,7 @@ function arriveAtNode(w: World, st: DriveState, node: number, ev: DriveEvents) {
     const fast = Number.isFinite(m.deadline) ? Math.max(0, Math.round(m.deadline - st.time)) * 5 : 100;
     const bonus = (m.neighbour ? 400 : 300) + fast;
     st.score += bonus;
+    st.parts.rescues += bonus;
     st.rescues++;
     ev.delivered = true;
     toast(st, `+${bonus} Rescue delivered!`);
@@ -386,7 +413,7 @@ function arriveAtNode(w: World, st: DriveState, node: number, ev: DriveEvents) {
     spawnMission(w, st, node);
   } else if (m.neighbour && !Number.isFinite(m.deadline)) {
     // You reached safety without the neighbour: they're still out there, and now the clock is running.
-    m.deadline = st.time + 70;
+    m.deadline = st.time + 70 * (st.assist?.deadlineScale ?? 1);
   }
   // Brief rest at a shelter: patch up a little (at most once every 20 s).
   if (st.time - st.lastShelterVisit > 20) {
@@ -445,7 +472,7 @@ const CAR_HALF_L = 2.1;
 const CAR_HALF_W = 0.95;
 /** The barrier wall stands this far inside the edge of the mapped area (metres). */
 export const EDGE_MARGIN = 6;
-const SHELTER_RADIUS = 16;
+const SHELTER_RADIUS = 28; // a shelter is a whole building and forecourt, and the road only passes beside it
 const OFFROAD_SPEED = 0.55;
 const INDEX_CELL = 25;
 
@@ -460,7 +487,7 @@ interface FreeIndex {
 
 const indexCache = new WeakMap<World, FreeIndex>();
 
-function freeIndex(w: World): FreeIndex {
+export function freeIndex(w: World): FreeIndex {
   const cached = indexCache.get(w);
   if (cached) return cached;
   const t = w.terrain;
@@ -529,7 +556,7 @@ function onRoad(ix: FreeIndex, x: number, y: number): boolean {
  * a shelter or (once water has closed the street) a barricade? Buildings are tested at the centre and corners;
  * the smaller props at nine points over the car body so a thin pole cannot slip between the corners.
  */
-function carHits(w: World, ix: FreeIndex, x: number, y: number, heading: number, level: number): boolean {
+export function carHits(w: World, ix: FreeIndex, x: number, y: number, heading: number, level: number): boolean {
   const fx = Math.cos(heading);
   const fy = Math.sin(heading);
   if (inBuilding(w, ix, x, y)) return true;
@@ -565,7 +592,7 @@ function stepFree(w: World, st: DriveState, input: DriveInput, dt: number, ev: D
   const level = levelAt(w.schedule, st.time);
 
   // Steering eases in; the car turns harder when moving, and less at top speed. Reversing flips the turn.
-  const target = input.left ? 1 : input.right ? -1 : 0;
+  const target = input.steer ?? (input.left ? 1 : input.right ? -1 : 0);
   st.steer += (target - st.steer) * Math.min(1, dt * 7);
   const grip = Math.min(1, Math.abs(st.speed) / 6) * (1 - 0.4 * Math.min(1, Math.abs(st.speed) / MAX_SPEED));
   // Turning swings the car's corners sideways, so a turn that would push a corner into a wall or prop is refused.
@@ -582,7 +609,11 @@ function stepFree(w: World, st: DriveState, input: DriveInput, dt: number, ev: D
 
   const move = st.speed * dt;
   st.distance += Math.abs(move);
-  st.score += Math.abs(move) / 10;
+  {
+      const d = Math.abs(move) / 10;
+      st.score += d;
+      st.parts.distance += d;
+    }
   let nx = st.x + Math.cos(st.heading) * move;
   let ny = st.y + Math.sin(st.heading) * move;
 
@@ -621,10 +652,11 @@ function stepFree(w: World, st: DriveState, input: DriveInput, dt: number, ev: D
     const impact = Math.abs(st.speed);
     if (blocked && impact > 0.5) {
       if (st.time - st.lastCrash > 0.6 && impact > 3) {
-        const dmg = Math.min(12, 1 + impact * 0.7) * (1 - st.mods.armour * 0.5);
+        const dmg = Math.min(12, 1 + impact * 0.7) * (1 - st.mods.armour * 0.5) * (st.assist?.damageScale ?? 1);
         st.health -= dmg;
         st.lastCrash = st.time;
         ev.crash = true;
+        st.crashes++;
         toast(st, `Crash! -${Math.round(dmg)} health`);
       }
       st.speed = -st.speed * 0.2;

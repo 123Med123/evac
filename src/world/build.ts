@@ -115,6 +115,59 @@ function hash(n: number): number {
   return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
 }
 
+/**
+ * Map data sometimes draws a building straight across a street (an arcade, a bridge, a misaligned outline).
+ * A car cannot drive through a wall that stands on its road, so any building a road passes through is dropped:
+ * the road is what the player needs. Roads are sampled every ~3 m and tested against a grid of the buildings.
+ */
+const LANE_CLEARANCE = 1.7;
+function dropBuildingsOnRoads(buildings: Building[], edges: RoadEdge[]): Building[] {
+  const CELL = 40;
+  const grid = new Map<string, number[]>();
+  const key = (cx: number, cy: number) => `${cx},${cy}`;
+  buildings.forEach((b, i) => {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const [x, y] of b.pts) {
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+      y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    for (let cy = Math.floor(y0 / CELL); cy <= Math.floor(y1 / CELL); cy++) {
+      for (let cx = Math.floor(x0 / CELL); cx <= Math.floor(x1 / CELL); cx++) {
+        const k = key(cx, cy);
+        const list = grid.get(k);
+        if (list) list.push(i);
+        else grid.set(k, [i]);
+      }
+    }
+  });
+  const hit = new Set<number>();
+  const test = (x: number, y: number) => {
+    const list = grid.get(key(Math.floor(x / CELL), Math.floor(y / CELL)));
+    if (!list) return;
+    for (const i of list) if (!hit.has(i) && pointInPolygon(x, y, buildings[i]!.pts)) hit.add(i);
+  };
+  for (const e of edges) {
+    if (e.bridge) continue; // a road on a bridge passes OVER things, it does not hit them
+    for (let k = 1; k < e.points.length; k++) {
+      const [ax, ay] = e.points[k - 1]!;
+      const [bx, by] = e.points[k]!;
+      const len = Math.hypot(bx - ax, by - ay);
+      const n = Math.max(1, Math.ceil(len / 3));
+      // The lane itself AND a car's width either side of its centreline must be free of walls.
+      const nx = len > 0 ? -(by - ay) / len : 0;
+      const ny = len > 0 ? (bx - ax) / len : 0;
+      for (let s = 0; s <= n; s++) {
+        const px = ax + ((bx - ax) * s) / n;
+        const py = ay + ((by - ay) * s) / n;
+        test(px, py);
+        test(px + nx * LANE_CLEARANCE, py + ny * LANE_CLEARANCE);
+        test(px - nx * LANE_CLEARANCE, py - ny * LANE_CLEARANCE);
+      }
+    }
+  }
+  return hit.size ? buildings.filter((_, i) => !hit.has(i)) : buildings;
+}
+
 function pointInPolygon(x: number, y: number, poly: XY[]): boolean {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -404,7 +457,10 @@ export function buildWorld(bundle: Bundle): World {
     schedule,
     nodes,
     edges,
-    buildings: buildings.filter((b) => inBounds(centroid(b.pts))),
+    buildings: dropBuildingsOnRoads(
+      buildings.filter((b) => inBounds(centroid(b.pts))),
+      edges,
+    ),
     parks,
     waterAreas,
     waterLines,

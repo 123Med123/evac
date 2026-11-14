@@ -176,7 +176,9 @@ export function planProps(w: World): PropPlan {
     const width = ROAD_W[e.kind] ?? 6;
     const side = rand() < 0.5 ? 1 : -1;
     const kind = vehiclePool[Math.floor(rand() * vehiclePool.length)]!;
-    const off = width / 2 - lengths[kind].r - 0.25;
+    // Park half on the kerb: the lane down the middle of the road must always stay free for a car (half-width ~1 m,
+    // plus margin), so the centreline is never blocked (the self-steering Easy mode follows it).
+    const off = Math.max(lengths[kind].r + 1.5, width / 2 - 0.3);
     const x = p.x - p.dy * off * side;
     const y = p.y + p.dx * off * side;
     if (!clearOfStart(x, y) || plan.vehicles.some((v) => Math.hypot(v.x - x, v.y - y) < 14)) continue;
@@ -191,7 +193,7 @@ export function planProps(w: World): PropPlan {
     const p = onEdge(e.points, 8 + rand() * Math.max(1, e.length - 16));
     const kind = animalKinds[Math.floor(rand() * animalKinds.length)]!;
     const side = rand() < 0.5 ? 1 : -1;
-    const off = (ROAD_W[e.kind] ?? 6) / 2 - 0.9;
+    const off = Math.max((kind === 'cow' ? 0.95 : 0.45) + 1.5, (ROAD_W[e.kind] ?? 6) / 2 - 0.5);
     const x = p.x - p.dy * off * side;
     const y = p.y + p.dx * off * side;
     if (!clearOfStart(x, y) || plan.vehicles.some((v) => Math.hypot(v.x - x, v.y - y) < 6) || plan.animals.some((a) => Math.hypot(a.x - x, a.y - y) < 12)) continue;

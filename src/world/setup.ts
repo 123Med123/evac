@@ -22,9 +22,15 @@ export const MAX_RISE = 8;
 /** Packing past the last safe moment costs at most this much extra: you start cut off, not already drowned. */
 export const LATE_GRACE = 12;
 
-export function prepareWorld(bundle: Bundle, curve?: [number, number][]): World {
+export interface WorldOptions {
+  /** Stretch the flood clock (Easy mode uses about 1.8: the water rises more slowly). */
+  durationScale?: number;
+}
+
+export function prepareWorld(bundle: Bundle, curve?: [number, number][], opts: WorldOptions = {}): World {
   const w = buildWorld(bundle);
   if (curve) w.schedule = { ...w.schedule, curve };
+  if (opts.durationScale && opts.durationScale !== 1) w.schedule = { ...w.schedule, duration: w.schedule.duration * opts.durationScale };
   calibrateFlood(w);
   w.latestSafe = latestSafeDeparture(w, w.home, w.shelters.map((s) => s.node)) ?? 0;
   w.neighbour = chooseNeighbour(w, Math.abs(Math.round(bundle.center.lat * 1e4 + bundle.center.lon * 1e4)));
