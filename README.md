@@ -34,6 +34,37 @@ npm run build      # static site in dist/
 - **Time-aware routing** (`src/world/route.ts`): an earliest-arrival Dijkstra that only uses a road if you finish driving it before it floods. It powers the safest route, the alternate and the autopilot.
 - **3D** (`src/render/scene.ts`): plain three.js. All buildings are one merged mesh, roads are one mesh, and flood water is a single shader mesh driven by the arrival levels. There's no post-processing, so it runs on integrated laptop GPUs.
 
+## Easy mode (accessibility)
+
+Easy mode is an extra way to play for people who find the standard game fast or fiddly (we designed it with a 60-year-old player in mind). The standard game is unchanged: pick either on the start screen.
+
+- The car steers itself along a road that is safe from the water; you only choose **when to go and when to stop** (Space or Up arrow, or the big green GO button; Down arrow or the red STOP button).
+- Plain-language screen: one big arrow, one short sentence, large buttons, no jargon.
+- **Spoken help** uses the voices already on the computer (works offline); every spoken line is also on screen.
+- Comfort settings: text size, high contrast, calm screen (no motion or flashing), keep one colour theme, optionally let the car drive itself.
+- Gentler rules: slower top speed, more time for rescues, the flood arrives more slowly, crashes and water do less damage, and the go-bag has no timer.
+- Keys: Space/Up go, Down stop, Esc pause, H help, M mute, V voice on/off, + and - text size.
+
+## Runs with no internet
+
+Playing needs nothing from the internet: the seven flood towns, the practice valley, sounds, models, fonts and the high-score table are all inside the game. Only searching a brand-new address or coordinates, and the live weather line, need a connection (and they switch themselves off when you are offline).
+
+```bash
+npm run release        # builds the game and assembles release/evac-offline/
+```
+
+Zip `release/evac-offline` and hand it over. On any computer: install Node.js once, then double-click `start.bat` (Windows) or run `sh start.command` (Mac/Linux). It serves the game on http://localhost:5180 with no internet. `npm run offline` does the same from this source folder after `npm run build`. A test (`src/offline.test.ts`) guards that nothing the game needs loads from the internet.
+
+## Score and high scores
+
+`src/game/scoring.ts` turns a run into named parts (distance, reaching a shelter, people rescued, go-bag choices, car condition, crashes) and the results screen shows each one. Scores are saved on the results screen with a name, and the **High scores** table (per mode) lets you rename or delete an entry.
+
+Storage sits behind one interface, `ScoreRepository` in `src/game/highScores.ts` (`list`, `add`, `update`, `remove`). The default keeps scores in this browser. To use a database such as Supabase, write a class with those four methods and register it once at start-up with `setScoreRepository(...)`; no screen needs to change.
+
+## Build a place from coordinates
+
+The address box also accepts coordinates (`17.385, 78.487`, `17.385 N 78.487 E`) or a pasted OpenStreetMap or Google Maps link; the map is built around that exact point.
+
 ## Team split
 
 | Part | Owner | Contract |
