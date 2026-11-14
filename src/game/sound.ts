@@ -100,6 +100,43 @@ export class Sound {
     return true;
   }
 
+  /** Coin clink (shop purchase or sale). */
+  coin(): void {
+    if (!this.playSample('coin')) this.tone(1320, 0.12, 0, 0.12, 'triangle');
+  }
+
+  /** Rescue complete. */
+  success(): void {
+    if (!this.playSample('success_jingle')) this.arrive();
+  }
+
+  /** Small UI click. */
+  click(): void {
+    this.playSample('ui_click');
+  }
+
+  /** Car horn (H). */
+  horn(): void {
+    if (!this.playSample('car_horn')) this.tone(440, 0.3, 0, 0.1, 'square');
+  }
+
+  /** A heartbeat that fades in when health is low. */
+  heartbeat(on: boolean): void {
+    this.steerLoop('heartbeat_loop', on ? 1 : 0);
+  }
+
+  /** Background wind, plus the sleeping city at night. */
+  ambient(night: boolean): void {
+    this.steerLoop('wind_loop', 0.55);
+    this.steerLoop('city_night_ambience_loop', night ? 0.6 : 0.15);
+  }
+
+  /** Silence the steered ambient loops when a drive ends. */
+  steerOff(): void {
+    this.steerLoop('wind_loop', 0);
+    this.steerLoop('city_night_ambience_loop', 0);
+  }
+
   /** Floodwater roar, louder the deeper the car is in it (0..1). */
   waterRush(depth01: number): void {
     this.steerLoop('water_rush_loop', Math.min(1, Math.max(0, depth01)));

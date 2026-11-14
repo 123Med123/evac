@@ -1,0 +1,482 @@
+[
+  {
+    "country": "IN",
+    "city": "Hyderabad",
+    "style": "landmark",
+    "query": "Tank Bund, Hussain Sagar, Hyderabad"
+  },
+  {
+    "country": "IN",
+    "city": "Hyderabad",
+    "style": "neighbourhood",
+    "query": "Kondapur, Hyderabad, Telangana"
+  },
+  {
+    "country": "IN",
+    "city": "Hyderabad",
+    "style": "landmark",
+    "query": "Charminar, Hyderabad"
+  },
+  {
+    "country": "IN",
+    "city": "Hyderabad",
+    "style": "pincode",
+    "query": "500081, Hyderabad, Telangana"
+  },
+  {
+    "country": "IN",
+    "city": "Hyderabad",
+    "style": "near",
+    "query": "Near Moosarambagh Metro Station, Hyderabad"
+  },
+  {
+    "country": "IN",
+    "city": "Hyderabad",
+    "style": "colony",
+    "query": "Kavuri Hills Phase 2, Madhapur, Hyderabad"
+  },
+  {
+    "country": "IN",
+    "city": "Hyderabad",
+    "style": "street",
+    "query": "Road No. 12, Banjara Hills, Hyderabad"
+  },
+  {
+    "country": "IN",
+    "city": "Hyderabad",
+    "style": "unit-style",
+    "query": "Flat 402, near Botanical Garden, Kondapur, Hyderabad 500084"
+  },
+  {
+    "country": "IN",
+    "city": "Mumbai",
+    "style": "unit-style",
+    "query": "Flat 402, Sai Heights, Andheri West, Mumbai"
+  },
+  {
+    "country": "IN",
+    "city": "Mumbai",
+    "style": "neighbourhood",
+    "query": "Kurla West, Mumbai"
+  },
+  {
+    "country": "IN",
+    "city": "Mumbai",
+    "style": "street",
+    "query": "SV Road, Bandra West, Mumbai"
+  },
+  {
+    "country": "IN",
+    "city": "Mumbai",
+    "style": "landmark",
+    "query": "Chhatrapati Shivaji Maharaj Terminus, Mumbai"
+  },
+  {
+    "country": "IN",
+    "city": "Mumbai",
+    "style": "near",
+    "query": "Near Mithi River, BKC, Mumbai"
+  },
+  {
+    "country": "IN",
+    "city": "Mumbai",
+    "style": "pincode",
+    "query": "400051, Mumbai, Maharashtra"
+  },
+  {
+    "country": "IN",
+    "city": "Delhi",
+    "style": "sector",
+    "query": "Sector 7, Dwarka, New Delhi"
+  },
+  {
+    "country": "IN",
+    "city": "Delhi",
+    "style": "street",
+    "query": "Janpath, Connaught Place, New Delhi"
+  },
+  {
+    "country": "IN",
+    "city": "Delhi",
+    "style": "landmark",
+    "query": "India Gate, New Delhi"
+  },
+  {
+    "country": "IN",
+    "city": "Delhi",
+    "style": "pincode",
+    "query": "110085, Delhi"
+  },
+  {
+    "country": "IN",
+    "city": "Delhi",
+    "style": "colony",
+    "query": "Lajpat Nagar II, New Delhi"
+  },
+  {
+    "country": "IN",
+    "city": "Bengaluru",
+    "style": "street",
+    "query": "100 Feet Road, Indiranagar, Bengaluru"
+  },
+  {
+    "country": "IN",
+    "city": "Bengaluru",
+    "style": "neighbourhood",
+    "query": "HSR Layout Sector 2, Bengaluru"
+  },
+  {
+    "country": "IN",
+    "city": "Bengaluru",
+    "style": "landmark",
+    "query": "Vidhana Soudha, Bengaluru"
+  },
+  {
+    "country": "IN",
+    "city": "Bengaluru",
+    "style": "near",
+    "query": "Near Silk Board Junction, Bengaluru"
+  },
+  {
+    "country": "IN",
+    "city": "Bengaluru",
+    "style": "pincode",
+    "query": "560066, Bengaluru"
+  },
+  {
+    "country": "IN",
+    "city": "Chennai",
+    "style": "neighbourhood",
+    "query": "Velachery, Chennai"
+  },
+  {
+    "country": "IN",
+    "city": "Chennai",
+    "style": "street",
+    "query": "Anna Salai, Chennai"
+  },
+  {
+    "country": "IN",
+    "city": "Chennai",
+    "style": "landmark",
+    "query": "Chennai Central railway station, Chennai"
+  },
+  {
+    "country": "IN",
+    "city": "Chennai",
+    "style": "pincode",
+    "query": "600042, Chennai"
+  },
+  {
+    "country": "IN",
+    "city": "Kolkata",
+    "style": "near",
+    "query": "Near Howrah Bridge, Kolkata, West Bengal"
+  },
+  {
+    "country": "IN",
+    "city": "Kolkata",
+    "style": "street",
+    "query": "Park Street, Kolkata"
+  },
+  {
+    "country": "IN",
+    "city": "Kolkata",
+    "style": "sector",
+    "query": "Salt Lake Sector V, Kolkata"
+  },
+  {
+    "country": "IN",
+    "city": "Kolkata",
+    "style": "landmark",
+    "query": "Victoria Memorial, Kolkata"
+  },
+  {
+    "country": "IN",
+    "city": "Pune",
+    "style": "landmark",
+    "query": "Shaniwar Wada, Pune"
+  },
+  {
+    "country": "IN",
+    "city": "Pune",
+    "style": "street",
+    "query": "FC Road, Shivajinagar, Pune"
+  },
+  {
+    "country": "IN",
+    "city": "Pune",
+    "style": "pincode",
+    "query": "411057, Pune, Maharashtra"
+  },
+  {
+    "country": "IN",
+    "city": "Small towns",
+    "style": "landmark",
+    "query": "Aluva Railway Station, Kerala"
+  },
+  {
+    "country": "IN",
+    "city": "Small towns",
+    "style": "neighbourhood",
+    "query": "Bhadrachalam, Telangana"
+  },
+  {
+    "country": "IN",
+    "city": "Small towns",
+    "style": "street",
+    "query": "Mall Road, Nainital, Uttarakhand"
+  },
+  {
+    "country": "IN",
+    "city": "Small towns",
+    "style": "pincode",
+    "query": "686001, Kottayam, Kerala"
+  },
+  {
+    "country": "IN",
+    "city": "Small towns",
+    "style": "landmark",
+    "query": "Puri Railway Station, Odisha"
+  },
+  {
+    "country": "US",
+    "city": "Washington",
+    "style": "numbered",
+    "query": "1600 Pennsylvania Avenue NW, Washington DC"
+  },
+  {
+    "country": "US",
+    "city": "New York",
+    "style": "numbered",
+    "query": "350 Fifth Avenue, New York, NY"
+  },
+  {
+    "country": "US",
+    "city": "Hoboken",
+    "style": "neighbourhood",
+    "query": "Hoboken Waterfront, New Jersey"
+  },
+  {
+    "country": "US",
+    "city": "Hoboken",
+    "style": "numbered",
+    "query": "94 Washington Street, Hoboken, NJ"
+  },
+  {
+    "country": "US",
+    "city": "Ellicott City",
+    "style": "street",
+    "query": "Main Street, Ellicott City, MD"
+  },
+  {
+    "country": "US",
+    "city": "Johnstown",
+    "style": "landmark",
+    "query": "Johnstown Flood Museum, Johnstown, PA"
+  },
+  {
+    "country": "US",
+    "city": "Houston",
+    "style": "neighbourhood",
+    "query": "Meyerland, Houston, TX"
+  },
+  {
+    "country": "US",
+    "city": "Houston",
+    "style": "street",
+    "query": "Beechnut Street, Houston, TX"
+  },
+  {
+    "country": "US",
+    "city": "New Orleans",
+    "style": "neighbourhood",
+    "query": "Lower Ninth Ward, New Orleans, LA"
+  },
+  {
+    "country": "US",
+    "city": "New Orleans",
+    "style": "landmark",
+    "query": "Jackson Square, New Orleans, LA"
+  },
+  {
+    "country": "US",
+    "city": "Miami",
+    "style": "landmark",
+    "query": "Bayfront Park, Miami, FL"
+  },
+  {
+    "country": "US",
+    "city": "Tampa",
+    "style": "pincode",
+    "query": "33602, Tampa, FL"
+  },
+  {
+    "country": "US",
+    "city": "Boston",
+    "style": "landmark",
+    "query": "Boston Common, Boston, MA"
+  },
+  {
+    "country": "US",
+    "city": "Philadelphia",
+    "style": "numbered",
+    "query": "520 Chestnut Street, Philadelphia, PA"
+  },
+  {
+    "country": "US",
+    "city": "San Francisco",
+    "style": "landmark",
+    "query": "Ferry Building, San Francisco, CA"
+  },
+  {
+    "country": "US",
+    "city": "Seattle",
+    "style": "near",
+    "query": "Near Pike Place Market, Seattle, WA"
+  },
+  {
+    "country": "US",
+    "city": "Portland",
+    "style": "landmark",
+    "query": "Pioneer Courthouse Square, Portland, OR"
+  },
+  {
+    "country": "US",
+    "city": "Chicago",
+    "style": "numbered",
+    "query": "111 South Michigan Avenue, Chicago, IL"
+  },
+  {
+    "country": "US",
+    "city": "Detroit",
+    "style": "landmark",
+    "query": "Detroit Institute of Arts, Detroit, MI"
+  },
+  {
+    "country": "US",
+    "city": "Minneapolis",
+    "style": "pincode",
+    "query": "55401, Minneapolis, MN"
+  },
+  {
+    "country": "US",
+    "city": "Denver",
+    "style": "landmark",
+    "query": "Union Station, Denver, CO"
+  },
+  {
+    "country": "US",
+    "city": "Phoenix",
+    "style": "numbered",
+    "query": "200 West Washington Street, Phoenix, AZ"
+  },
+  {
+    "country": "US",
+    "city": "Asheville",
+    "style": "neighbourhood",
+    "query": "River Arts District, Asheville, NC"
+  },
+  {
+    "country": "US",
+    "city": "Burlington",
+    "style": "street",
+    "query": "Church Street, Burlington, VT"
+  },
+  {
+    "country": "US",
+    "city": "Charleston",
+    "style": "landmark",
+    "query": "Waterfront Park, Charleston, SC"
+  },
+  {
+    "country": "GB",
+    "city": "London",
+    "style": "landmark",
+    "query": "Tate Modern, London"
+  },
+  {
+    "country": "GB",
+    "city": "York",
+    "style": "street",
+    "query": "The Shambles, York"
+  },
+  {
+    "country": "GB",
+    "city": "Carlisle",
+    "style": "pincode",
+    "query": "CA1 1AA, Carlisle"
+  },
+  {
+    "country": "PH",
+    "city": "Manila",
+    "style": "landmark",
+    "query": "Rizal Park, Manila"
+  },
+  {
+    "country": "PH",
+    "city": "Marikina",
+    "style": "neighbourhood",
+    "query": "Barangay Tumana, Marikina"
+  },
+  {
+    "country": "PH",
+    "city": "Cebu City",
+    "style": "street",
+    "query": "Colon Street, Cebu City"
+  },
+  {
+    "country": "BD",
+    "city": "Dhaka",
+    "style": "landmark",
+    "query": "Ahsan Manzil, Dhaka"
+  },
+  {
+    "country": "BD",
+    "city": "Sylhet",
+    "style": "neighbourhood",
+    "query": "Zindabazar, Sylhet"
+  },
+  {
+    "country": "ID",
+    "city": "Jakarta",
+    "style": "landmark",
+    "query": "Monas, Jakarta"
+  },
+  {
+    "country": "ID",
+    "city": "Semarang",
+    "style": "neighbourhood",
+    "query": "Kota Lama, Semarang"
+  },
+  {
+    "country": "ID",
+    "city": "Bandung",
+    "style": "street",
+    "query": "Jalan Braga, Bandung"
+  },
+  {
+    "country": "NG",
+    "city": "Lagos",
+    "style": "neighbourhood",
+    "query": "Lekki Phase 1, Lagos"
+  },
+  {
+    "country": "NG",
+    "city": "Abuja",
+    "style": "landmark",
+    "query": "Millennium Park, Abuja"
+  },
+  {
+    "country": "BR",
+    "city": "São Paulo",
+    "style": "numbered",
+    "query": "1578 Avenida Paulista, São Paulo"
+  },
+  {
+    "country": "BR",
+    "city": "Porto Alegre",
+    "style": "landmark",
+    "query": "Mercado Público, Porto Alegre"
+  }
+]

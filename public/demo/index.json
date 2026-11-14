@@ -1,1 +1,48 @@
-[{"id":"ellicott-city","name":"Ellicott City, MD","blurb":"Flash floods tore through Main Street in 2016 and 2018; in 2018 a creek rose five feet in 24 minutes.","file":"demo/ellicott-city.json"},{"id":"hoboken","name":"Hoboken, NJ","blurb":"Hurricane Sandy's storm surge flooded 80% of the city in 2012.","file":"demo/hoboken.json"},{"id":"johnstown","name":"Johnstown, PA","blurb":"In 1889 a dam failure sent a flood wave down this valley into downtown.","file":"demo/johnstown.json"}]
+[
+  {
+    "id": "ellicott-city",
+    "name": "Ellicott City, MD",
+    "blurb": "Flash floods tore through Main Street in 2016 and 2018; in 2018 a creek rose five feet in 24 minutes.",
+    "file": "demo/ellicott-city.json"
+  },
+  {
+    "id": "hoboken",
+    "name": "Hoboken, NJ",
+    "blurb": "Hurricane Sandy's storm surge flooded 80% of the city in 2012.",
+    "file": "demo/hoboken.json"
+  },
+  {
+    "id": "johnstown",
+    "name": "Johnstown, PA",
+    "blurb": "In 1889 a dam failure sent a flood wave down this valley into downtown.",
+    "file": "demo/johnstown.json"
+  },
+  {
+    "id": "hyderabad-hussainsagar",
+    "name": "Hussain Sagar, Hyderabad",
+    "file": "demo/hyderabad-hussainsagar.json",
+    "blurb": "Extreme rainfall hit Hyderabad and caused urban flooding on 13 October 2020.",
+    "source": "https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/view/6047"
+  },
+  {
+    "id": "hyderabad-musi",
+    "name": "Musi River, Hyderabad",
+    "file": "demo/hyderabad-musi.json",
+    "blurb": "Explore a Musi riverside neighbourhood in a simulation inspired by the October 2020 Hyderabad floods.",
+    "source": "https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/view/6047"
+  },
+  {
+    "id": "chennai-velachery",
+    "name": "Velachery, Chennai",
+    "file": "demo/chennai-velachery.json",
+    "blurb": "Chennai and surrounding areas experienced severe flooding during heavy rain in early December 2015.",
+    "source": "https://nwp.imd.gov.in/NWP-CHENNAI-RAINFALL-REPORT-2015.pdf"
+  },
+  {
+    "id": "mumbai-mithi",
+    "name": "Mithi River, Mumbai",
+    "file": "demo/mumbai-mithi.json",
+    "blurb": "Exceptionally heavy rainfall hit Mumbai’s suburbs on 26 July 2005.",
+    "source": "https://www.lbsnaa.gov.in/lbsnaa_sub/upload/uploadfiles/files/CDM/Publication/Disaster%20Governance%20in%20India-%20Series%20-4.pdf"
+  }
+]

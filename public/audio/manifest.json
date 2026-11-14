@@ -106,5 +106,113 @@
     "license": "CC0",
     "source": "https://freesound.org/people/TuneSeeker/sounds/802079/",
     "author": "TuneSeeker"
+  },
+  {
+    "id": "wind_loop",
+    "file": "audio/wind_loop.ogg",
+    "loop": true,
+    "volume": 0.25,
+    "license": "CC0",
+    "source": "Original synthetic audio created for Evac",
+    "author": "Evac project"
+  },
+  {
+    "id": "city_night_ambience_loop",
+    "file": "audio/city_night_ambience_loop.ogg",
+    "loop": true,
+    "volume": 0.23,
+    "license": "CC0",
+    "source": "Original synthetic audio created for Evac",
+    "author": "Evac project"
+  },
+  {
+    "id": "crickets_loop",
+    "file": "audio/crickets_loop.ogg",
+    "loop": true,
+    "volume": 0.2,
+    "license": "CC0",
+    "source": "Original synthetic audio created for Evac",
+    "author": "Evac project"
+  },
+  {
+    "id": "ui_click",
+    "file": "audio/ui_click.ogg",
+    "loop": false,
+    "volume": 0.38,
+    "license": "CC0",
+    "source": "Original synthetic audio created for Evac",
+    "author": "Evac project"
+  },
+  {
+    "id": "coin",
+    "file": "audio/coin.ogg",
+    "loop": false,
+    "volume": 0.43,
+    "license": "CC0",
+    "source": "Original synthetic audio created for Evac",
+    "author": "Evac project"
+  },
+  {
+    "id": "success_jingle",
+    "file": "audio/success_jingle.ogg",
+    "loop": false,
+    "volume": 0.47,
+    "license": "CC0",
+    "source": "Original synthetic audio created for Evac",
+    "author": "Evac project"
+  },
+  {
+    "id": "level_up",
+    "file": "audio/level_up.ogg",
+    "loop": false,
+    "volume": 0.44,
+    "license": "CC0",
+    "source": "Original synthetic audio created for Evac",
+    "author": "Evac project"
+  },
+  {
+    "id": "alarm_phone",
+    "file": "audio/alarm_phone.ogg",
+    "loop": false,
+    "volume": 0.46,
+    "license": "CC0",
+    "source": "Original synthetic audio created for Evac",
+    "author": "Evac project"
+  },
+  {
+    "id": "car_horn",
+    "file": "audio/car_horn.ogg",
+    "loop": false,
+    "volume": 0.4,
+    "license": "CC0",
+    "source": "Original synthetic audio created for Evac",
+    "author": "Evac project"
+  },
+  {
+    "id": "branch_crack",
+    "file": "audio/branch_crack.ogg",
+    "loop": false,
+    "volume": 0.43,
+    "license": "CC0",
+    "source": "Original synthetic audio created for Evac",
+    "author": "Evac project"
+  },
+  {
+    "id": "glass_break",
+    "file": "audio/glass_break.ogg",
+    "loop": false,
+    "volume": 0.43,
+    "license": "CC0",
+    "source": "Original synthetic audio created for Evac",
+    "author": "Evac project"
+  },
+  {
+    "id": "heartbeat_loop",
+    "file": "audio/heartbeat_loop.ogg",
+    "loop": true,
+    "volume": 0.3,
+    "license": "CC0",
+    "source": "Original synthetic audio created for Evac",
+    "author": "Evac project"
   }
 ]

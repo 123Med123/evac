@@ -26,8 +26,8 @@ afterEach(() => {
 });
 
 describe("offline demos", () => {
-  it("lists the three promised towns", () => {
-    expect(towns.map((town) => town.id)).toEqual(["ellicott-city", "hoboken", "johnstown"]);
+  it("lists the original towns and the four Indian demos", () => {
+    expect(towns.map((town) => town.id)).toEqual(["ellicott-city", "hoboken", "johnstown", "hyderabad-hussainsagar", "hyderabad-musi", "chennai-velachery", "mumbai-mithi"]);
   });
 
   for (const town of towns) {

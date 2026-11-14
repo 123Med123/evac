@@ -46,6 +46,7 @@ export function buildPlan(w: World, drive: DriveState, packed: BagItem[], allIte
 
   return {
     address: w.address,
+    country: w.country,
     placeName: w.name,
     disaster: 'flood',
     // The run only ends when the car is wrecked; "escaped" means you reached safety at least once.

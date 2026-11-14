@@ -568,7 +568,11 @@ function stepFree(w: World, st: DriveState, input: DriveInput, dt: number, ev: D
   const target = input.left ? 1 : input.right ? -1 : 0;
   st.steer += (target - st.steer) * Math.min(1, dt * 7);
   const grip = Math.min(1, Math.abs(st.speed) / 6) * (1 - 0.4 * Math.min(1, Math.abs(st.speed) / MAX_SPEED));
-  st.heading = wrap(st.heading + st.steer * 1.9 * grip * (st.speed >= 0 ? 1 : -1) * dt);
+  // Turning swings the car's corners sideways, so a turn that would push a corner into a wall or prop is refused.
+  // (Without this the car could rotate into a building and then be stuck: every later move overlaps it.)
+  const wasOverlapping = carHits(w, ix, st.x, st.y, st.heading, level);
+  const turned = wrap(st.heading + st.steer * 1.9 * grip * (st.speed >= 0 ? 1 : -1) * dt);
+  if (wasOverlapping || !carHits(w, ix, st.x, st.y, turned, level)) st.heading = turned;
 
   // Grass, mud and parks are slow.
   if (!onRoad(ix, st.x, st.y)) {
@@ -585,7 +589,9 @@ function stepFree(w: World, st: DriveState, input: DriveInput, dt: number, ev: D
   // Buildings are solid: slide along a wall if we can, otherwise stop dead.
   let blocked = false;
   let scraped = false;
-  if (carHits(w, ix, nx, ny, st.heading, level)) {
+  // If the car is already overlapping something (it should not be, but never trap the player), let it move so
+  // it can drive itself free instead of colliding with every possible move.
+  if (!wasOverlapping && carHits(w, ix, nx, ny, st.heading, level)) {
     if (!carHits(w, ix, nx, st.y, st.heading, level)) {
       ny = st.y;
       scraped = true;

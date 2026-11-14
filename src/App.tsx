@@ -11,6 +11,7 @@ import { PlanPage } from './screens/PlanPage';
 import { Shop } from './screens/Shop';
 import { DriveScreen } from './ui/DriveScreen';
 import type { World } from './world/build';
+import { fetchWeather, type CurrentWeather } from './data/weather';
 import { curveFromGauge } from './world/flood';
 import { departureTime, prepareWorld } from './world/setup';
 import { syntheticBundle } from './world/synthetic';
@@ -30,6 +31,17 @@ interface RunSummary {
   earned: number;
   best: boolean;
 }
+
+/** Country of each baked demo town (drives the emergency numbers on the printed plan). */
+const DEMO_COUNTRY: Record<string, string> = {
+  'ellicott-city': 'US',
+  hoboken: 'US',
+  johnstown: 'US',
+  'hyderabad-hussainsagar': 'IN',
+  'hyderabad-musi': 'IN',
+  'chennai-velachery': 'IN',
+  'mumbai-mithi': 'IN',
+};
 
 type Theme = 'light' | 'dark';
 /** Required: light and dark mode switch automatically every 30 seconds. */
@@ -69,6 +81,7 @@ export function App() {
   const [query, setQuery] = useState('');
   const [wallet, setWallet] = useState<Wallet>(loadWallet);
   const [shopOpen, setShopOpen] = useState(false);
+  const [weather, setWeather] = useState<CurrentWeather | undefined>();
   const { theme, left } = useAutoTheme();
 
   useEffect(() => {
@@ -78,6 +91,7 @@ export function App() {
 
   const apply = (fn: (w: Wallet, id: string) => Result) => (id: string) => {
     const r = fn(wallet, id);
+    if (!r.error && fn !== equip) sound.coin();
     setWallet(r.wallet);
     return r.error;
   };
@@ -92,6 +106,9 @@ export function App() {
       await new Promise((r) => setTimeout(r, 30));
       const world = prepareWorld(bundle, curve);
       sound.alert();
+      // Real weather at that place right now (Open-Meteo; rounded coordinates only). Never blocks the game.
+      setWeather(undefined);
+      void fetchWeather(bundle.center.lat, bundle.center.lon).then(setWeather);
       setScreen({ kind: 'bag', world });
     } catch (e) {
       setScreen({ kind: 'start', error: e instanceof Error ? e.message : 'Something went wrong loading that place.' });
@@ -143,6 +160,7 @@ export function App() {
           mods={modsFromWallet(wallet)}
           skin={skinColor(wallet)}
           theme={theme}
+          weather={weather}
           onQuit={() => setScreen({ kind: 'start' })}
           onFinish={(st, snap) => {
             const settled = settleRun(wallet, st.score, st.repairKits);
@@ -224,7 +242,7 @@ export function App() {
               <input id="addr" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. 8390 Main St, Ellicott City, MD" autoComplete="street-address" />
               <button type="submit">Build it</button>
             </div>
-            <small>Your address is sent to OpenStreetMap's search service to find it. Nothing is stored.</small>
+            <small>Your address is sent to OpenStreetMap's search service to find it, and the place's rounded coordinates to Open-Meteo for the current weather. Nothing is stored.</small>
           </form>
         )}
 
@@ -240,7 +258,9 @@ export function App() {
                     async () => {
                       const res = await fetch(t.file);
                       if (!res.ok) throw new Error(`Couldn't load ${t.name}.`);
-                      return (await res.json()) as Bundle;
+                      const bundle = (await res.json()) as Bundle;
+                      // The demo files predate the country field: fill it in from the town id.
+                      return { ...bundle, country: bundle.country ?? DEMO_COUNTRY[t.id] };
                     },
                     // The real gauge record of this town's historic flood, if we have one.
                     async () => {

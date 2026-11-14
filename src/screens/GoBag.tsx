@@ -2,6 +2,25 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { BagItem, BagResult } from '../contracts';
 import './goBag.css';
 
+/** Friend A's SVG icons (public/icons), by go-bag item id. Items without one fall back to their emoji. */
+const ICON_FILE: Record<string, string> = {
+  water: 'water',
+  food: 'food',
+  flashlight: 'flashlight',
+  'first-aid': 'first_aid',
+  medications: 'medicine',
+  charger: 'power_bank',
+  documents: 'documents',
+  cash: 'cash',
+  whistle: 'whistle',
+  clothes: 'clothes',
+  pets: 'pet',
+  console: 'console',
+  albums: 'photos',
+  laptop: 'laptop',
+  unplug: 'plug',
+};
+
 interface GoBagProps {
   items: BagItem[];
   timeLimitSec?: number;
@@ -118,7 +137,19 @@ export function GoBag({ items, timeLimitSec = 45, placeName, onDone }: GoBagProp
             <li className="bag-slot" key={item.id}>
               <button type="button" className="bag-card" aria-pressed={isPacked} disabled={submitted} aria-describedby={reasonId} onClick={() => toggle(item.id)}>
                 <span className="bag-card-top">
-                  <span aria-hidden="true" className="bag-icon">{item.emoji}</span>
+                  <span aria-hidden="true" className="bag-icon">
+                    {ICON_FILE[item.id] ? (
+                      <span
+                        className="bag-svg"
+                        style={{
+                          maskImage: `url(${import.meta.env.BASE_URL}icons/${ICON_FILE[item.id]}.svg)`,
+                          WebkitMaskImage: `url(${import.meta.env.BASE_URL}icons/${ICON_FILE[item.id]}.svg)`,
+                        }}
+                      />
+                    ) : (
+                      item.emoji
+                    )}
+                  </span>
                   <span className="bag-cost">+{item.seconds} s</span>
                 </span>
                 <span className="bag-card-bottom"><span className="bag-card-label">{item.label}</span><span aria-hidden="true" className="bag-indicator">{isPacked ? '✓' : '+'}</span></span>

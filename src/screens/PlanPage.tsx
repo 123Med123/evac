@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { BagItem, PixelPath, PlanData } from '../contracts';
 import { BAG_ITEMS } from '../game/bagItems';
@@ -103,6 +103,37 @@ function changeInsights(plan: PlanData): [string, string][] {
   return insights;
 }
 
+/** One country's emergency contacts and flood advice (public/data/emergency.json, each field sourced). */
+interface Emergency {
+  country: string;
+  emergency: string;
+  fire?: string;
+  police?: string;
+  ambulance?: string;
+  flood?: string;
+  advice?: string[];
+}
+
+/** The right numbers for where the plan is for; falls back to the generic record for places we don't list. */
+function useEmergency(code?: string): Emergency | null {
+  const [data, setData] = useState<Emergency | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch(`${import.meta.env.BASE_URL}data/emergency.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((all: Record<string, Emergency> | null) => {
+        if (!live || !all) return;
+        const key = code && all[code.toUpperCase()] ? code.toUpperCase() : 'default';
+        setData(all[key] ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [code]);
+  return data;
+}
+
 function checklist(bag: PlanData['bag']): BagItem[] {
   const items = new Map<string, BagItem>();
   for (const item of [...BAG_ITEMS, ...bag.packed, ...bag.missedEssentials]) {
@@ -114,6 +145,7 @@ function checklist(bag: PlanData['bag']): BagItem[] {
 export function PlanPage({ plan, onPlayAgain, onNewAddress }: PlanPageProps): JSX.Element {
   const titleId = useId();
   const paperTitleId = useId();
+  const em = useEmergency(plan.country);
   const [generated] = useState(() => new Date());
   const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(generated);
   const localDate = [
@@ -136,8 +168,13 @@ export function PlanPage({ plan, onPlayAgain, onNewAddress }: PlanPageProps): JS
       <section className="plan-debrief">
         <header className="plan-header">
           <p className="plan-location"><span aria-hidden="true">📍</span> {plan.placeName}</p>
-          <h1 id={titleId} className={plan.outcome === 'escaped' ? 'plan-outcome plan-outcome-safe' : 'plan-outcome plan-outcome-danger'}>{HEADLINES[plan.outcome]}</h1>
-          {plan.outcome === 'swept' && (
+          <h1 id={titleId} className={plan.outcome === 'escaped' ? 'plan-outcome plan-outcome-safe' : 'plan-outcome plan-outcome-danger'}>
+            {plan.outcome === 'swept' && plan.stats.maxWaterDepthM < 0.1 ? 'Crashed out' : HEADLINES[plan.outcome]}
+          </h1>
+          {plan.outcome === 'swept' && plan.stats.maxWaterDepthM < 0.1 && (
+            <p className="plan-fact">Collisions wrecked the car, not the water. In a real evacuation, drive slowly and never drive into flooded roads.</p>
+          )}
+          {plan.outcome === 'swept' && plan.stats.maxWaterDepthM >= 0.1 && (
             // National Weather Service: https://www.weather.gov/safety/flood-turn-around-dont-drown
             <p className="plan-fact"><strong>12 inches (30 cm)</strong> of fast-moving water can sweep away most cars.</p>
           )}
@@ -167,7 +204,7 @@ export function PlanPage({ plan, onPlayAgain, onNewAddress }: PlanPageProps): JS
         <header className="plan-paper-header">
           <h2 id={paperTitleId}>Flood evacuation plan</h2>
           <p className="plan-address">{plan.address}</p>
-          <p className="plan-print-meta"><span>Generated <time dateTime={localDate}>{date}</time></span><strong>Emergency: 911 (US)</strong></p>
+          <p className="plan-print-meta"><span>Generated <time dateTime={localDate}>{date}</time></span><strong>Emergency: {em ? em.emergency : 'check your local emergency number'}{em && em.country !== 'Other locations' ? ` (${em.country})` : ''}</strong></p>
         </header>
         <section className="plan-paper-section">
           <h3>Routes and shelters</h3>
@@ -205,8 +242,19 @@ export function PlanPage({ plan, onPlayAgain, onNewAddress }: PlanPageProps): JS
         </div>
         <section className="plan-paper-section">
           <h3>Flood safety</h3>
-          <ul className="plan-flood-rules">{FLOOD_RULES.map(rule => <li key={rule}>{rule}</li>)}</ul>
+          <ul className="plan-flood-rules">{(em?.advice?.length ? em.advice : FLOOD_RULES).map(rule => <li key={rule}>{rule}</li>)}</ul>
         </section>
+        {em && (
+          <section className="plan-paper-section">
+            <h3>Emergency numbers{em.country !== 'Other locations' ? ` · ${em.country}` : ''}</h3>
+            <dl className="plan-places">
+              {([['Emergency', em.emergency], ['Fire', em.fire], ['Police', em.police], ['Ambulance', em.ambulance], ['Flood help', em.flood]] as [string, string | undefined][])
+                .filter(([, value]) => Boolean(value))
+                .map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            </dl>
+            <p className="plan-route-note">Numbers come from official sources listed with the data. Check them against your local authority.</p>
+          </section>
+        )}
       </article>
     </main>
   );

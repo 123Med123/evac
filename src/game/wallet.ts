@@ -8,7 +8,10 @@ const KEY = 'evac.wallet.v1';
 /** Coins earned per point of score. */
 export const COINS_PER_POINT = 0.1;
 
-export const newWallet = (): Wallet => ({ coins: 0, owned: { [DEFAULT_SKIN]: 1 }, equippedSkin: DEFAULT_SKIN, bestScore: 0 });
+/** New players start with a welcome balance, so the shop (buy / sell upgrades and skins) can be tried straight away. */
+export const WELCOME_COINS = 200;
+
+export const newWallet = (): Wallet => ({ coins: WELCOME_COINS, owned: { [DEFAULT_SKIN]: 1 }, equippedSkin: DEFAULT_SKIN, bestScore: 0 });
 
 export function loadWallet(): Wallet {
   try {

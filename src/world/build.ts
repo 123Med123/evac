@@ -57,6 +57,8 @@ export interface World {
   name: string;
   address: string;
   attribution: string;
+  /** Country code of the place, if known. */
+  country?: string;
   flatTerrain: boolean;
   proj: Projection;
   terrain: Terrain;
@@ -394,6 +396,7 @@ export function buildWorld(bundle: Bundle): World {
     name: bundle.name,
     address: bundle.address,
     attribution: bundle.source.attribution,
+    country: bundle.country,
     flatTerrain,
     proj,
     terrain,

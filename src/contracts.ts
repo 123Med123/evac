@@ -43,6 +43,8 @@ export interface ElevationGrid {
 /** Everything needed to build one neighbourhood: produced live (address search) or baked (demo towns). */
 export interface Bundle {
   version: 1;
+  /** ISO 3166-1 alpha-2 country code (e.g. "IN"), used to show the right emergency numbers. Optional. */
+  country?: string;
   /** Short display name, e.g. "Ellicott City, MD". */
   name: string;
   /** Full label from geocoding, e.g. "8390 Main St, Ellicott City, MD 21043, USA". */
@@ -136,6 +138,8 @@ export type PixelPath = [number, number][];
 
 export interface PlanData {
   address: string;
+  /** ISO 3166-1 alpha-2 country code, if known (drives the emergency numbers on the printed plan). */
+  country?: string;
   placeName: string;
   disaster: 'flood';
   outcome: 'escaped' | 'trapped' | 'swept';

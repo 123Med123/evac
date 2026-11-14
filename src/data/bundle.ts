@@ -145,6 +145,7 @@ export function assembleBundle(
 ): Bundle {
   const bundle: Bundle = {
     version: 1,
+    ...(place.countryCode ? { country: place.countryCode } : {}),
     name: place.name,
     address: place.label,
     center: place.center,

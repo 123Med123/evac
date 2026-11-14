@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NO_INPUT, startDrive, stepDrive, type DriveInput, type DriveMods, type DriveState, type TurnPreview } from '../game/drive';
+import type { CurrentWeather } from '../data/weather';
 import type { Snapshot } from '../game/plan';
 import { sound } from '../game/sound';
 import { EvacRenderer } from '../render/scene';
@@ -29,6 +30,8 @@ interface Hud {
   toast: string;
   outcome: DriveState['outcome'];
   autopilot: boolean;
+  /** Deepest water the car has been in this run (metres); tells a flood death from a crash. */
+  maxDepth: number;
 }
 
 const fmt = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
@@ -42,9 +45,17 @@ interface Props {
   onFinish: (st: DriveState, snap: Snapshot) => void;
   /** Leave the drive and go back to the start screen (from the pause menu). */
   onQuit?: () => void;
+  /** Current real weather at the place, if it could be fetched (Open-Meteo). */
+  weather?: CurrentWeather;
 }
 
-export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQuit }: Props) {
+/** One friendly line about the real weather there right now. */
+function weatherLine(w: CurrentWeather): string {
+  const rain = w.rainMmPerHour < 0.1 ? 'dry' : w.rainMmPerHour < 2.5 ? `light rain (${w.rainMmPerHour.toFixed(1)} mm/h)` : w.rainMmPerHour < 7.6 ? `moderate rain (${w.rainMmPerHour.toFixed(1)} mm/h)` : `heavy rain (${w.rainMmPerHour.toFixed(1)} mm/h)`;
+  return `${rain}, wind ${Math.round(w.windKmh)} km/h, ${Math.round(w.temperatureC)}°C`;
+}
+
+export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQuit, weather }: Props) {
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(sound.isMuted());
   const pausedRef = useRef(false);
@@ -97,6 +108,10 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
       }
       if (e.code === 'KeyM') {
         setMuted(sound.toggleMute());
+        return;
+      }
+      if (e.code === 'KeyH' && !pausedRef.current) {
+        sound.horn();
         return;
       }
       if (pausedRef.current) return;
@@ -162,7 +177,8 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
           }
           if (ev.crash) sound.bump();
           if (ev.pickedUp) sound.pickup();
-          if (ev.delivered || ev.arrived) sound.arrive();
+          if (ev.delivered) sound.success();
+          else if (ev.arrived) sound.arrive();
           // Autopilot drives one leg at a time: press P again for the next one.
           if (ev.pickedUp || ev.arrived) autopilot = null;
           if (ev.missionFailed) sound.splash();
@@ -183,6 +199,8 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
 
       if (now - hudAt > 100) {
         hudAt = now;
+        sound.heartbeat(!st.outcome && st.health / st.maxHealth < 0.3);
+        sound.ambient(themeRef.current === 'dark');
         drawMinimap(miniRef.current, world, st);
         const m = st.mission;
         setHud({
@@ -200,6 +218,7 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
           mission: m ? { aboard: m.aboard, left: Number.isFinite(m.deadline) ? m.deadline - st.time : -1, neighbour: m.neighbour } : null,
           toast: st.time - st.toastAt < 2.5 ? st.toast : '',
           outcome: st.outcome,
+          maxDepth: st.maxDepth,
           autopilot: !!autopilot,
         });
       }
@@ -221,6 +240,8 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
       sound.rain(0);
       sound.engine(0, 0);
       sound.waterRush(0);
+      sound.heartbeat(false);
+      sound.steerOff();
       sound.setPaused(false);
       renderer.dispose();
       rendererRef.current = null;
@@ -321,13 +342,22 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
           <p>
             Nearest shelter: <strong>{target?.name ?? 'high ground'}</strong>. Floodwater damages your car. Then keep rescuing people (orange) for points.
           </p>
+          {weather && (
+            <p className="drive-weather">
+              Real weather there right now: {weatherLine(weather)} <small>(Open-Meteo)</small>
+            </p>
+          )}
         </div>
       )}
 
       {hud?.outcome && (
         <div className="drive-outcome" data-outcome="swept">
           <h1>Car wrecked</h1>
-          <p>Just 12 inches of moving water can carry away most cars.</p>
+          {hud.maxDepth >= 0.1 ? (
+            <p>Just 12 inches of moving water can carry away most cars.</p>
+          ) : (
+            <p>Crashes did this, not the flood. Slow down near buildings, trees and barriers.</p>
+          )}
           <p>
             Final score <strong>{hud.score.toLocaleString()}</strong> · {hud.rescues} rescued
           </p>

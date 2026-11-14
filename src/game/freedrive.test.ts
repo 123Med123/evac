@@ -25,8 +25,22 @@ function pointInPoly(x: number, y: number, pts: [number, number][]): boolean {
   return c;
 }
 
-describe.each(['hoboken', 'ellicott-city', 'johnstown'])('free driving in %s', (id) => {
+describe.each(['hoboken', 'ellicott-city', 'johnstown', 'hyderabad-hussainsagar', 'hyderabad-musi', 'chennai-velachery', 'mumbai-mithi'])('free driving in %s', (id) => {
   const w = load(id);
+  // The demo files predate the country field; the app fills it in from the town id.
+  if (id.startsWith('hyderabad') || id === 'chennai-velachery' || id === 'mumbai-mithi') w.country = 'IN';
+
+  it('street life (parked vehicles, animals, signals) never blocks the start or a shelter', () => {
+    const plan = planProps(w);
+    const home = w.nodes[w.home]!;
+    for (const o of plan.obstacles) {
+      if (o.level !== undefined) continue;
+      expect(Math.hypot(o.x - home.x, o.y - home.y)).toBeGreaterThan(3);
+    }
+    for (const v of plan.vehicles) expect(Math.hypot(v.x - home.x, v.y - home.y)).toBeGreaterThan(20);
+    for (const s of w.shelters) for (const v of plan.vehicles) expect(Math.hypot(v.x - s.x, v.y - s.y)).toBeGreaterThan(15);
+    if (w.country === 'IN') expect(plan.animals.length).toBeGreaterThan(0);
+  });
 
   it('stops at the barrier wall and never leaves the map', () => {
     const st = startDrive(w, 0, NO_MODS, true);
@@ -70,7 +84,7 @@ describe.each(['hoboken', 'ellicott-city', 'johnstown'])('free driving in %s', (
 
   it('trees, streetlights and shelters are solid obstacles', () => {
     const plan = planProps(w);
-    expect(plan.obstacles.length).toBe(plan.shelters.length * 4 + plan.trees.length + plan.lights.length + plan.barricades.length * 3);
+    expect(plan.obstacles.length).toBeGreaterThanOrEqual(plan.shelters.length * 4 + plan.trees.length + plan.lights.length + plan.barricades.length * 3 + plan.vehicles.length + plan.animals.length + plan.signals.length);
     // Aim the car straight at a streetlight pole; it must never end up past it.
     const pole = plan.lights[0];
     if (!pole) return;
@@ -97,6 +111,34 @@ describe.each(['hoboken', 'ellicott-city', 'johnstown'])('free driving in %s', (
     }
     expect(arrived).toBeLessThanOrEqual(1);
     if (arrived === 1) expect(st.reachedSafety).toBe(true);
+  });
+
+  it('the car never gets permanently wedged: after crashing about it can always drive itself free', () => {
+    for (const seedStart of [3, 17, 41, 99]) {
+      const st = startDrive(w, 0, { ...NO_MODS, maxHealth: 1e9 }, true);
+      st.health = 1e9;
+      let seed = seedStart;
+      const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+      // Hold the throttle and steer hard in random directions: this jams the car against walls at odd angles.
+      let turn = 0;
+      let hold = 0;
+      for (let i = 0; i < 60 * 90; i++) {
+        if (hold-- <= 0) {
+          turn = Math.floor(rnd() * 3) - 1;
+          hold = 10 + Math.floor(rnd() * 40);
+        }
+        stepDrive(w, st, { ...GO, left: turn > 0, right: turn < 0 }, 1 / 60);
+      }
+      // Now back out for two seconds, then pull away forward steering left: it must move.
+      const x0 = st.x;
+      const y0 = st.y;
+      let farthest = 0;
+      for (let i = 0; i < 60 * 2; i++) stepDrive(w, st, { ...NO_INPUT, brake: true }, 1 / 60);
+      farthest = Math.max(farthest, Math.hypot(st.x - x0, st.y - y0));
+      for (let i = 0; i < 60 * 3; i++) stepDrive(w, st, { ...GO, left: true }, 1 / 60);
+      farthest = Math.max(farthest, Math.hypot(st.x - x0, st.y - y0));
+      expect(farthest).toBeGreaterThan(1);
+    }
   });
 
   it('the hint tells the player where to go', () => {

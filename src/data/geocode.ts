@@ -5,6 +5,8 @@ export interface Place {
   center: LatLon;
   label: string;
   name: string;
+  /** Upper-case ISO country code from the geocoder, if it gave one. */
+  countryCode?: string;
 }
 
 export interface NominatimResult {
@@ -106,7 +108,8 @@ export async function geocode(query: string, signal?: AbortSignal): Promise<Plac
       if (!result.lat.trim() || !result.lon.trim() || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat)>90 || Math.abs(lon)>180) {
         throw new Error("Invalid coordinates in geocoder response.");
       }
-      const place = { center: { lat, lon }, label: result.display_name, name: formatPlaceName(result) };
+      const cc = result.address?.country_code;
+      const place: Place = { center: { lat, lon }, label: result.display_name, name: formatPlaceName(result), ...(cc && /^[a-z]{2}$/i.test(cc) ? { countryCode: cc.toUpperCase() } : {}) };
       const oldest = cache.keys().next();
       if (cache.size >= CACHE_SIZE && !oldest.done) cache.delete(oldest.value);
       cache.set(key, place);

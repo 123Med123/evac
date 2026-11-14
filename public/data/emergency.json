@@ -1,0 +1,298 @@
+{
+  "IN": {
+    "country": "India",
+    "emergency": "112",
+    "fire": "112",
+    "police": "112",
+    "ambulance": "112",
+    "flood": "NDMA control room: 011 1078",
+    "advice": [
+      "Check NDMA SACHET and follow local evacuation instructions.",
+      "Go to higher ground if flooding threatens your location.",
+      "Avoid walking or driving through floodwater.",
+      "Prepare an emergency kit before a flood warning.",
+      "Identify safe routes and stay aware of local conditions."
+    ],
+    "sources": [
+      "https://www.mha.gov.in/emergency-response-support-system-erss",
+      "https://ndmindia.mha.gov.in/ndmi/contact-us",
+      "https://sachet.ndma.gov.in/DosDont",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before"
+    ],
+    "fieldSources": {
+      "emergency": "https://www.mha.gov.in/emergency-response-support-system-erss",
+      "fire": "https://www.mha.gov.in/emergency-response-support-system-erss",
+      "police": "https://www.mha.gov.in/emergency-response-support-system-erss",
+      "ambulance": "https://www.mha.gov.in/emergency-response-support-system-erss",
+      "flood": "https://ndmindia.mha.gov.in/ndmi/contact-us"
+    },
+    "adviceSources": [
+      "https://sachet.ndma.gov.in/DosDont",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before",
+      "https://www.weather.gov/safety/flood-before"
+    ]
+  },
+  "US": {
+    "country": "United States",
+    "emergency": "911",
+    "fire": "911",
+    "police": "911",
+    "ambulance": "911",
+    "advice": [
+      "Follow official flood warnings and evacuation instructions.",
+      "Go to higher ground if flooding threatens your location.",
+      "Avoid walking or driving through floodwater.",
+      "Prepare an emergency kit before a flood warning.",
+      "Identify safe routes and stay aware of local conditions."
+    ],
+    "sources": [
+      "https://www.911.gov/calling-911/",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before"
+    ],
+    "fieldSources": {
+      "emergency": "https://www.911.gov/calling-911/",
+      "fire": "https://www.911.gov/calling-911/",
+      "police": "https://www.911.gov/calling-911/",
+      "ambulance": "https://www.911.gov/calling-911/"
+    },
+    "adviceSources": [
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before",
+      "https://www.weather.gov/safety/flood-before"
+    ]
+  },
+  "GB": {
+    "country": "United Kingdom",
+    "emergency": "999",
+    "advice": [
+      "Follow your local council or emergency services if asked to evacuate.",
+      "Go to higher ground if flooding threatens your location.",
+      "Avoid walking or driving through floodwater.",
+      "Prepare an emergency kit before a flood warning.",
+      "Identify safe routes and stay aware of local conditions."
+    ],
+    "sources": [
+      "https://www.gov.uk/help-during-flood",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before"
+    ],
+    "fieldSources": {
+      "emergency": "https://www.gov.uk/help-during-flood"
+    },
+    "adviceSources": [
+      "https://www.gov.uk/help-during-flood",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before",
+      "https://www.weather.gov/safety/flood-before"
+    ]
+  },
+  "PH": {
+    "country": "Philippines",
+    "emergency": "911",
+    "advice": [
+      "Listen to official emergency instructions and leave before rising water cuts off access.",
+      "Go to higher ground if flooding threatens your location.",
+      "Avoid walking or driving through floodwater.",
+      "Prepare an emergency kit before a flood warning.",
+      "Identify safe routes and stay aware of local conditions."
+    ],
+    "sources": [
+      "https://pia.gov.ph/news/dilg-launches-unified-911-system-for-integrated-emergency-response/",
+      "https://www.pagasa.dost.gov.ph/learning-tools/floods",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before"
+    ],
+    "fieldSources": {
+      "emergency": "https://pia.gov.ph/news/dilg-launches-unified-911-system-for-integrated-emergency-response/"
+    },
+    "adviceSources": [
+      "https://www.pagasa.dost.gov.ph/learning-tools/floods",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before",
+      "https://www.weather.gov/safety/flood-before"
+    ]
+  },
+  "BD": {
+    "country": "Bangladesh",
+    "emergency": "999",
+    "fire": "102",
+    "flood": "Disaster early warning: 1090",
+    "advice": [
+      "Follow official flood warnings and evacuation instructions.",
+      "Go to higher ground if flooding threatens your location.",
+      "Avoid walking or driving through floodwater.",
+      "Prepare an emergency kit before a flood warning.",
+      "Identify safe routes and stay aware of local conditions."
+    ],
+    "sources": [
+      "https://www.police.gov.bd/en/hot_line_number",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before"
+    ],
+    "fieldSources": {
+      "emergency": "https://www.police.gov.bd/en/hot_line_number",
+      "fire": "https://www.police.gov.bd/en/hot_line_number",
+      "flood": "https://www.police.gov.bd/en/hot_line_number"
+    },
+    "adviceSources": [
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before",
+      "https://www.weather.gov/safety/flood-before"
+    ]
+  },
+  "ID": {
+    "country": "Indonesia",
+    "emergency": "112 where the local service operates; police: 110",
+    "police": "110",
+    "flood": "Search and rescue (BASARNAS): 115",
+    "advice": [
+      "Follow official flood warnings and evacuation instructions.",
+      "Go to higher ground if flooding threatens your location.",
+      "Avoid walking or driving through floodwater.",
+      "Prepare an emergency kit before a flood warning.",
+      "Identify safe routes and stay aware of local conditions."
+    ],
+    "sources": [
+      "https://www.indonesia.travel/in/en/general-information/staying-safe-in-indonesia",
+      "https://www.basarnas.go.id/hubungi-kami",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before"
+    ],
+    "fieldSources": {
+      "emergency": "https://www.indonesia.travel/in/en/general-information/staying-safe-in-indonesia",
+      "police": "https://www.indonesia.travel/in/en/general-information/staying-safe-in-indonesia",
+      "flood": "https://www.basarnas.go.id/hubungi-kami"
+    },
+    "adviceSources": [
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before",
+      "https://www.weather.gov/safety/flood-before"
+    ]
+  },
+  "NG": {
+    "country": "Nigeria",
+    "emergency": "112",
+    "advice": [
+      "Heed official flood alerts and relocate to higher ground when flooding threatens.",
+      "Go to higher ground if flooding threatens your location.",
+      "Avoid walking or driving through floodwater.",
+      "Prepare an emergency kit before a flood warning.",
+      "Identify safe routes and stay aware of local conditions."
+    ],
+    "sources": [
+      "https://ncc.gov.ng/node/3132",
+      "https://nema.gov.ng/dg-nema-urges-residents-in-flood-prone-communities-to-heed-warning-alerts-relocate-to-safe-locations/",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before"
+    ],
+    "fieldSources": {
+      "emergency": "https://ncc.gov.ng/node/3132"
+    },
+    "adviceSources": [
+      "https://nema.gov.ng/dg-nema-urges-residents-in-flood-prone-communities-to-heed-warning-alerts-relocate-to-safe-locations/",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before",
+      "https://www.weather.gov/safety/flood-before"
+    ]
+  },
+  "BR": {
+    "country": "Brazil",
+    "emergency": "193 (fire and rescue)",
+    "fire": "193",
+    "flood": "Civil Defense: 199",
+    "advice": [
+      "Follow official flood warnings and evacuation instructions.",
+      "Go to higher ground if flooding threatens your location.",
+      "Avoid walking or driving through floodwater.",
+      "Prepare an emergency kit before a flood warning.",
+      "Identify safe routes and stay aware of local conditions."
+    ],
+    "sources": [
+      "https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil/rompimento_colapso_barragens.pdf",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before"
+    ],
+    "fieldSources": {
+      "emergency": "https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil/rompimento_colapso_barragens.pdf",
+      "fire": "https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil/rompimento_colapso_barragens.pdf",
+      "flood": "https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil/rompimento_colapso_barragens.pdf"
+    },
+    "adviceSources": [
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before",
+      "https://www.weather.gov/safety/flood-before"
+    ]
+  },
+  "AU": {
+    "country": "Australia",
+    "emergency": "000",
+    "fire": "000",
+    "police": "000",
+    "ambulance": "000",
+    "flood": "New South Wales SES: 132 500",
+    "advice": [
+      "Follow official flood warnings and evacuation instructions.",
+      "Go to higher ground if flooding threatens your location.",
+      "Avoid walking or driving through floodwater.",
+      "Prepare an emergency kit before a flood warning.",
+      "Identify safe routes and stay aware of local conditions."
+    ],
+    "sources": [
+      "https://www.triplezero.gov.au/",
+      "https://www.ses.nsw.gov.au/contact-nsw-ses",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before"
+    ],
+    "fieldSources": {
+      "emergency": "https://www.triplezero.gov.au/",
+      "fire": "https://www.triplezero.gov.au/",
+      "police": "https://www.triplezero.gov.au/",
+      "ambulance": "https://www.triplezero.gov.au/",
+      "flood": "https://www.ses.nsw.gov.au/contact-nsw-ses"
+    },
+    "adviceSources": [
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before",
+      "https://www.weather.gov/safety/flood-before"
+    ]
+  },
+  "default": {
+    "country": "Other locations",
+    "emergency": "Check your local emergency number before travelling.",
+    "advice": [
+      "Follow official flood warnings and evacuation instructions.",
+      "Go to higher ground if flooding threatens your location.",
+      "Avoid walking or driving through floodwater.",
+      "Prepare an emergency kit before a flood warning.",
+      "Identify safe routes and stay aware of local conditions."
+    ],
+    "sources": [
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before"
+    ],
+    "adviceSources": [
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-during",
+      "https://www.weather.gov/safety/flood-before",
+      "https://www.weather.gov/safety/flood-before"
+    ]
+  }
+}
