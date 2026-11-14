@@ -6,6 +6,9 @@ import { buildPlan } from './game/plan';
 import { BREAKDOWN_ROWS, calculateFinalScore, type ScoreBreakdown } from './game/scoring';
 import { cleanName, getScoreRepository, isHighScore, MAX_NAME, type PlayMode } from './game/highScores';
 import { Scores } from './screens/Scores';
+import { Account } from './screens/Account';
+import { useAuth } from './auth/auth';
+import { clearProfile, pushProgress, syncOnSignIn, useProfile } from './auth/profile';
 import { SHOP_ITEMS } from './game/shopItems';
 import { sound } from './game/sound';
 import { buy, equip, loadWallet, modsFromWallet, saveWallet, sell, settleRun, skinColor, type Result } from './game/wallet';
@@ -106,12 +109,41 @@ export function App() {
   const [a11yOpen, setA11yOpen] = useState(false);
   const [scoresOpen, setScoresOpen] = useState(false);
   const online = useOnline();
+  const auth = useAuth();
+  const { profile } = useProfile();
+  const [accountOpen, setAccountOpen] = useState(false);
+  const walletRef = useRef<Wallet | null>(null);
   const { theme, left } = useAutoTheme(a11y.holdTheme);
 
   useEffect(() => {
     void loadTowns().then(setTowns);
   }, []);
   useEffect(() => saveWallet(wallet), [wallet]);
+  walletRef.current = wallet;
+
+  // Signing in merges the saved progress with this computer's wallet; signing out forgets the online copy.
+  const userId = auth.user?.id ?? null;
+  const userName = auth.user?.name ?? 'Player';
+  useEffect(() => {
+    if (!userId) {
+      clearProfile();
+      return;
+    }
+    let live = true;
+    void syncOnSignIn(userId, userName, walletRef.current ?? loadWallet()).then((w) => {
+      if (live) setWallet(w);
+    });
+    return () => {
+      live = false;
+    };
+  }, [userId, userName]);
+
+  // Shop purchases and the like are saved online a moment after they happen.
+  useEffect(() => {
+    if (!userId) return;
+    const t = window.setTimeout(() => void pushProgress(userId, wallet), 1500);
+    return () => window.clearTimeout(t);
+  }, [userId, wallet]);
 
   const apply = (fn: (w: Wallet, id: string) => Result) => (id: string) => {
     const r = fn(wallet, id);
@@ -230,6 +262,7 @@ export function App() {
             const finalScore = breakdown.total;
             const settled = settleRun(wallet, finalScore, st.repairKits);
             setWallet(settled.wallet);
+            if (userId) void pushProgress(userId, settled.wallet, { mode: easy ? 'easy' : 'standard', score: finalScore });
             setScreen({
               kind: 'plan',
               world,
@@ -283,7 +316,7 @@ export function App() {
         </section>
         <PlanPage plan={screen.plan} onPlayAgain={() => setScreen({ kind: 'bag', world })} onNewAddress={() => setScreen({ kind: 'start' })} />
         {shop}
-        {scoresOpen && <Scores initialMode={run.mode} onClose={() => setScoresOpen(false)} />}
+        {scoresOpen && <Scores initialMode={run.mode} userId={auth.user?.id} onClose={() => setScoresOpen(false)} />}
       </>
     );
   }
@@ -342,19 +375,26 @@ export function App() {
         onShop={() => setShopOpen(true)}
         onScores={() => setScoresOpen(true)}
         onSettings={() => setA11yOpen(true)}
+        onAccount={() => setAccountOpen(true)}
+        accountName={auth.status === 'in' ? auth.user?.name ?? null : null}
+        accountEnabled={auth.status !== 'off'}
+        profile={auth.status === 'in' ? profile : null}
         onPickMode={chooseMode}
         themePill={themePill}
       />
       {shop}
       {a11yOpen && <A11yPanel onClose={() => setA11yOpen(false)} />}
-      {scoresOpen && <Scores initialMode={a11y.mode} onClose={() => setScoresOpen(false)} />}
+      {accountOpen && <Account onClose={() => setAccountOpen(false)} />}
+      {scoresOpen && <Scores initialMode={a11y.mode} userId={auth.user?.id} onClose={() => setScoresOpen(false)} />}
     </>
   );
 }
 
 /** Ask for a name and save this run to the high-score table (local storage unless another store is plugged in). */
 function SaveScore({ run, onViewScores }: { run: RunSummary; onViewScores: () => void }) {
+  const signedInName = useAuth().user?.name;
   const [name, setName] = useState(() => {
+    if (signedInName) return signedInName;
     try {
       return window.localStorage.getItem('evac.name') ?? '';
     } catch {

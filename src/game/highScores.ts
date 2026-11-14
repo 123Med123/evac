@@ -20,6 +20,8 @@ export interface ScoreEntry {
   mode: PlayMode;
   town: string;
   rescues: number;
+  /** The signed-in player who set it (absent for guest and offline scores). */
+  userId?: string;
   breakdown?: ScoreBreakdown;
   /** ISO date-time. */
   createdAt: string;
@@ -27,9 +29,16 @@ export interface ScoreEntry {
 
 export type NewScore = Omit<ScoreEntry, 'id' | 'createdAt'>;
 
+export interface ListOptions {
+  mode?: PlayMode;
+  limit?: number;
+  /** Only this player's scores. */
+  userId?: string;
+}
+
 export interface ScoreRepository {
   /** Best first. */
-  list(opts?: { mode?: PlayMode; limit?: number }): Promise<ScoreEntry[]>;
+  list(opts?: ListOptions): Promise<ScoreEntry[]>;
   add(entry: NewScore): Promise<ScoreEntry>;
   /** Only the player name can be changed afterwards (a score is a record of what happened). */
   update(id: string, patch: { name: string }): Promise<ScoreEntry | null>;
@@ -86,8 +95,8 @@ export class LocalScoreRepository implements ScoreRepository {
     }
   }
 
-  async list(opts: { mode?: PlayMode; limit?: number } = {}): Promise<ScoreEntry[]> {
-    const all = this.load().filter((e) => !opts.mode || e.mode === opts.mode);
+  async list(opts: ListOptions = {}): Promise<ScoreEntry[]> {
+    const all = this.load().filter((e) => (!opts.mode || e.mode === opts.mode) && (!opts.userId || e.userId === opts.userId));
     all.sort((a, b) => b.score - a.score || a.createdAt.localeCompare(b.createdAt));
     return all.slice(0, opts.limit ?? 50).map((e) => ({ ...e }));
   }

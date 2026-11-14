@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { DemoTown } from '../contracts';
+import type { Profile } from '../auth/profile';
 import { Aurora, BlurText, CountUp, ShinyText, SpotlightCard, Stagger, StarBorder } from '../ui/bits';
 import './home.css';
 
@@ -23,6 +24,12 @@ interface Props {
   onShop: () => void;
   onScores: () => void;
   onSettings: () => void;
+  onAccount: () => void;
+  /** Name of the signed-in player, or null. */
+  accountName: string | null;
+  /** False when this copy of the game has no online database (the sign-in button is hidden). */
+  accountEnabled: boolean;
+  profile: Profile | null;
   onPickMode: (m: 'standard' | 'easy') => void;
   themePill: ReactNode;
 }
@@ -49,6 +56,11 @@ export function Home(p: Props) {
           <button type="button" onClick={p.onSettings}>
             Comfort settings
           </button>
+          {p.accountEnabled && (
+            <button type="button" className="home-account" onClick={p.onAccount}>
+              {p.accountName ? `Hi, ${p.accountName}` : 'Sign in'}
+            </button>
+          )}
         </div>
       </nav>
 
@@ -79,6 +91,43 @@ export function Home(p: Props) {
           </li>
         </ul>
       </section>
+
+      {p.accountEnabled && (
+        <section className="home-block home-welcome" aria-label="Your progress">
+          {p.accountName ? (
+            <>
+              <div>
+                <strong>Welcome back, {p.accountName}.</strong>
+                <span>Your progress is saved to your account.</span>
+              </div>
+              <ul>
+                <li>
+                  <b>{(p.profile?.wallet?.coins ?? p.coins).toLocaleString()}</b> coins
+                </li>
+                <li>
+                  <b>{(p.profile?.bestEasy ?? 0).toLocaleString()}</b> best, Easy
+                </li>
+                <li>
+                  <b>{(p.profile?.bestStandard ?? 0).toLocaleString()}</b> best, Standard
+                </li>
+                <li>
+                  <b>{p.profile?.runs ?? 0}</b> drives
+                </li>
+              </ul>
+            </>
+          ) : (
+            <>
+              <div>
+                <strong>Keep your progress on any computer.</strong>
+                <span>Sign in with email, a link, Google, GitHub, or as a guest. You can also just play.</span>
+              </div>
+              <button type="button" onClick={p.onAccount}>
+                Sign in or create an account
+              </button>
+            </>
+          )}
+        </section>
+      )}
 
       <section className="home-block" aria-labelledby="mode-h">
         <h2 id="mode-h">1. How do you want to play?</h2>

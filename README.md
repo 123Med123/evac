@@ -61,13 +61,19 @@ Zip `release/evac-offline` and hand it over. On any computer: install Node.js on
 
 Storage sits behind one interface, `ScoreRepository` in `src/game/highScores.ts` (`list`, `add`, `update`, `remove`). With no setup it keeps scores in this browser.
 
-### Supabase database (add, change, delete)
+### Supabase database and accounts
 
-1. In Supabase open **SQL Editor** and run `supabase/schema.sql` (creates the `scores` table and the row-level-security rules: anyone can read, add and delete; only the name can be changed).
-2. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Project settings, API; use the **anon** key, never the service_role key).
-3. Restart `npm run dev` (or rebuild). The game now saves, lists, renames and deletes scores in Supabase (`src/game/supabaseScores.ts`, plain fetch, no extra package).
+The live project is wired up (table `scores`, table `profiles`, Auth). To set up your own:
 
-If Supabase cannot be reached the game falls back to the scores saved in the browser, so it still works offline. For the live site, add the two variables in the Vercel project settings and redeploy.
+1. In Supabase run `supabase/schema.sql`, then `supabase/accounts.sql` (SQL Editor, or `npx supabase db query --remote=<ref> -f <file>`). The second file is additive: it gives `scores` an optional `user_id` and adds a `profiles` table; no existing column changes.
+2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the anon key, never the service_role key). Restart `npm run dev`.
+3. In Authentication settings turn on anonymous sign-ins (for guests), set the site URL and redirect URLs to where the game runs, and optionally enable the Google and GitHub providers.
+
+**Five ways to sign in** (all Supabase Auth): email and password (with forgot-password), an emailed magic link, Google, GitHub, and a guest account that can later be upgraded with an email. Playing without signing in still works.
+
+**Saved per player:** coins, shop items and skin, best score in each mode and the number of drives (`profiles`), plus every score they set (`scores.user_id`). Signing in merges this computer's wallet with the saved one (larger coins and best score win, all items kept), so nothing is lost. The home page shows the signed-in player's progress and the high-score table has a My scores tab.
+
+**Rules (row-level security):** anyone can read scores; guests can add scores and rename or delete only guest scores; signed-in players can add scores as themselves and rename or delete only their own; a profile can only be read and changed by its owner. If Supabase is unreachable the game falls back to this browser, so it keeps working offline.
 
 ## Build a place from coordinates
 

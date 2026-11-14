@@ -1,4 +1,5 @@
-import { LocalScoreRepository, cleanName, setScoreRepository, type NewScore, type PlayMode, type ScoreEntry, type ScoreRepository } from './highScores';
+import { accessToken, currentUserId } from '../auth/auth';
+import { LocalScoreRepository, cleanName, setScoreRepository, type ListOptions, type NewScore, type PlayMode, type ScoreEntry, type ScoreRepository } from './highScores';
 
 /**
  * High scores in a Supabase table (see supabase/schema.sql), talking to Supabase's REST interface with plain
@@ -16,6 +17,7 @@ interface Row {
   mode: PlayMode;
   town: string;
   rescues: number;
+  user_id?: string | null;
   breakdown: ScoreEntry['breakdown'] | null;
   created_at: string;
 }
@@ -23,7 +25,7 @@ interface Row {
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 
 export function fromRow(r: Row): ScoreEntry {
-  return { id: r.id, name: r.name, score: r.score, mode: r.mode, town: r.town, rescues: r.rescues, breakdown: r.breakdown ?? undefined, createdAt: r.created_at };
+  return { id: r.id, name: r.name, score: r.score, mode: r.mode, town: r.town, rescues: r.rescues, userId: r.user_id ?? undefined, breakdown: r.breakdown ?? undefined, createdAt: r.created_at };
 }
 
 export class SupabaseScoreRepository implements ScoreRepository {
@@ -33,12 +35,14 @@ export class SupabaseScoreRepository implements ScoreRepository {
     private readonly anonKey: string,
     private readonly doFetch: Fetch = (i, init) => fetch(i, init),
     table = 'scores',
+    /** The signed-in player, if any: their token is sent instead of the anon key and new scores are theirs. */
+    private readonly who: () => { token: string | null; userId: string | null } = () => ({ token: null, userId: null }),
   ) {
     this.base = `${url.replace(/\/+$/, '')}/rest/v1/${table}`;
   }
 
   private headers(extra: Record<string, string> = {}): Record<string, string> {
-    return { apikey: this.anonKey, Authorization: `Bearer ${this.anonKey}`, 'Content-Type': 'application/json', ...extra };
+    return { apikey: this.anonKey, Authorization: `Bearer ${this.who().token ?? this.anonKey}`, 'Content-Type': 'application/json', ...extra };
   }
 
   private async send(url: string, init: RequestInit): Promise<Response> {
@@ -47,9 +51,10 @@ export class SupabaseScoreRepository implements ScoreRepository {
     return res;
   }
 
-  async list(opts: { mode?: PlayMode; limit?: number } = {}): Promise<ScoreEntry[]> {
+  async list(opts: ListOptions = {}): Promise<ScoreEntry[]> {
     const q = new URLSearchParams({ select: '*', order: 'score.desc,created_at.asc', limit: String(opts.limit ?? 50) });
     if (opts.mode) q.set('mode', `eq.${opts.mode}`);
+    if (opts.userId) q.set('user_id', `eq.${opts.userId}`);
     const res = await this.send(`${this.base}?${q}`, { headers: this.headers() });
     return ((await res.json()) as Row[]).map(fromRow);
   }
@@ -62,6 +67,7 @@ export class SupabaseScoreRepository implements ScoreRepository {
       town: entry.town,
       rescues: entry.rescues,
       breakdown: entry.breakdown ?? null,
+      user_id: this.who().userId,
     };
     const res = await this.send(this.base, { method: 'POST', headers: this.headers({ Prefer: 'return=representation' }), body: JSON.stringify(body) });
     const rows = (await res.json()) as Row[];
@@ -92,7 +98,7 @@ export class FallbackScoreRepository implements ScoreRepository {
     private readonly local: ScoreRepository,
   ) {}
 
-  async list(opts: { mode?: PlayMode; limit?: number } = {}): Promise<ScoreEntry[]> {
+  async list(opts: ListOptions = {}): Promise<ScoreEntry[]> {
     const mine = await this.local.list(opts);
     try {
       const online = await this.primary.list(opts);
@@ -127,6 +133,6 @@ export function installScoreRepository(env: { VITE_SUPABASE_URL?: string; VITE_S
   const url = env.VITE_SUPABASE_URL?.trim();
   const key = env.VITE_SUPABASE_ANON_KEY?.trim();
   if (!url || !key) return false;
-  setScoreRepository(new FallbackScoreRepository(new SupabaseScoreRepository(url, key), new LocalScoreRepository()));
+  setScoreRepository(new FallbackScoreRepository(new SupabaseScoreRepository(url, key, undefined, 'scores', () => ({ token: accessToken(), userId: currentUserId() })), new LocalScoreRepository()));
   return true;
 }

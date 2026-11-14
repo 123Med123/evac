@@ -743,3 +743,124 @@
   background: var(--panel);
   color: var(--ink);
 }
+
+/* ---------- Account ---------- */
+.account-panel h3 {
+  margin: 6px 0 0;
+}
+.account-tabs {
+  flex-wrap: wrap;
+}
+.account-form {
+  display: grid;
+  gap: 12px;
+}
+.account-form label {
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+}
+.account-form input {
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid var(--ink-3);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+.account-actions,
+.account-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.account-actions button:not(.easy-primary),
+.account-social button {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 2px solid var(--ink-3);
+  background: var(--panel-2);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.account-social small {
+  flex-basis: 100%;
+  color: var(--ink-2);
+}
+.account-note {
+  margin: 0;
+  color: var(--ink-2);
+}
+.account-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.account-stats div {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+.account-stats dt {
+  color: var(--ink-2);
+  font-size: 0.85rem;
+}
+.account-stats dd {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+.home-welcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+  backdrop-filter: blur(8px);
+}
+.home-welcome > div {
+  display: grid;
+  gap: 2px;
+}
+.home-welcome span {
+  color: var(--ink-2);
+}
+.home-welcome ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+}
+.home-welcome li b {
+  font-size: 1.3rem;
+}
+.home-welcome button {
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: none;
+  background: var(--accent);
+  color: #1a1400;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.home-nav-actions .home-account {
+  border-color: var(--accent);
+}

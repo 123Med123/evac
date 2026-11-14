@@ -5,8 +5,10 @@ import { MAX_NAME, getScoreRepository, type PlayMode, type ScoreEntry } from '..
  * The high-score table: best scores per mode, with rename and delete. It only uses the ScoreRepository
  * interface, so it works the same on local storage or any other store plugged in behind it.
  */
-export function Scores({ initialMode, onClose }: { initialMode: PlayMode; onClose: () => void }) {
-  const [mode, setMode] = useState<PlayMode>(initialMode);
+type Tab = PlayMode | 'mine';
+
+export function Scores({ initialMode, userId, onClose }: { initialMode: PlayMode; userId?: string; onClose: () => void }) {
+  const [mode, setMode] = useState<Tab>(initialMode);
   const [rows, setRows] = useState<ScoreEntry[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -15,12 +17,12 @@ export function Scores({ initialMode, onClose }: { initialMode: PlayMode; onClos
 
   const refresh = useCallback(async () => {
     try {
-      setRows(await getScoreRepository().list({ mode, limit: 20 }));
+      setRows(await getScoreRepository().list(mode === 'mine' ? { userId, limit: 50 } : { mode, limit: 20 }));
       setError('');
     } catch {
       setError('Could not load the scores right now.');
     }
-  }, [mode]);
+  }, [mode, userId]);
 
   useEffect(() => {
     void refresh();
@@ -59,9 +61,9 @@ export function Scores({ initialMode, onClose }: { initialMode: PlayMode; onClos
         <header>
           <h2>High scores</h2>
           <div className="scores-tabs" role="tablist">
-            {(['easy', 'standard'] as const).map((m) => (
+            {([...(['easy', 'standard'] as const), ...(userId ? (['mine'] as const) : [])] as Tab[]).map((m) => (
               <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)}>
-                {m === 'easy' ? 'Easy mode' : 'Standard mode'}
+                {m === 'easy' ? 'Easy mode' : m === 'standard' ? 'Standard mode' : 'My scores'}
               </button>
             ))}
           </div>
