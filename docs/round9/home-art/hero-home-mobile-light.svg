@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" aria-hidden="true" style="--base:#f0f5fb;--surface:#ffffff;--mid:#53677a;--accent:#164b70;--shelter:#07583c">
+  <path fill="var(--base)" d="M0 0h800v1000H0z"/>
+  <g transform="translate(-657 259) scale(.905)">
+    
+    <path fill="var(--mid)" opacity=".15" d="M690 482l126-99 81 84 114-142 83 148 125-184 105 159 114-129 146 156v158H690z"/>
+    <circle cx="1386" cy="227" r="39" fill="var(--accent)" opacity=".48"/>
+    <path stroke="var(--mid)" stroke-width="3" opacity=".26" d="M1088 225h65m19 0h33m-252 46h81m318-4h83"/>
+    <path fill="var(--surface)" d="M805 356h112v155h-112z"/>
+    <path fill="var(--mid)" d="M795 360l66.0 -48 66.0 48z"/>
+    <rect x="829.64" y="375" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="872.2" y="375" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="829.64" y="409" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="872.2" y="409" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <path fill="var(--surface)" d="M910 285h123v240h-123z"/>
+    <path fill="var(--mid)" d="M905 276h133v10h-133z"/>
+    <rect x="937.06" y="304" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="983.8" y="304" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="937.06" y="338" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="983.8" y="338" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="937.06" y="372" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="983.8" y="372" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="937.06" y="406" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="983.8" y="406" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <path fill="var(--surface)" d="M1074 360h96v180h-96z"/>
+    <path fill="var(--mid)" d="M1064 364l58.0 -48 58.0 48z"/>
+    <rect x="1095.12" y="379" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="1131.6" y="379" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="1095.12" y="413" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="1131.6" y="413" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="1095.12" y="447" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="1131.6" y="447" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <path fill="var(--surface)" d="M1340 302h110v258h-110z"/>
+    <path fill="var(--mid)" d="M1335 293h120v10h-120z"/>
+    <rect x="1364.2" y="321" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="1406" y="321" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="1364.2" y="355" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="1406" y="355" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="1364.2" y="389" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="1406" y="389" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="1364.2" y="423" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="1406" y="423" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <path fill="var(--surface)" d="M1433 385h118v172h-118z"/>
+    <path fill="var(--mid)" d="M1423 389l69.0 -48 69.0 48z"/>
+    <rect x="1458.96" y="404" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="1503.8" y="404" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="1458.96" y="438" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <rect x="1503.8" y="438" width="19" height="17" rx="2" fill="var(--accent)" opacity=".64"/>
+    <path fill="var(--surface)" d="M1183 385h142v206h-142z"/>
+    <path fill="var(--shelter)" d="M1174 385l80-57 80 57z"/>
+    <path fill="var(--mid)" opacity=".68" d="M1236 480h35v111h-35z"/>
+    <rect x="1240" y="407" width="28" height="27" rx="4" fill="var(--shelter)"/>
+    <path d="M1247 421h14m-7-7v14" stroke="var(--surface)" stroke-width="3" stroke-linecap="round"/>
+    <g fill="var(--shelter)">
+      <path opacity=".71" d="M1032 452h8v107h-8zM1036 422l28 71h-56zM1491 479h8v104h-8zM1495 442l28 72h-56z"/>
+      <path d="M1140 563h7v85h-7zM1144 514l25 72h-50z"/>
+    </g>
+    <path fill="var(--mid)" opacity=".21" d="M691 558q252-25 394-14t529 23v259H714z"/>
+    <path fill="var(--surface)" opacity=".91" d="M839 775q278-78 380-235h38q-31 93-161 176l-92 62z"/>
+    <path fill="none" stroke="var(--mid)" stroke-width="4" stroke-dasharray="18 15" opacity=".61" d="M996 747q182-91 243-207"/>
+    <path fill="var(--accent)" opacity=".18" d="M944 698l26-14 77 106-12 6zm145-56 24-14 69 90-11 7zm260-55h24l-35 81h-9z"/>
+    <path fill="var(--mid)" opacity=".32" d="M1248 712q160-81 363-88v210h-492q-34-34 77-57 79-20 52-65z"/>
+    <path fill="none" stroke="var(--surface)" stroke-width="5" opacity=".73" stroke-linecap="round" d="M1281 734q70-41 218-54m-248 94q52-27 117-38m54 32q54-21 105-21m-402 50q30-13 63-18m207-62 41-12m-213 79 32-9"/>
+    <g transform="translate(1106 660) rotate(-34)">
+      <rect x="-19" y="-30" width="42" height="78" rx="11" fill="var(--mid)"/>
+      <rect x="-19" y="-34" width="39" height="77" rx="9" fill="var(--accent)"/>
+      <path fill="var(--base)" d="M-13-14h27l3 17h-33zm-2 35h31l-3 9h-25z"/>
+      <path d="M-13-27h7m12 0h8" stroke="var(--surface)" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </g>
+  <path fill="var(--base)" d="M0 0h800v74H0z"/>
+</svg>
