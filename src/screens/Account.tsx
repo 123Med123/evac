@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   clearAuthMessages,
+  endRecovery,
+  setNewPassword,
   resetPassword,
   sendMagicLink,
   signInEmail,
@@ -50,7 +52,9 @@ export function Account({ onClose }: { onClose: () => void }) {
   return (
     <div className="a11y-backdrop">
       <div className="a11y-panel account-panel" role="dialog" aria-modal="true" aria-label="Your account">
-        {auth.status === 'off' ? (
+        {auth.recovery ? (
+          <NewPassword busy={auth.busy} />
+        ) : auth.status === 'off' ? (
           <>
             <h2>Accounts are not set up</h2>
             <p>This copy of the game has no online database connected, so progress is saved on this computer only. Everything else works.</p>
@@ -75,6 +79,49 @@ export function Account({ onClose }: { onClose: () => void }) {
         </button>
       </div>
     </div>
+  );
+}
+
+function NewPassword({ busy }: { busy: boolean }) {
+  const [password, setPassword] = useState('');
+  const [again, setAgain] = useState('');
+  const [problem, setProblem] = useState('');
+  return (
+    <form
+      className="account-form"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (password.length < 8) return setProblem('Your password needs at least 8 characters.');
+        if (password !== again) return setProblem('The two passwords are not the same.');
+        setProblem('');
+        void setNewPassword(password);
+      }}
+    >
+      <h2>Choose a new password</h2>
+      <p>Type the new password twice, then press Save.</p>
+      <label>
+        New password
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+      </label>
+      <label>
+        New password again
+        <input type="password" value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" />
+      </label>
+      {problem && (
+        <p className="start-error" role="alert">
+          {problem}
+        </p>
+      )}
+      <div className="account-actions">
+        <button type="submit" className="easy-primary" disabled={busy}>
+          {busy ? 'Please wait…' : 'Save new password'}
+        </button>
+        <button type="button" onClick={endRecovery}>
+          Not now
+        </button>
+      </div>
+    </form>
   );
 }
 

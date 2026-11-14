@@ -114,6 +114,10 @@ export function App() {
   const { profile } = useProfile();
   const [accountOpen, setAccountOpen] = useState(false);
   const [howToOpen, setHowToOpen] = useState(false);
+  // Opening a password-reset link brings the player straight to the new-password form.
+  useEffect(() => {
+    if (auth.recovery) setAccountOpen(true);
+  }, [auth.recovery]);
   const walletRef = useRef<Wallet | null>(null);
   const { theme, left } = useAutoTheme(a11y.holdTheme);
 

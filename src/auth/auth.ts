@@ -26,9 +26,11 @@ export interface AuthState {
   busy: boolean;
   message: string;
   error: string;
+  /** The player opened a password-reset link and must now choose a new password. */
+  recovery: boolean;
 }
 
-let state: AuthState = { status: supabaseConfigured() ? 'loading' : 'off', user: null, busy: false, message: '', error: '' };
+let state: AuthState = { status: supabaseConfigured() ? 'loading' : 'off', user: null, busy: false, message: '', error: '', recovery: false };
 let token: string | null = null;
 const listeners = new Set<() => void>();
 
@@ -82,7 +84,8 @@ export function friendlyError(raw: string): string {
   if (m.includes('rate limit') || m.includes('too many')) return 'Too many tries. Please wait a minute and try again.';
   if (m.includes('anonymous') && m.includes('disabled')) return 'Guest accounts are not switched on for this game yet.';
   if (m.includes('failed to fetch') || m.includes('network') || m.includes('load failed')) return 'No internet connection. You can still play without signing in.';
-  if (m.includes('valid email') || m.includes('invalid email')) return 'Please type a valid email address.';
+  if (m.includes('valid email') || m.includes('invalid email') || m.includes('invalid format')) return 'Please type a valid email address.';
+  if (m.includes('different from the old')) return 'Please choose a password you have not used before.';
   return 'Something went wrong. Please try again.';
 }
 
@@ -105,7 +108,10 @@ export async function initAuth(): Promise<void> {
   } catch {
     set({ status: 'out' });
   }
-  c.auth.onAuthStateChange((_event, session) => apply(session));
+  c.auth.onAuthStateChange((event, session) => {
+    apply(session);
+    if (event === 'PASSWORD_RECOVERY') set({ recovery: true });
+  });
 }
 
 async function run(work: (c: NonNullable<Awaited<ReturnType<typeof getClient>>>) => Promise<{ error: { message: string } | null; note?: string }>): Promise<boolean> {
@@ -170,3 +176,15 @@ export const upgradeGuest = (email: string, password: string) =>
     error: (await c.auth.updateUser({ email: email.trim(), password })).error,
     note: 'Saved. Your progress now belongs to this email address.',
   }));
+
+/** After opening a password-reset link: save the new password and carry on signed in. */
+export const setNewPassword = (password: string) =>
+  run(async (c) => {
+    const r = await c.auth.updateUser({ password });
+    if (!r.error) set({ recovery: false });
+    return { error: r.error, note: 'Your new password is saved. You are signed in.' };
+  });
+
+export function endRecovery(): void {
+  set({ recovery: false });
+}

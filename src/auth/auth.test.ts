@@ -31,6 +31,8 @@ describe('sign-in helpers', () => {
     expect(friendlyError('User already registered')).toMatch(/already an account/);
     expect(friendlyError('Password should be at least 6 characters')).toMatch(/longer password/);
     expect(friendlyError('TypeError: Failed to fetch')).toMatch(/No internet/);
+    expect(friendlyError('Unable to validate email address: invalid format')).toMatch(/valid email/);
+    expect(friendlyError('New password should be different from the old password.')).toMatch(/not used before/);
     expect(friendlyError('???')).toMatch(/went wrong/);
   });
 
