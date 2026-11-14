@@ -838,3 +838,28 @@ body,
 .drive-pause small {
   color: rgb(238 243 251 / 0.65);
 }
+
+/* Game over: clear the in-run chips so the result is the only thing on screen. */
+.drive-over .hud-chip,
+.drive-over .hud-depth,
+.drive-over .hud-toast,
+.drive-over .hud-keys,
+.drive-over .hud-hint {
+  display: none;
+}
+
+/* Loading screen: a way out when the map services are slow. */
+.loading-cancel {
+  margin-top: 18px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.loading-cancel:hover {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}

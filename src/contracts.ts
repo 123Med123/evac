@@ -144,8 +144,10 @@ export interface PlanData {
   disaster: 'flood';
   outcome: 'escaped' | 'trapped' | 'swept';
   stats: {
-    /** Seconds spent packing before leaving. */
+    /** Seconds after the warning that the car actually left (packing time, capped so the player is not already drowned). */
     departureDelaySec: number;
+    /** Seconds the player really spent packing (can be longer than departureDelaySec when the cap applied). */
+    packingSec?: number;
     /** Seconds from leaving home to reaching safety; null if they didn't make it. */
     escapeTimeSec: number | null;
     distanceM: number;

@@ -85,14 +85,21 @@ function PlanMap({ map, attribution, paper = false }: { map: PlanData['map']; at
   );
 }
 
+/** How long the player really spent packing (the car may have left earlier: the start is capped). */
+const packingOf = (plan: PlanData): number => plan.stats.packingSec ?? plan.stats.departureDelaySec;
+
 function changeInsights(plan: PlanData): [string, string][] {
   const missed = plan.bag.missedEssentials;
   const shown = missed.slice(0, 3).map(item => item.label.toLowerCase()).join(', ');
   const extra = missed.length > 3 ? ` and ${missed.length - 3} more` : '';
   const insights: [string, string][] = [
-    ['Departure', plan.stats.departureDelaySec >= 30
-      ? `Packing took ${duration(plan.stats.departureDelaySec)}. Store your supplies together so you can leave as soon as officials tell you to evacuate.`
-      : `Packing took ${duration(plan.stats.departureDelaySec)}. Keep your bag near an exit so it’s ready when you need it.`],
+    ['Departure', packingOf(plan) >= 30
+      ? `Packing took ${duration(packingOf(plan))}. Store your supplies together so you can leave as soon as officials tell you to evacuate.${
+          packingOf(plan) > plan.stats.departureDelaySec + 1
+            ? ` The water would already have cut off the roads by then, so the simulation started your drive ${duration(plan.stats.departureDelaySec)} after the warning.`
+            : ''
+        }`
+      : `Packing took ${duration(packingOf(plan))}. Keep your bag near an exit so it’s ready when you need it.`],
     ['Supplies', missed.length
       ? `Add ${shown}${extra} to your checklist for next time.`
       : 'You covered the essentials. Check expiration dates and recharge your power bank before the next run.'],
@@ -155,7 +162,8 @@ export function PlanPage({ plan, onPlayAgain, onNewAddress }: PlanPageProps): JS
   ].join('-');
   const { stats, bag, shelter, alternateShelter, meetingPoint } = plan;
   const statsList: [string, string][] = [
-    ['Packing time', duration(stats.departureDelaySec)],
+    ['Packing time', duration(packingOf(plan))],
+    ...(packingOf(plan) > stats.departureDelaySec + 1 ? ([['Left home at', duration(stats.departureDelaySec)]] as [string, string][]) : []),
     ['Escape time', stats.escapeTimeSec === null ? '—' : duration(stats.escapeTimeSec)],
     ['Distance', distance(stats.distanceM)],
     ['Neighbour helped', stats.neighbourHelped ? 'Yes' : 'No'],

@@ -60,6 +60,28 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
   const [muted, setMuted] = useState(sound.isMuted());
   const pausedRef = useRef(false);
   const togglePauseRef = useRef<() => void>(() => {});
+  const stRef = useRef<DriveState | null>(null);
+  const [exporting, setExporting] = useState(false);
+
+  /** Save the flooded town as a .glb (for path-traced renders in Blender). */
+  const saveTown = async () => {
+    const r = rendererRef.current;
+    const s = stRef.current;
+    if (!r || !s || exporting) return;
+    setExporting(true);
+    try {
+      const blob = await r.exportTown(levelAt(world.schedule, s.time));
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `evac-${world.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-flood.glb`;
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch {
+      /* the export is a bonus feature: ignore failures */
+    }
+    setExporting(false);
+  };
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const miniRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<EvacRenderer | null>(null);
@@ -84,6 +106,7 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
     renderer.onThunder = () => sound.thunder();
     // Free driving: steer anywhere. Buildings are solid and the map edge is a wall of barriers.
     const st = startDrive(world, departAt, mods, true);
+    stRef.current = st;
     const keys = new Set<string>();
     let uturn = false;
     let repair = false;
@@ -100,6 +123,8 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
     togglePauseRef.current = togglePause;
 
     const down = (e: KeyboardEvent) => {
+      // While paused the pause dialog owns the keyboard: leave Space/Enter/Tab alone so focused buttons work.
+      if (pausedRef.current && e.code !== 'Escape' && e.code !== 'KeyP' && e.code !== 'KeyM') return;
       if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
       if (e.repeat) return;
       if (e.code === 'Escape' || e.code === 'KeyP') {
@@ -190,6 +215,7 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
       if (st.outcome && endAt === null) {
         endAt = now;
         renderer.setOverview(1);
+        renderer.setMarkersVisible(false);
       }
       const level = levelAt(world.schedule, st.time);
       const target = st.mission && !st.mission.aboard ? world.nodes[st.mission.node]! : null;
@@ -253,7 +279,7 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
   const target = world.shelters[0];
   const hp = hud ? Math.max(0, hud.health / hud.maxHealth) : 1;
   return (
-    <div className="drive">
+    <div className={hud?.outcome ? 'drive drive-over' : 'drive'}>
       <canvas ref={canvasRef} className="drive-canvas" aria-label={`3D view of ${world.name} flooding`} />
       <canvas ref={miniRef} className="minimap" width={260} height={260} aria-hidden />
 
@@ -327,6 +353,7 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
           <div className="drive-pause-actions">
             <button type="button" onClick={() => togglePauseRef.current()}>Resume</button>
             <button type="button" onClick={() => setMuted(sound.toggleMute())}>{muted ? 'Unmute sound' : 'Mute sound'}</button>
+            <button type="button" onClick={() => void saveTown()} disabled={exporting}>{exporting ? 'Exporting…' : 'Export 3D town (.glb)'}</button>
             {onQuit && (
               <button type="button" onClick={onQuit}>Quit to menu</button>
             )}

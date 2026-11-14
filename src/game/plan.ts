@@ -33,7 +33,7 @@ function meetingPoint(w: World): string {
   return `Corner of ${names[0]} & ${names[1]}`;
 }
 
-export function buildPlan(w: World, drive: DriveState, packed: BagItem[], allItems: BagItem[], snap: Snapshot): PlanData {
+export function buildPlan(w: World, drive: DriveState, packed: BagItem[], allItems: BagItem[], snap: Snapshot, packingSec?: number): PlanData {
   const targets = w.shelters.map((s) => s.node);
   const safest: Route | null = bestRoute(w, w.home, drive.departAt, targets) ?? bestRoute(w, w.home, 0, targets);
   const primary = w.shelters.find((s) => s.node === safest?.target) ?? w.shelters[0];
@@ -53,6 +53,7 @@ export function buildPlan(w: World, drive: DriveState, packed: BagItem[], allIte
     outcome: drive.reachedSafety ? 'escaped' : drive.outcome === 'swept' ? 'swept' : 'trapped',
     stats: {
       departureDelaySec: Math.round(drive.departAt),
+      ...(packingSec !== undefined ? { packingSec: Math.round(packingSec) } : {}),
       escapeTimeSec: drive.firstSafeAt !== null ? Math.round(drive.firstSafeAt - drive.departAt) : null,
       distanceM: Math.round(drive.distance),
       neighbourHelped: drive.neighbourAboard,

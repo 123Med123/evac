@@ -80,6 +80,15 @@ export class EvacRenderer {
   private readonly rainSeeds: Float32Array;
   private readonly neighbourBeacon: THREE.Group;
   private readonly beacons: THREE.Group[] = [];
+  private homeBeacon!: THREE.Group;
+  private markersHidden = false;
+
+  /** Show or hide the shelter / home / rescue markers and their labels (hidden on the game-over screen). */
+  setMarkersVisible(visible: boolean): void {
+    this.markersHidden = !visible;
+    for (const b of this.beacons) b.visible = visible;
+    this.homeBeacon.visible = visible;
+  }
   private readonly camPos = new THREE.Vector3();
   private readonly camLook = new THREE.Vector3();
   private readonly observer: ResizeObserver;
@@ -106,6 +115,8 @@ export class EvacRenderer {
   private readonly spray = new Spray();
   private debris!: Debris;
   private props!: Props;
+  /** Scene parts that make up the town, for the "Export 3D town" button. */
+  private readonly exportParts: THREE.Object3D[] = [];
   private buildingsMesh!: THREE.Mesh;
   private townModels!: TownModels;
   private readonly weatherFallbacks: WeatherFallback[] = [];
@@ -156,12 +167,24 @@ export class EvacRenderer {
     this.sun.position.set(-300, 500, 200);
     this.scene.add(this.sun);
 
-    this.scene.add(this.buildTerrain());
+    {
+      const m = this.buildTerrain();
+      this.scene.add(m);
+      this.exportParts.push(m);
+    }
     const water = this.buildWater();
     this.waterUniforms = (water.material as THREE.ShaderMaterial).uniforms;
     this.scene.add(water);
-    this.scene.add(this.buildRoads());
-    this.scene.add(this.buildRoadMarkings());
+    {
+      const m = this.buildRoads();
+      this.scene.add(m);
+      this.exportParts.push(m);
+    }
+    {
+      const m = this.buildRoadMarkings();
+      this.scene.add(m);
+      this.exportParts.push(m);
+    }
     // A neutral studio-style environment gives wet roads, paint and glass something to reflect (no asset download).
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -169,7 +192,12 @@ export class EvacRenderer {
     pmrem.dispose();
     this.buildingsMesh = this.buildBuildings();
     this.scene.add(this.buildingsMesh);
-    this.scene.add(this.buildBarriers());
+    this.exportParts.push(this.buildingsMesh);
+    {
+      const m = this.buildBarriers();
+      this.scene.add(m);
+      this.exportParts.push(m);
+    }
     // Real building models replace matching box footprints near home, once they have loaded.
     this.townModels = new TownModels(world, this.base, VZ, {
       night: this.nightU, waterY: this.waterY, time: this.waterUniforms.uTime!, verticalScale: VZ,
@@ -178,6 +206,7 @@ export class EvacRenderer {
       this.buildingsMesh.geometry = buildBuildingGeometry(world.buildings, this.base, VZ, skip);
     });
     this.scene.add(this.townModels.group);
+    this.exportParts.push(this.townModels.group);
     this.buildRivers();
     this.scene.add(this.sky.mesh);
     this.debris = new Debris(world, this.base, VZ);
@@ -194,12 +223,15 @@ export class EvacRenderer {
     this.neighbourBeacon = this.beacon(home.x, home.y, '#ffb547', 'Needs a ride!');
     this.neighbourBeacon.visible = false;
     this.scene.add(this.neighbourBeacon);
-    this.scene.add(this.beacon(home.x, home.y, '#eef3fb', 'Home', 18));
+    this.homeBeacon = this.beacon(home.x, home.y, '#eef3fb', 'Home', 18);
+    this.scene.add(this.homeBeacon);
     this.props = new Props(world, (x, y) => this.toV(x, y), this.neighbourBeacon);
     this.scene.add(this.props.group);
+    this.exportParts.push(this.props.group);
 
     this.car = this.buildCar();
     this.scene.add(this.car);
+    this.exportParts.push(this.car);
     this.carLights = new THREE.SpotLight('#fff4d6', 60, 90, 0.5, 0.6, 1.2);
     this.scene.add(this.carLights, this.carLights.target);
 
@@ -368,7 +400,7 @@ export class EvacRenderer {
     this.carLights.target.position.copy(this.car.position).addScaledVector(fwd, 30);
 
     for (const b of this.beacons) b.children[0]!.scale.y = 1 + Math.sin(this.time * 2) * 0.03;
-    this.neighbourBeacon.visible = !!rescue;
+    this.neighbourBeacon.visible = !this.markersHidden && !!rescue;
     if (rescue) {
       this.neighbourBeacon.position.copy(this.toV(rescue.x, rescue.y));
       this.neighbourBeacon.scale.setScalar(1 + Math.sin(this.time * 5) * 0.06);
@@ -421,6 +453,54 @@ export class EvacRenderer {
    * Top-down, north-up snapshot of the whole area at a given water level (for the debrief map).
    * Returns the PNG data URL and a mapper from world metres to image pixels.
    */
+  /**
+   * Save the town as it is right now (terrain, roads, buildings, props, the car and the flood surface at `level`)
+   * as a binary glTF, so it can be path-traced in Blender Cycles for hero images. The live water uses a custom
+   * shader that glTF cannot carry, so the flood is rebuilt as a flat mesh over every flooded terrain cell.
+   */
+  async exportTown(level: number): Promise<Blob> {
+    const { GLTFExporter } = await import('three/examples/jsm/exporters/GLTFExporter.js');
+    const root = new THREE.Group();
+    root.name = 'evac-town';
+    // Clones share geometry and materials (cheap) so the exporter never touches the live scene.
+    for (const part of this.exportParts) {
+      const c = part.clone(true);
+      c.visible = true;
+      root.add(c);
+    }
+    root.add(this.buildFloodMesh(level));
+    const glb = await new GLTFExporter().parseAsync(root, { binary: true, onlyVisible: false, maxTextureSize: 1024 });
+    return new Blob([glb as ArrayBuffer], { type: 'model/gltf-binary' });
+  }
+
+  /** The flood as a flat mesh: one quad over each terrain cell that is underwater at `level`. */
+  private buildFloodMesh(level: number): THREE.Mesh {
+    const t = this.world.terrain;
+    const y = (level - this.base) * VZ + 0.02;
+    const pos: number[] = [];
+    const wet = (r: number, c: number) => {
+      const i = r * t.cols + c;
+      return this.world.arrival[i]! <= level && t.heights[i]! < level;
+    };
+    for (let r = 0; r < t.rows - 1; r++) {
+      for (let c = 0; c < t.cols - 1; c++) {
+        if (!(wet(r, c) || wet(r, c + 1) || wet(r + 1, c) || wet(r + 1, c + 1))) continue;
+        const x0 = t.minX + c * t.cellX;
+        const x1 = t.minX + (c + 1) * t.cellX;
+        const z0 = -(t.maxY - r * t.cellY);
+        const z1 = -(t.maxY - (r + 1) * t.cellY);
+        pos.push(x0, y, z0, x0, y, z1, x1, y, z0, x1, y, z0, x0, y, z1, x1, y, z1);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.computeVertexNormals();
+    // Named so a Blender script can find it and give it a transmissive, absorbing water material.
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ name: 'flood_water', color: '#5b4a33', roughness: 0.1, metalness: 0, transparent: true, opacity: 0.85 }));
+    mesh.name = 'flood_water';
+    return mesh;
+  }
+
   snapshot(level: number, width = 1200): { image: string; width: number; height: number; toPx: (p: XY) => [number, number] } {
     const t = this.world.terrain;
     const spanX = t.maxX - t.minX;

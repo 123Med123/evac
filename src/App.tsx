@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { searchAddress } from './app/search';
 import type { BagItem, Bundle, DemoTown, PlanData, Wallet } from './contracts';
 import { BAG_ITEMS } from './game/bagItems';
@@ -22,7 +22,7 @@ type Screen =
   | { kind: 'start'; error?: string }
   | { kind: 'loading'; label: string }
   | { kind: 'bag'; world: World }
-  | { kind: 'drive'; world: World; departAt: number; packed: BagItem[] }
+  | { kind: 'drive'; world: World; departAt: number; packed: BagItem[]; packingSec: number }
   | { kind: 'plan'; world: World; plan: PlanData; run: RunSummary };
 
 interface RunSummary {
@@ -42,6 +42,9 @@ const DEMO_COUNTRY: Record<string, string> = {
   'chennai-velachery': 'IN',
   'mumbai-mithi': 'IN',
 };
+
+/** How long a place may take to build before we give up and say so (the public map services can be slow). */
+const LOAD_TIMEOUT_MS = 40000;
 
 type Theme = 'light' | 'dark';
 /** Required: light and dark mode switch automatically every 30 seconds. */
@@ -82,6 +85,7 @@ export function App() {
   const [wallet, setWallet] = useState<Wallet>(loadWallet);
   const [shopOpen, setShopOpen] = useState(false);
   const [weather, setWeather] = useState<CurrentWeather | undefined>();
+  const loadTicket = useRef(0);
   const { theme, left } = useAutoTheme();
 
   useEffect(() => {
@@ -99,10 +103,19 @@ export function App() {
 
   const open = async (label: string, get: () => Promise<Bundle>, getCurve?: () => Promise<[number, number][] | undefined>) => {
     sound.start();
+    // Each load gets a ticket; pressing Cancel (or starting another load) invalidates it so a late result is ignored.
+    const ticket = ++loadTicket.current;
     setScreen({ kind: 'loading', label });
     try {
-      const bundle = await get();
+      // The public map services can be slow or down: never leave the player waiting forever.
+      const bundle = await Promise.race([
+        get(),
+        new Promise<never>((_, reject) =>
+          window.setTimeout(() => reject(new Error('The map services are slow or unreachable right now. Try again in a moment, or pick a demo town.')), LOAD_TIMEOUT_MS),
+        ),
+      ]);
       const curve = await getCurve?.().catch(() => undefined);
+      if (ticket !== loadTicket.current) return;
       await new Promise((r) => setTimeout(r, 30));
       const world = prepareWorld(bundle, curve);
       sound.alert();
@@ -111,6 +124,7 @@ export function App() {
       void fetchWeather(bundle.center.lat, bundle.center.lon).then(setWeather);
       setScreen({ kind: 'bag', world });
     } catch (e) {
+      if (ticket !== loadTicket.current) return;
       setScreen({ kind: 'start', error: e instanceof Error ? e.message : 'Something went wrong loading that place.' });
     }
   };
@@ -129,6 +143,16 @@ export function App() {
         <div className="loading-ring" aria-hidden />
         <p>Building {screen.label}…</p>
         <small>Streets, buildings and terrain from OpenStreetMap</small>
+        <button
+          type="button"
+          className="loading-cancel"
+          onClick={() => {
+            loadTicket.current++;
+            setScreen({ kind: 'start' });
+          }}
+        >
+          Cancel
+        </button>
       </main>
     );
   }
@@ -142,7 +166,7 @@ export function App() {
           items={BAG_ITEMS}
           placeName={world.name}
           onDone={(r) =>
-            setScreen({ kind: 'drive', world, departAt: departureTime(world, r.delaySeconds), packed: BAG_ITEMS.filter((i) => r.packedIds.includes(i.id)) })
+            setScreen({ kind: 'drive', world, departAt: departureTime(world, r.delaySeconds), packed: BAG_ITEMS.filter((i) => r.packedIds.includes(i.id)), packingSec: r.delaySeconds })
           }
         />
       </>
@@ -168,7 +192,7 @@ export function App() {
             setScreen({
               kind: 'plan',
               world,
-              plan: buildPlan(world, st, packed, BAG_ITEMS, snap),
+              plan: buildPlan(world, st, packed, BAG_ITEMS, snap, screen.packingSec),
               run: { score: Math.round(st.score), rescues: st.rescues, earned: settled.earned, best: Math.round(st.score) > wallet.bestScore },
             });
           }}
