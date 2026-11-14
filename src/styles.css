@@ -752,3 +752,42 @@ body,
     transition: none;
   }
 }
+
+/* ============================ Drive HUD readability ============================
+   The HUD floats over the 3D scene (which changes with the day/night theme), so it keeps light text on
+   dark panels in BOTH themes. Without this, light mode gave dark text on dark pills. */
+.drive {
+  --ink: #eef3fb;
+  --ink-2: rgb(238 243 251 / 0.86);
+  --ink-3: rgb(238 243 251 / 0.72);
+  --water: #2f9cff;
+  --danger: #ff5a5f;
+  --warn: #ffb547;
+  --safe: #3ddc97;
+  color: var(--ink);
+}
+.drive .hud-label,
+.drive .hud-keys,
+.drive .hud-speed span {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.9), 0 0 12px rgb(0 0 0 / 0.55);
+}
+.drive .hud-big,
+.drive .hud-speed strong {
+  color: #fff;
+  text-shadow: 0 2px 4px rgb(0 0 0 / 0.85), 0 0 18px rgb(0 0 0 / 0.6);
+}
+.drive .hud-big[data-danger='true'] {
+  color: var(--danger);
+}
+.drive .hud-hint {
+  background: rgb(7 11 18 / 0.9);
+  color: #fff;
+}
+.drive .hud-hint[data-danger='true'] {
+  color: #ffd9da;
+}
+.drive .hud-depth,
+.drive .hud-turn {
+  background: rgb(7 11 18 / 0.82);
+  color: rgb(238 243 251 / 0.92);
+}

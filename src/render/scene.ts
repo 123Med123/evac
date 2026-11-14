@@ -6,7 +6,7 @@ import { EDGE_MARGIN } from '../game/drive';
 import { buildBuildingGeometry } from './buildings';
 import { Props } from './props';
 import { TownModels } from './townModels';
-import { addWindows, Debris, makeWaterMaterial, Spray, StormSky } from './realism';
+import { addWindows, addRainOnGlassAndPaint, Debris, makeWaterMaterial, Spray, StormSky, type CarWeather, type WeatherFallback } from './realism';
 
 /**
  * The 3D neighbourhood, plain three.js. Budget for venue laptops on integrated GPUs:
@@ -25,6 +25,7 @@ export interface CarPose {
   heading: number;
   speed: number;
   depth: number;
+  braking?: boolean;
 }
 
 const ROAD_WIDTH: Record<string, number> = {
@@ -86,7 +87,16 @@ export class EvacRenderer {
   private overview = 1;
   private bodyMat!: THREE.MeshPhysicalMaterial;
   /** Lamp lenses that glow at night (from the detailed car model). */
-  private lampMats: { mat: THREE.MeshStandardMaterial; color: THREE.Color; night: number; day: number }[] = [];
+  private lampMats: { mat: THREE.MeshStandardMaterial; color: THREE.Color; night: number; day: number; brake: boolean }[] = [];
+  private readonly carWeather: CarWeather = {
+    wet: { value: 0 }, speed: { value: 0 }, time: { value: 0 },
+    depth: { value: 0 }, mud: { value: 0 }, wiper: { value: 0 }, travel: { value: 0 },
+    wiperPivots: new THREE.Vector4(-0.318, 0.17, 0.318, 0.17),
+  };
+  private readonly wipers: THREE.Group[] = [];
+  private readonly wiperAxis = new THREE.Vector3(0, -0.69, 0.72).normalize();
+  private readonly lightForward = new THREE.Vector3();
+  private readonly beamOpacity = { value: 0.06 };
   private wheelRadius = 0.42;
   private disposed = false;
   private readonly hemi: THREE.HemisphereLight;
@@ -97,6 +107,8 @@ export class EvacRenderer {
   private props!: Props;
   private buildingsMesh!: THREE.Mesh;
   private townModels!: TownModels;
+  private readonly weatherFallbacks: WeatherFallback[] = [];
+  private weatherFailed = false;
   private readonly nightU = { value: 1 };
   /** Water surface height in scene units; buildings stain below it. */
   private readonly waterY = { value: -1e4 };
@@ -114,6 +126,9 @@ export class EvacRenderer {
   ) {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: dpr < 1.5, powerPreference: 'high-performance' });
+    this.renderer.debug.onShaderError = () => {
+      this.weatherFailed = true;
+    };
     this.renderer.setPixelRatio(dpr);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -142,7 +157,9 @@ export class EvacRenderer {
     this.scene.add(this.buildingsMesh);
     this.scene.add(this.buildBarriers());
     // Real building models replace matching box footprints near home, once they have loaded.
-    this.townModels = new TownModels(world, this.base, VZ, (skip) => {
+    this.townModels = new TownModels(world, this.base, VZ, {
+      night: this.nightU, waterY: this.waterY, time: this.waterUniforms.uTime!, verticalScale: VZ,
+    }, (restore) => this.registerWeather(restore), (skip) => {
       this.buildingsMesh.geometry.dispose();
       this.buildingsMesh.geometry = buildBuildingGeometry(world.buildings, this.base, VZ, skip);
     });
@@ -189,6 +206,11 @@ export class EvacRenderer {
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(canvas.parentElement ?? canvas);
     this.resize();
+  }
+
+  private registerWeather(restore: WeatherFallback): void {
+    if (this.weatherFailed) restore();
+    else this.weatherFallbacks.push(restore);
   }
 
   /** World metres → three.js position on the ground. */
@@ -250,23 +272,41 @@ export class EvacRenderer {
     this.waterUniforms.uLevel!.value = level;
     this.waterY.value = (level - this.base) * VZ;
     this.waterUniforms.uTime!.value = this.time;
+    const rain = this.carWeather;
+    const speed = Math.abs(car.speed);
+    rain.wet.value = Math.min(1, this.time / 20);
+    rain.speed.value = speed;
+    rain.time.value = this.time;
+    rain.depth.value = car.depth;
+    rain.travel.value = (rain.travel.value + speed * dt * 0.038) % 120;
+    if (speed > 0.8 && car.depth > 0.05) {
+      rain.mud.value = Math.min(1, rain.mud.value + dt * Math.min(0.42, car.depth * speed * 0.10));
+    }
+    const sweep = rain.wet.value > 0.2 ? (0.5 - 0.5 * Math.cos(this.time * Math.PI * 2)) * 1.34 : 0;
+    rain.wiper.value = sweep;
+    for (const wiper of this.wipers) wiper.quaternion.setFromAxisAngle(this.wiperAxis, sweep);
+    for (const lamp of this.lampMats) {
+      lamp.mat.emissiveIntensity = (this.nightU.value ? lamp.night : lamp.day) + (car.braking && lamp.brake ? 2.7 : 0);
+    }
+    this.beamOpacity.value = (0.045 + this.nightU.value * 0.11) * (0.65 + 0.35 * rain.wet.value);
 
     // Car: sit on the road, or float and bob when the water is deep.
-    const ground = this.toV(car.x, car.y);
+    const groundY = (heightAt(this.world.terrain, car.x, car.y) - this.base) * VZ;
     const waterY = (level - this.base) * VZ;
     const floating = car.depth > 0.05;
     // Sit on the road surface (roads are drawn 0.25 above the terrain), not buried in it.
-    const y = floating ? Math.max(ground.y + 0.25, waterY - 0.4) + Math.sin(this.time * 4) * 0.08 : ground.y + 0.25;
-    this.car.position.set(ground.x, y, ground.z);
+    const y = floating ? Math.max(groundY + 0.25, waterY - 0.4) + Math.sin(this.time * 4) * 0.08 : groundY + 0.25;
+    const bounce = floating ? 0 : Math.sin(this.time * (9 + speed * 0.7)) * Math.min(0.026, speed * 0.0018);
+    this.car.position.set(car.x, y + bounce, -car.y);
     this.car.rotation.order = 'YXZ';
     this.car.rotation.y = car.heading - Math.PI / 2;
     // Pitch with the slope: compare the ground 2.2 m ahead and behind.
     const hx = Math.cos(car.heading);
     const hy = Math.sin(car.heading);
-    const ahead = this.toV(car.x + hx * 2.2, car.y + hy * 2.2).y;
-    const behind = this.toV(car.x - hx * 2.2, car.y - hy * 2.2).y;
+    const ahead = heightAt(this.world.terrain, car.x + hx * 2.2, car.y + hy * 2.2) * VZ;
+    const behind = heightAt(this.world.terrain, car.x - hx * 2.2, car.y - hy * 2.2) * VZ;
     const slope = Math.atan2(ahead - behind, 4.4);
-    this.pitch += (THREE.MathUtils.clamp(slope, -0.5, 0.5) - this.pitch) * Math.min(1, dt * 10);
+    this.pitch += (THREE.MathUtils.clamp(slope + (car.braking ? -0.028 : 0), -0.5, 0.5) - this.pitch) * Math.min(1, dt * 10);
     // Body roll into turns, and wheels that actually turn with the road speed.
     let turnRate = (car.heading - this.lastHeading) / Math.max(dt, 1e-3);
     turnRate = Math.atan2(Math.sin(turnRate * dt), Math.cos(turnRate * dt)) / Math.max(dt, 1e-3);
@@ -279,8 +319,9 @@ export class EvacRenderer {
     this.spray.update(dt);
     this.debris.update(level, this.time);
     this.props.update(level, dt);
-    const fwd = new THREE.Vector3(Math.cos(car.heading), 0, -Math.sin(car.heading));
-    this.carLights.position.copy(this.car.position).addScaledVector(fwd, 2).add(new THREE.Vector3(0, 1.4, 0));
+    const fwd = this.lightForward.set(Math.cos(car.heading), 0, -Math.sin(car.heading));
+    this.carLights.position.copy(this.car.position).addScaledVector(fwd, 2);
+    this.carLights.position.y += 1.4;
     this.carLights.target.position.copy(this.car.position).addScaledVector(fwd, 30);
 
     for (const b of this.beacons) b.children[0]!.scale.y = 1 + Math.sin(this.time * 2) * 0.03;
@@ -327,6 +368,10 @@ export class EvacRenderer {
     this.waterUniforms.uFlash!.value = flash;
 
     this.renderer.render(this.scene, this.camera);
+    if (this.weatherFailed && this.weatherFallbacks.length) {
+      for (const restore of this.weatherFallbacks) restore();
+      this.weatherFallbacks.length = 0;
+    }
   }
 
   /**
@@ -620,6 +665,78 @@ export class EvacRenderer {
     return g;
   }
 
+  private mountWipers(model: THREE.Object3D, parts: THREE.Mesh[]): void {
+    const arms = parts.filter((part) => /[ _]arm/.test(part.name));
+    arms.sort((a, b) => a.matrixWorld.elements[12]! - b.matrixWorld.elements[12]!);
+    for (const [i, arm] of arms.entries()) {
+      arm.geometry.computeBoundingBox();
+      const bounds = arm.geometry.boundingBox!;
+      const a = new THREE.Vector3(0, bounds.min.y, 0).applyMatrix4(arm.matrixWorld);
+      const b = new THREE.Vector3(0, bounds.max.y, 0).applyMatrix4(arm.matrixWorld);
+      const hinge = a.y < b.y ? a : b;
+      const pivot = new THREE.Group();
+      pivot.name = 'Wiper pivot ' + i;
+      pivot.position.copy(hinge);
+      model.add(pivot);
+      pivot.updateWorldMatrix(true, false);
+      pivot.attach(arm);
+      for (const blade of parts) {
+        if (!/[ _]blade/.test(blade.name)) continue;
+        const bladeX = blade.matrixWorld.elements[12]!;
+        const otherX = arms[1 - i]?.matrixWorld.elements[12];
+        if (otherX === undefined || Math.abs(bladeX - hinge.x) < Math.abs(bladeX - otherX)) pivot.attach(blade);
+      }
+      const plane = 0.72 * hinge.y + 0.69 * hinge.z;
+      if (i < 2) {
+        this.carWeather.wiperPivots.setComponent(i * 2, hinge.x);
+        this.carWeather.wiperPivots.setComponent(i * 2 + 1, plane);
+      }
+      this.wipers.push(pivot);
+    }
+  }
+
+  private addBeamCones(model: THREE.Object3D, sources: THREE.Vector3[]): void {
+    if (!sources.length) return;
+    const geometry = new THREE.ConeGeometry(2.65, 16, 14, 1, true);
+    geometry.rotateX(Math.PI / 2);
+    geometry.translate(0, 0, -8);
+    const material = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uOpacity: this.beamOpacity },
+      vertexShader: `
+        varying vec3 vRay;
+        varying vec3 vNormal;
+        varying float vFalloff;
+        void main() {
+          vec4 p = modelViewMatrix * vec4(position, 1.0);
+          vRay = -p.xyz;
+          vNormal = normalize(normalMatrix * normal);
+          vFalloff = clamp(-position.z / 16.0, 0.0, 1.0);
+          gl_Position = projectionMatrix * p;
+        }
+      `,
+      fragmentShader: `
+        uniform float uOpacity;
+        varying vec3 vRay;
+        varying vec3 vNormal;
+        varying float vFalloff;
+        void main() {
+          float edge = abs(dot(normalize(vRay), normalize(vNormal)));
+          float alpha = smoothstep(0.02, 0.35, edge) * pow(1.0 - vFalloff, 1.8) * uOpacity;
+          gl_FragColor = vec4(vec3(1.0, 0.88, 0.68), alpha);
+        }
+      `,
+    });
+    for (const source of sources) {
+      const cone = new THREE.Mesh(geometry, material);
+      cone.name = 'Headlight rain beam';
+      cone.position.copy(source);
+      cone.rotation.x = -0.024;
+      model.add(cone);
+      this.registerWeather(() => { cone.visible = false; });
+    }
+  }
+
   /**
    * Swap the stand-in for the detailed hatchback (public/models/car.glb: Y up, metres, nose −Z,
    * wheels named wheel_FL/FR/RL/RR, paint mesh `paint`). If it fails to load, the stand-in stays.
@@ -631,15 +748,43 @@ export class EvacRenderer {
         if (this.disposed) return;
         const model = gltf.scene;
         const wheels: THREE.Object3D[] = [];
-        const lamps = new Map<THREE.MeshStandardMaterial, { night: number; day: number }>();
+        const lamps = new Map<THREE.MeshStandardMaterial, { night: number; day: number; brake: boolean }>();
+        const glassGroups = new Map<THREE.MeshStandardMaterial, THREE.MeshStandardMaterial>();
+        const wiperParts: THREE.Mesh[] = [];
+        const wetTyres = new Set<THREE.MeshStandardMaterial>();
+        const beamSources: THREE.Vector3[] = [];
+        model.updateMatrixWorld(true);
         model.traverse((o) => {
           if (/^wheel_(FL|FR|RL|RR)$/.test(o.name)) wheels.push(o);
           if (!(o instanceof THREE.Mesh)) return;
-          if (o.name === 'paint') o.material = this.bodyMat;
+          if (o.name === 'paint') {
+            o.material = this.bodyMat;
+            this.registerWeather(addRainOnGlassAndPaint(this.bodyMat, this.carWeather, 'paint', o.matrixWorld.clone()));
+          }
           const mat = o.material as THREE.MeshStandardMaterial;
           if (!mat?.isMeshStandardMaterial) return;
-          if (/^headlight_|Headlamp/.test(o.name)) lamps.set(mat, { night: 4, day: 0.6 });
-          else if (/^taillight_|High stop/.test(o.name)) lamps.set(mat, { night: 2.5, day: 0.3 });
+          if (mat.name === 'Smoked glass') {
+            const windscreen = o.name === 'glass_0_front';
+            let patched = windscreen ? undefined : glassGroups.get(mat);
+            if (!patched) {
+              patched = mat.clone();
+              if (!windscreen) glassGroups.set(mat, patched);
+              this.registerWeather(addRainOnGlassAndPaint(patched, this.carWeather, windscreen ? 'windscreen' : 'glass', o.matrixWorld.clone()));
+            }
+            o.material = patched;
+          }
+          if (mat.name === 'Tire rubber' && !wetTyres.has(mat)) {
+            wetTyres.add(mat);
+            // Tire geometry is pivoted around the axle, about 0.32 m above ground.
+            this.registerWeather(addRainOnGlassAndPaint(mat, this.carWeather, 'rubber', new THREE.Matrix4().makeTranslation(0, 0.32, 0)));
+          }
+          if (/^Windshield[ _]wiper[ _](arm|blade)/.test(o.name)) wiperParts.push(o);
+          if (/^headlight_/.test(o.name)) {
+            lamps.set(mat, { night: 4, day: 0.6, brake: false });
+            beamSources.push(new THREE.Vector3().setFromMatrixPosition(o.matrixWorld));
+          } else if (/^taillight_|^High_stop/.test(o.name)) {
+            lamps.set(mat, { night: 2.5, day: 0.3, brake: true });
+          }
         });
         if (wheels.length !== 4) return;
         for (const old of [...g.children]) {
@@ -651,6 +796,8 @@ export class EvacRenderer {
             }
           });
         }
+        this.mountWipers(model, wiperParts);
+        this.addBeamCones(model, beamSources);
         g.add(model);
         this.wheels = wheels;
         this.wheelRadius = 0.32;

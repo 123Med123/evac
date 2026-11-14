@@ -1,3 +1,4 @@
+import { patchBuildingMaterial, type BuildingWeather, type WeatherFallback } from './realism';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -29,6 +30,39 @@ function hash(n: number): number {
   return s - Math.floor(s);
 }
 
+/** Find individual glass panes after the source mesh has been split into triangles. */
+function setPaneCentres(geometry: THREE.BufferGeometry): void {
+  const pos = geometry.getAttribute('position');
+  const parents = Array.from({ length: pos.count }, (_, vertex) => vertex);
+  const root = (vertex: number): number => {
+    while (parents[vertex] !== vertex) {
+      parents[vertex] = parents[parents[vertex]!]!;
+      vertex = parents[vertex]!;
+    }
+    return vertex;
+  };
+  const first = new Map<string, number>();
+  for (let i = 0; i < pos.count; i++) {
+    const key = `${pos.getX(i).toFixed(4)}/${pos.getY(i).toFixed(4)}/${pos.getZ(i).toFixed(4)}`;
+    const previous = first.get(key);
+    if (previous === undefined) first.set(key, i);
+    else parents[root(i)] = root(previous);
+    parents[root(i)] = root(i - i % 3);
+  }
+  const bounds = new Map<number, THREE.Box3>();
+  const point = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    const id = root(i);
+    const box = bounds.get(id) ?? new THREE.Box3();
+    box.expandByPoint(point.fromBufferAttribute(pos, i));
+    bounds.set(id, box);
+  }
+  for (const box of bounds.values()) box.getCenter(box.min);
+  const centres = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) bounds.get(root(i))!.min.toArray(centres, i * 3);
+  geometry.setAttribute('evacPaneCenter', new THREE.BufferAttribute(centres, 3));
+}
+
 /** Merge a model's meshes by material so it draws in a handful of calls. */
 function prepare(scene: THREE.Object3D): Prepared | null {
   scene.updateMatrixWorld(true);
@@ -47,7 +81,10 @@ function prepare(scene: THREE.Object3D): Prepared | null {
   const parts: Prepared['parts'] = [];
   for (const [material, geoms] of byMat) {
     const merged = geoms.length === 1 ? geoms[0]! : mergeGeometries(geoms);
-    if (merged) parts.push({ geometry: merged, material });
+    if (merged) {
+      if (material.name === 'Blue reflected glass') setPaneCentres(merged);
+      parts.push({ geometry: merged, material });
+    }
   }
   if (!parts.length) return null;
   const box = new THREE.Box3().setFromObject(scene);
@@ -75,6 +112,8 @@ export class TownModels {
     private readonly world: World,
     private readonly base: number,
     private readonly vz: number,
+    private readonly weather: BuildingWeather,
+    private readonly registerWeather: (restore: WeatherFallback) => void,
     /** Called once the models are placed, with the footprints they replace (to drop from the box buildings). */
     private readonly onReplaced: (skip: Set<number>) => void,
   ) {
@@ -151,6 +190,9 @@ export class TownModels {
         return matrix.compose(pos, q, scl).clone();
       });
       for (const part of p.parts) {
+        if (part.material instanceof THREE.MeshStandardMaterial) {
+          this.registerWeather(patchBuildingMaterial(part.material, this.weather));
+        }
         const mesh = new THREE.InstancedMesh(part.geometry, part.material, matrices.length);
         matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
         mesh.frustumCulled = false;

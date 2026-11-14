@@ -148,7 +148,7 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish }: Pr
       }
       const level = levelAt(world.schedule, st.time);
       const target = st.mission && !st.mission.aboard ? world.nodes[st.mission.node]! : null;
-      renderer.render({ x: st.x, y: st.y, heading: st.heading, speed: st.speed, depth: st.depth }, level, target, dt);
+      renderer.render({ x: st.x, y: st.y, heading: st.heading, speed: st.speed, depth: st.depth, braking: keys.has('ArrowDown') || keys.has('KeyS') }, level, target, dt);
       sound.engine(Math.min(1, Math.abs(st.speed) / 15), st.outcome || introLeft > 0 ? 0 : 1);
       sound.waterRush(st.outcome || introLeft > 0 ? 0 : Math.min(1, st.depth / 1.2));
 
