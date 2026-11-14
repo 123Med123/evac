@@ -2,6 +2,7 @@ import type { Bundle, OsmElement } from '../contracts';
 import { assembleBundle, bboxAround } from '../data/bundle';
 import { asDataError, DataError } from '../data/errors';
 import { configureGeocoder, geocode, type Place } from '../data/geocode';
+import { formatCoordinates, parseCoordinates, type LatLonPair } from './coordinates';
 import { fetchOsmFromApi } from '../data/osmApi';
 import { fetchOsm } from '../data/overpass';
 import { decodePngBrowser, fetchElevation, flatElevation } from '../data/terrain';
@@ -86,8 +87,43 @@ async function build(place: Place, radius: number): Promise<Bundle> {
   return assembleBundle(place, bbox, osm, height.grid, height.source);
 }
 
+/** A name and country for a point on the map, if the geocoder can say (best effort: failure just means no name). */
+async function describePoint(c: LatLonPair): Promise<{ name?: string; label?: string; countryCode?: string }> {
+  const ctl = new AbortController();
+  const timer = window.setTimeout(() => ctl.abort(), 4000);
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&lat=${c.lat}&lon=${c.lon}`, { signal: ctl.signal, headers: { Accept: 'application/json' } });
+    if (!res.ok) return {};
+    const j = (await res.json()) as { name?: string; display_name?: string; address?: { country_code?: string } };
+    return { name: j.name || j.display_name?.split(',')[0], label: j.display_name, countryCode: j.address?.country_code?.toUpperCase() };
+  } catch {
+    return {};
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+/** Build the neighbourhood around exact coordinates (no address needed). */
+export async function searchCoordinates(c: LatLonPair): Promise<Bundle> {
+  const info = await describePoint(c);
+  const here = formatCoordinates(c);
+  const place: Place = {
+    center: { lat: c.lat, lon: c.lon },
+    label: info.label ?? here,
+    name: info.name ? `${info.name} (${here})` : `Map point ${here}`,
+    countryCode: info.countryCode,
+  };
+  return buildWithFallbacks(place);
+}
+
 export const searchAddress: ((query: string) => Promise<Bundle>) | null = async (query) => {
-  const place = await geocodeLoose(query);
+  // Coordinates (or a pasted map link) skip the address lookup entirely.
+  const point = parseCoordinates(query);
+  if (point) return searchCoordinates(point);
+  return buildWithFallbacks(await geocodeLoose(query));
+};
+
+async function buildWithFallbacks(place: Place): Promise<Bundle> {
   try {
     try {
       return await build(place, RADIUS_M);
@@ -105,4 +141,4 @@ export const searchAddress: ((query: string) => Promise<Bundle>) | null = async 
   } catch (error) {
     throw asDataError(error, 'Could not build the neighbourhood map. Try again or use a demo town.');
   }
-};
+}

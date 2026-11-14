@@ -7,6 +7,12 @@ import { EvacRenderer } from '../render/scene';
 import { NEVER, type World } from '../world/build';
 import { levelAt } from '../world/flood';
 import { bestRoute } from '../world/route';
+import { EASY_TEXT } from '../a11y/easyText';
+import { TEXT_SCALES, getSettings, setSettings } from '../a11y/settings';
+import { say, stopSpeaking } from '../a11y/voice';
+import { A11yPanel } from '../screens/A11yPanel';
+import { EasyHud } from './EasyHud';
+import type { Arrow } from '../game/assist';
 
 /**
  * The drive. One animation-frame loop: fixed 60 Hz sim steps → render → HUD snapshot at 10 Hz.
@@ -30,6 +36,10 @@ interface Hud {
   toast: string;
   outcome: DriveState['outcome'];
   autopilot: boolean;
+  arrow: Arrow;
+  distanceM: number;
+  going: boolean;
+  noRoad: boolean;
   /** Deepest water the car has been in this run (metres); tells a flood death from a crash. */
   maxDepth: number;
 }
@@ -47,6 +57,8 @@ interface Props {
   onQuit?: () => void;
   /** Current real weather at the place, if it could be fetched (Open-Meteo). */
   weather?: CurrentWeather;
+  /** Easy mode: the car steers itself, big controls, spoken help. */
+  easy?: boolean;
 }
 
 /** One friendly line about the real weather there right now. */
@@ -55,8 +67,13 @@ function weatherLine(w: CurrentWeather): string {
   return `${rain}, wind ${Math.round(w.windKmh)} km/h, ${Math.round(w.temperatureC)}°C`;
 }
 
-export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQuit, weather }: Props) {
+export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQuit, weather, easy = false }: Props) {
   const [paused, setPaused] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [showA11y, setShowA11y] = useState(false);
+  const goRef = useRef<() => void>(() => {});
+  const stopRef = useRef<() => void>(() => {});
+  const helpToggleRef = useRef<() => void>(() => {});
   const [muted, setMuted] = useState(sound.isMuted());
   const pausedRef = useRef(false);
   const togglePauseRef = useRef<() => void>(() => {});
@@ -93,6 +110,11 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
   themeRef.current = theme;
 
   useEffect(() => {
+    if (easy) say(`${EASY_TEXT.introTitle}. ${EASY_TEXT.driveStart}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     rendererRef.current?.setTheme(theme);
   }, [theme]);
 
@@ -105,8 +127,24 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
     renderer.setTheme(themeRef.current);
     renderer.onThunder = () => sound.thunder();
     // Free driving: steer anywhere. Buildings are solid and the map edge is a wall of barriers.
-    const st = startDrive(world, departAt, mods, true);
+    const assistMode = getSettings().assist === 'auto' ? 'auto' : 'steer';
+    const st = startDrive(world, departAt, mods, true, easy ? { mode: assistMode } : undefined);
     stRef.current = st;
+    let stopPulse = 0;
+    goRef.current = () => {
+      const a = st.assist;
+      if (!a) return;
+      a.cruise = true;
+      a.waiting = false;
+    };
+    stopRef.current = () => {
+      const a = st.assist;
+      if (!a) return;
+      a.cruise = false;
+      if (a.mode === 'auto') a.waiting = true;
+      stopPulse = 0.7;
+    };
+    helpToggleRef.current = () => setHelpOpen((v) => !v);
     const keys = new Set<string>();
     let uturn = false;
     let repair = false;
@@ -135,13 +173,33 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
         setMuted(sound.toggleMute());
         return;
       }
+      if (easy && !pausedRef.current) {
+        if (e.code === 'KeyH') {
+          setHelpOpen((v) => !v);
+          return;
+        }
+        if (e.code === 'KeyV') {
+          const on = !getSettings().voice;
+          setSettings({ voice: on });
+          if (on) say('Spoken help is on.', { force: true });
+          else stopSpeaking();
+          return;
+        }
+        const step = e.code === 'Equal' || e.code === 'NumpadAdd' ? 1 : e.code === 'Minus' || e.code === 'NumpadSubtract' ? -1 : 0;
+        if (step) {
+          const cur = getSettings().textScale;
+          const i = Math.max(0, TEXT_SCALES.findIndex((t) => t >= cur));
+          setSettings({ textScale: TEXT_SCALES[Math.max(0, Math.min(TEXT_SCALES.length - 1, i + step))]! });
+          return;
+        }
+      }
       if (e.code === 'KeyH' && !pausedRef.current) {
         sound.horn();
         return;
       }
       if (pausedRef.current) return;
       keys.add(e.code);
-      if (e.code === 'Space') uturn = true;
+      if (e.code === 'Space' && !easy) uturn = true;
       if (e.code === 'KeyR') repair = true;
       // Autopilot follows the road graph, so it only exists in the road-riding mode (not free driving).
       if (e.code === 'KeyP' && !st.free) {
@@ -183,7 +241,15 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
         acc += dt;
         while (acc >= 1 / 60) {
           acc -= 1 / 60;
-          const input: DriveInput = autopilot
+          if (stopPulse > 0) stopPulse -= 1 / 60;
+          const input: DriveInput = easy
+            ? {
+                ...NO_INPUT,
+                throttle: keys.has('Space') || keys.has('ArrowUp') || keys.has('KeyW'),
+                brake: keys.has('ArrowDown') || keys.has('KeyS') || stopPulse > 0,
+                repair,
+              }
+            : autopilot
             ? { ...NO_INPUT, throttle: true, plan: autopilot, repair }
             : {
                 throttle: keys.has('ArrowUp') || keys.has('KeyW'),
@@ -201,6 +267,12 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
             renderer.splash();
           }
           if (ev.crash) sound.bump();
+          if (easy) {
+            if (ev.pickedUp) say(EASY_TEXT.pickedUp);
+            if (ev.delivered) say(EASY_TEXT.delivered);
+            else if (ev.arrived) say(EASY_TEXT.arrived);
+            if (ev.crash) say(EASY_TEXT.bump);
+          }
           if (ev.pickedUp) sound.pickup();
           if (ev.delivered) sound.success();
           else if (ev.arrived) sound.arrive();
@@ -246,6 +318,10 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
           outcome: st.outcome,
           maxDepth: st.maxDepth,
           autopilot: !!autopilot,
+          arrow: st.assist?.arrow ?? 'none',
+          distanceM: st.assist?.distanceM ?? 0,
+          going: !!st.assist && (st.assist.cruise || (st.assist.mode === 'auto' && !st.assist.waiting) || keys.has('Space') || keys.has('ArrowUp') || keys.has('KeyW')),
+          noRoad: !!st.assist && !st.assist.path && !st.outcome,
         });
       }
 
@@ -269,6 +345,7 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
       sound.heartbeat(false);
       sound.steerOff();
       sound.setPaused(false);
+      stopSpeaking();
       renderer.dispose();
       rendererRef.current = null;
     };
@@ -279,7 +356,7 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
   const target = world.shelters[0];
   const hp = hud ? Math.max(0, hud.health / hud.maxHealth) : 1;
   return (
-    <div className={hud?.outcome ? 'drive drive-over' : 'drive'}>
+    <div className={hud?.outcome ? 'drive drive-over' : 'drive'} data-easy={easy}>
       <canvas ref={canvasRef} className="drive-canvas" aria-label={`3D view of ${world.name} flooding`} />
       <canvas ref={miniRef} className="minimap" width={260} height={260} aria-hidden />
 
@@ -346,6 +423,31 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
         </>
       )}
 
+      {easy && hud && !hud.outcome && !intro && (
+        <EasyHud
+          data={{
+            arrow: hud.arrow,
+            distanceM: hud.distanceM,
+            going: hud.going,
+            noRoad: hud.noRoad,
+            health: hud.health,
+            maxHealth: hud.maxHealth,
+            score: hud.score,
+            rescues: hud.rescues,
+            floodIn: peakIn,
+            mission: hud.mission ? { aboard: hud.mission.aboard, neighbour: hud.mission.neighbour, left: hud.mission.left } : null,
+            toast: hud.toast,
+            depth: hud.depth,
+          }}
+          shelterName={target?.name ?? 'the shelter'}
+          helpOpen={helpOpen}
+          onGo={() => goRef.current()}
+          onStop={() => stopRef.current()}
+          onPause={() => togglePauseRef.current()}
+          onHelp={() => helpToggleRef.current()}
+        />
+      )}
+
       {paused && (
         <div className="drive-pause" role="dialog" aria-label="Game paused">
           <h2>Paused</h2>
@@ -353,6 +455,7 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
           <div className="drive-pause-actions">
             <button type="button" onClick={() => togglePauseRef.current()}>Resume</button>
             <button type="button" onClick={() => setMuted(sound.toggleMute())}>{muted ? 'Unmute sound' : 'Mute sound'}</button>
+            <button type="button" onClick={() => setShowA11y(true)}>Comfort settings</button>
             <button type="button" onClick={() => void saveTown()} disabled={exporting}>{exporting ? 'Exporting…' : 'Export 3D town (.glb)'}</button>
             {onQuit && (
               <button type="button" onClick={onQuit}>Quit to menu</button>
@@ -362,10 +465,13 @@ export function DriveScreen({ world, departAt, mods, skin, theme, onFinish, onQu
         </div>
       )}
 
+      {showA11y && <A11yPanel onClose={() => setShowA11y(false)} />}
+
       {intro && (
         <div className="drive-intro">
           <p className="hud-label">{world.name}</p>
-          <h1>Get to the green beacon.</h1>
+          <h1>{easy ? EASY_TEXT.introTitle : 'Get to the green beacon.'}</h1>
+          {easy && <p>{EASY_TEXT.driveStart}</p>}
           <p>
             Nearest shelter: <strong>{target?.name ?? 'high ground'}</strong>. Floodwater damages your car. Then keep rescuing people (orange) for points.
           </p>

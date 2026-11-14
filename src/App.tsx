@@ -3,10 +3,16 @@ import { searchAddress } from './app/search';
 import type { BagItem, Bundle, DemoTown, PlanData, Wallet } from './contracts';
 import { BAG_ITEMS } from './game/bagItems';
 import { buildPlan } from './game/plan';
+import { BREAKDOWN_ROWS, calculateFinalScore, type ScoreBreakdown } from './game/scoring';
+import { cleanName, getScoreRepository, isHighScore, MAX_NAME, type PlayMode } from './game/highScores';
+import { Scores } from './screens/Scores';
 import { SHOP_ITEMS } from './game/shopItems';
 import { sound } from './game/sound';
 import { buy, equip, loadWallet, modsFromWallet, saveWallet, sell, settleRun, skinColor, type Result } from './game/wallet';
+import { A11yPanel, ModePicker } from './screens/A11yPanel';
+import { EasyBag } from './screens/EasyBag';
 import { GoBag } from './screens/GoBag';
+import { chooseMode, useSettings } from './a11y/settings';
 import { PlanPage } from './screens/PlanPage';
 import { Shop } from './screens/Shop';
 import { DriveScreen } from './ui/DriveScreen';
@@ -26,6 +32,9 @@ type Screen =
   | { kind: 'plan'; world: World; plan: PlanData; run: RunSummary };
 
 interface RunSummary {
+  breakdown: ScoreBreakdown;
+  mode: PlayMode;
+  town: string;
   score: number;
   rescues: number;
   earned: number;
@@ -60,10 +69,11 @@ async function loadTowns(): Promise<DemoTown[]> {
   }
 }
 
-function useAutoTheme(): { theme: Theme; left: number } {
+function useAutoTheme(hold: boolean): { theme: Theme; left: number } {
   const [theme, setTheme] = useState<Theme>('dark');
   const [left, setLeft] = useState(THEME_SECONDS);
   useEffect(() => {
+    if (hold) return; // comfort setting: keep one colour theme
     const start = performance.now();
     const t = window.setInterval(() => {
       const elapsed = (performance.now() - start) / 1000;
@@ -71,11 +81,12 @@ function useAutoTheme(): { theme: Theme; left: number } {
       setLeft(Math.ceil(THEME_SECONDS - (elapsed % THEME_SECONDS)));
     }, 250);
     return () => window.clearInterval(t);
-  }, []);
+  }, [hold]);
+  const shown: Theme = hold ? 'light' : theme;
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
-  return { theme, left };
+    document.documentElement.dataset.theme = shown;
+  }, [shown]);
+  return { theme: shown, left };
 }
 
 export function App() {
@@ -86,7 +97,11 @@ export function App() {
   const [shopOpen, setShopOpen] = useState(false);
   const [weather, setWeather] = useState<CurrentWeather | undefined>();
   const loadTicket = useRef(0);
-  const { theme, left } = useAutoTheme();
+  const a11y = useSettings();
+  const easy = a11y.mode === 'easy';
+  const [a11yOpen, setA11yOpen] = useState(false);
+  const [scoresOpen, setScoresOpen] = useState(false);
+  const { theme, left } = useAutoTheme(a11y.holdTheme);
 
   useEffect(() => {
     void loadTowns().then(setTowns);
@@ -117,7 +132,7 @@ export function App() {
       const curve = await getCurve?.().catch(() => undefined);
       if (ticket !== loadTicket.current) return;
       await new Promise((r) => setTimeout(r, 30));
-      const world = prepareWorld(bundle, curve);
+      const world = prepareWorld(bundle, curve, easy ? { durationScale: 1.8 } : {});
       sound.alert();
       // Real weather at that place right now (Open-Meteo; rounded coordinates only). Never blocks the game.
       setWeather(undefined);
@@ -129,7 +144,7 @@ export function App() {
     }
   };
 
-  const themePill = (
+  const themePill = a11y.holdTheme ? null : (
     <div className="theme-pill">
       {theme === 'dark' ? '🌙 Night' : '☀️ Day'} · {theme === 'dark' ? 'day' : 'night'} in {left}s
     </div>
@@ -162,13 +177,23 @@ export function App() {
     return (
       <>
         {themePill}
-        <GoBag
-          items={BAG_ITEMS}
-          placeName={world.name}
-          onDone={(r) =>
-            setScreen({ kind: 'drive', world, departAt: departureTime(world, r.delaySeconds), packed: BAG_ITEMS.filter((i) => r.packedIds.includes(i.id)), packingSec: r.delaySeconds })
-          }
-        />
+        {easy ? (
+          <EasyBag
+            items={BAG_ITEMS}
+            placeName={world.name}
+            onDone={(r) =>
+              setScreen({ kind: 'drive', world, departAt: departureTime(world, r.delaySeconds), packed: BAG_ITEMS.filter((i) => r.packedIds.includes(i.id)), packingSec: r.delaySeconds })
+            }
+          />
+        ) : (
+          <GoBag
+            items={BAG_ITEMS}
+            placeName={world.name}
+            onDone={(r) =>
+              setScreen({ kind: 'drive', world, departAt: departureTime(world, r.delaySeconds), packed: BAG_ITEMS.filter((i) => r.packedIds.includes(i.id)), packingSec: r.delaySeconds })
+            }
+          />
+        )}
       </>
     );
   }
@@ -185,15 +210,26 @@ export function App() {
           skin={skinColor(wallet)}
           theme={theme}
           weather={weather}
+          easy={easy}
           onQuit={() => setScreen({ kind: 'start' })}
           onFinish={(st, snap) => {
-            const settled = settleRun(wallet, st.score, st.repairKits);
+            const breakdown = calculateFinalScore({
+              parts: st.parts,
+              crashes: st.crashes,
+              reachedSafety: st.reachedSafety,
+              health: st.health,
+              maxHealth: st.maxHealth,
+              packed,
+              allItems: BAG_ITEMS,
+            });
+            const finalScore = breakdown.total;
+            const settled = settleRun(wallet, finalScore, st.repairKits);
             setWallet(settled.wallet);
             setScreen({
               kind: 'plan',
               world,
               plan: buildPlan(world, st, packed, BAG_ITEMS, snap, screen.packingSec),
-              run: { score: Math.round(st.score), rescues: st.rescues, earned: settled.earned, best: Math.round(st.score) > wallet.bestScore },
+              run: { score: finalScore, rescues: st.rescues, earned: settled.earned, best: finalScore > wallet.bestScore, breakdown, mode: easy ? 'easy' : 'standard', town: world.name },
             });
           }}
         />
@@ -223,9 +259,26 @@ export function App() {
           <button type="button" className="results-shop" onClick={() => setShopOpen(true)}>
             Spend coins in the shop (🪙 {wallet.coins})
           </button>
+          <table className="results-breakdown">
+            <caption>Where your points came from</caption>
+            <tbody>
+              {BREAKDOWN_ROWS.map((r) => (
+                <tr key={r.key}>
+                  <th scope="row">{r.label}</th>
+                  <td data-neg={run.breakdown[r.key] < 0}>{run.breakdown[r.key] > 0 ? '+' : ''}{run.breakdown[r.key].toLocaleString()}</td>
+                </tr>
+              ))}
+              <tr className="results-total">
+                <th scope="row">Final score</th>
+                <td>{run.breakdown.total.toLocaleString()}</td>
+              </tr>
+            </tbody>
+          </table>
+          <SaveScore run={run} onViewScores={() => setScoresOpen(true)} />
         </section>
         <PlanPage plan={screen.plan} onPlayAgain={() => setScreen({ kind: 'bag', world })} onNewAddress={() => setScreen({ kind: 'start' })} />
         {shop}
+        {scoresOpen && <Scores initialMode={run.mode} onClose={() => setScoresOpen(false)} />}
       </>
     );
   }
@@ -248,8 +301,13 @@ export function App() {
           <button type="button" onClick={() => setShopOpen(true)}>
             Open shop
           </button>
+          <button type="button" onClick={() => setScoresOpen(true)}>
+            High scores
+          </button>
         </div>
       </section>
+
+      <ModePicker mode={a11y.mode} onPick={chooseMode} onOpenSettings={() => setA11yOpen(true)} />
 
       <section className="start-pick">
         {search && (
@@ -261,12 +319,12 @@ export function App() {
               if (q) void open(q, () => search(q));
             }}
           >
-            <label htmlFor="addr">Your address</label>
+            <label htmlFor="addr">Your address or coordinates</label>
             <div>
-              <input id="addr" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. 8390 Main St, Ellicott City, MD" autoComplete="street-address" />
+              <input id="addr" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="An address, or coordinates like 17.385, 78.487" autoComplete="street-address" />
               <button type="submit">Build it</button>
             </div>
-            <small>Your address is sent to OpenStreetMap's search service to find it, and the place's rounded coordinates to Open-Meteo for the current weather. Nothing is stored.</small>
+            <small>You can paste an address, a latitude and longitude (for example 17.385, 78.487), or a link from OpenStreetMap or Google Maps. Your address is sent to OpenStreetMap's search service to find it, and the place's rounded coordinates to Open-Meteo for the current weather. Nothing is stored.</small>
           </form>
         )}
 
@@ -316,6 +374,64 @@ export function App() {
       </section>
       <footer className="start-foot">Map data © OpenStreetMap contributors · Elevation: Mapzen Terrain Tiles (AWS Open Data)</footer>
       {shop}
+      {a11yOpen && <A11yPanel onClose={() => setA11yOpen(false)} />}
+      {scoresOpen && <Scores initialMode={a11y.mode} onClose={() => setScoresOpen(false)} />}
     </main>
+  );
+}
+
+/** Ask for a name and save this run to the high-score table (local storage unless another store is plugged in). */
+function SaveScore({ run, onViewScores }: { run: RunSummary; onViewScores: () => void }) {
+  const [name, setName] = useState(() => {
+    try {
+      return window.localStorage.getItem('evac.name') ?? '';
+    } catch {
+      return '';
+    }
+  });
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [high, setHigh] = useState(false);
+  useEffect(() => {
+    void isHighScore(run.score, run.mode).then(setHigh).catch(() => undefined);
+  }, [run]);
+
+  const save = async () => {
+    setState('saving');
+    try {
+      const clean = cleanName(name);
+      await getScoreRepository().add({ name: clean, score: run.score, mode: run.mode, town: run.town, rescues: run.rescues, breakdown: run.breakdown });
+      try {
+        window.localStorage.setItem('evac.name', clean);
+      } catch {
+        /* fine */
+      }
+      setState('saved');
+    } catch {
+      setState('error');
+    }
+  };
+
+  return (
+    <form
+      className="results-save"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (state !== 'saved' && state !== 'saving') void save();
+      }}
+    >
+      {high && state !== 'saved' && <strong className="results-best">New high score!</strong>}
+      <label htmlFor="player-name">Your name for the high-score table</label>
+      <div>
+        <input id="player-name" value={name} maxLength={MAX_NAME} onChange={(e) => setName(e.target.value)} placeholder="Your name" autoComplete="nickname" disabled={state === 'saved'} />
+        <button type="submit" disabled={state === 'saved' || state === 'saving'}>
+          {state === 'saved' ? 'Saved' : 'Save score'}
+        </button>
+        <button type="button" onClick={onViewScores}>
+          See high scores
+        </button>
+      </div>
+      {state === 'error' && <small role="alert">Could not save the score. Try again.</small>}
+      {state === 'saved' && <small role="status">Saved. You can change or delete it in the high-score table.</small>}
+    </form>
   );
 }
