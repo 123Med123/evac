@@ -30,10 +30,18 @@ export function A11yPanel({ onClose }: { onClose: () => void }) {
   const toggle = (label: string, hint: string, on: boolean, set: (v: boolean) => void) => (
     <div className="a11y-row">
       <div>
-        <strong>{label}</strong>
-        <span>{hint}</span>
+        <strong id={`sw-${label.replace(/[^a-z0-9]+/gi, '-')}`}>{label}</strong>
+        <span id={`sw-${label.replace(/[^a-z0-9]+/gi, '-')}-hint`}>{hint}</span>
       </div>
-      <button type="button" role="switch" aria-checked={on} onClick={() => set(!on)} className="a11y-switch">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-labelledby={`sw-${label.replace(/[^a-z0-9]+/gi, '-')}`}
+        aria-describedby={`sw-${label.replace(/[^a-z0-9]+/gi, '-')}-hint`}
+        onClick={() => set(!on)}
+        className="a11y-switch"
+      >
         {on ? 'On' : 'Off'}
       </button>
     </div>

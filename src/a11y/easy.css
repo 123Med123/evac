@@ -1009,3 +1009,63 @@
   font: inherit;
   font-weight: 600;
 }
+
+/* ---- Dialogs stay inside the screen at large text sizes (Friend A audit: the backdrop and the panel were both zoomed). ---- */
+/* The backdrop stays at its actual viewport size. Scale the panel once. */
+#root > .a11y-backdrop {
+  zoom: 1;
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 12px;
+}
+
+#root > .a11y-backdrop > :is(.a11y-panel, .scores-panel)[role="dialog"] {
+  --evac-dialog-scale: var(--ts, 1);
+  zoom: var(--evac-dialog-scale);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  inline-size: min(35rem, calc((100vw - 24px) / var(--evac-dialog-scale)));
+  max-block-size: calc((100dvh - 24px) / var(--evac-dialog-scale));
+  max-height: calc((100dvh - 24px) / var(--evac-dialog-scale));
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.a11y-backdrop > :is(.a11y-panel, .scores-panel) > *,
+.a11y-panel :is(.account-form, .account-form label, .account-form input, .account-tabs, .account-actions) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.a11y-panel :is(.account-form, .account-form label) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.a11y-panel :is(.account-tabs, .account-actions),
+.scores-panel .scores-tabs {
+  flex-wrap: wrap;
+}
+
+.a11y-backdrop :is(.a11y-panel, .scores-panel) button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Easy HUD Go/Stop keyboard hints: readable contrast (2.88:1 and 4.08:1 before). ---- */
+/* Keep the game's high-contrast palette in charge when selected. */
+:root:not([data-contrast='high']) .easy-hud .easy-btn-go {
+  background-color: #11653d;
+  color: #fff;
+}
+
+:root:not([data-contrast='high']) .easy-hud .easy-btn-stop {
+  background-color: #a92830;
+  color: #fff;
+}
+
+:root:not([data-contrast='high']) .easy-hud :is(.easy-btn-go, .easy-btn-stop) > small {
+  color: inherit;
+  opacity: 1;
+}
