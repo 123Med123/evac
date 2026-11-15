@@ -10,7 +10,9 @@ import { matchesFeatures, normalizeOsm } from './overpass';
  * goes through the dev-server proxy at /osmapi (see vite.config.ts). It caps a request at 50,000
  * nodes, so callers should use a modest radius (~500 m).
  */
-let endpoint = '/osmapi/api/0.6/map';
+// The OSM API answers browsers on other websites (it sends Access-Control-Allow-Origin), so the published game calls it
+// directly; the /osmapi proxy only exists on the development server (and keeps the tests unchanged).
+let endpoint = import.meta.env.DEV ? '/osmapi/api/0.6/map' : 'https://api.openstreetmap.org/api/0.6/map';
 
 export function configureOsmApi(url: string): void {
   endpoint = url;

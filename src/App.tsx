@@ -64,8 +64,6 @@ const DEMO_COUNTRY: Record<string, string> = {
 const LOAD_TIMEOUT_MS = 40000;
 
 type Theme = 'light' | 'dark';
-/** Required: light and dark mode switch automatically every 30 seconds. */
-const THEME_SECONDS = 30;
 
 async function loadTowns(): Promise<DemoTown[]> {
   try {
@@ -77,24 +75,12 @@ async function loadTowns(): Promise<DemoTown[]> {
   }
 }
 
-function useAutoTheme(hold: boolean): { theme: Theme; left: number } {
-  const [theme, setTheme] = useState<Theme>('dark');
-  const [left, setLeft] = useState(THEME_SECONDS);
+/** The colour theme is the player's choice (Comfort settings, "Dark screen"); it never changes by itself. */
+function useTheme(theme: Theme): Theme {
   useEffect(() => {
-    if (hold) return; // comfort setting: keep one colour theme
-    const start = performance.now();
-    const t = window.setInterval(() => {
-      const elapsed = (performance.now() - start) / 1000;
-      setTheme(Math.floor(elapsed / THEME_SECONDS) % 2 === 0 ? 'dark' : 'light');
-      setLeft(Math.ceil(THEME_SECONDS - (elapsed % THEME_SECONDS)));
-    }, 250);
-    return () => window.clearInterval(t);
-  }, [hold]);
-  const shown: Theme = hold ? 'light' : theme;
-  useEffect(() => {
-    document.documentElement.dataset.theme = shown;
-  }, [shown]);
-  return { theme: shown, left };
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+  return theme;
 }
 
 export function App() {
@@ -119,7 +105,7 @@ export function App() {
     if (auth.recovery) setAccountOpen(true);
   }, [auth.recovery]);
   const walletRef = useRef<Wallet | null>(null);
-  const { theme, left } = useAutoTheme(a11y.holdTheme);
+  const theme = useTheme(a11y.theme);
 
   useEffect(() => {
     void loadTowns().then(setTowns);
@@ -187,17 +173,11 @@ export function App() {
     }
   };
 
-  const themePill = a11y.holdTheme ? null : (
-    <div className="theme-pill">
-      {theme === 'dark' ? '🌙 Night' : '☀️ Day'} · {theme === 'dark' ? 'day' : 'night'} in {left}s
-    </div>
-  );
   const shop = shopOpen && <Shop items={SHOP_ITEMS} wallet={wallet} onBuy={apply(buy)} onSell={apply(sell)} onEquip={apply(equip)} onClose={closeShop} />;
 
   if (screen.kind === 'loading') {
     return (
       <main className="loading">
-        {themePill}
         <div className="loading-ring" aria-hidden />
         <p>Building {screen.label}…</p>
         <small>Streets, buildings and terrain from OpenStreetMap</small>
@@ -219,7 +199,6 @@ export function App() {
     const world = screen.world;
     return (
       <>
-        {themePill}
         {easy ? (
           <EasyBag
             items={BAG_ITEMS}
@@ -245,7 +224,6 @@ export function App() {
     const { world, departAt, packed } = screen;
     return (
       <>
-        {themePill}
         <DriveScreen
           world={world}
           departAt={departAt}
@@ -285,7 +263,6 @@ export function App() {
     const { world, run } = screen;
     return (
       <>
-        {themePill}
         <section className="results" aria-label="Run results">
           <div>
             <span className="results-label">Final score</span>
@@ -387,7 +364,7 @@ export function App() {
         accountEnabled={auth.status !== 'off'}
         profile={auth.status === 'in' ? profile : null}
         onPickMode={chooseMode}
-        themePill={themePill}
+        themePill={null}
       />
       {shop}
       {a11yOpen && <A11yPanel onClose={() => setA11yOpen(false)} />}

@@ -287,7 +287,7 @@ export class EvacRenderer {
     this.bodyMat.color.set(color);
   }
 
-  /** Day (light theme) vs storm night (dark theme): sky, fog and light follow the 30-second theme switch. */
+  /** Day (light theme) vs storm night (dark theme): sky, fog and light follow the colour theme the player chose. */
   setTheme(theme: 'light' | 'dark'): void {
     const day = theme === 'light';
     const sky = new THREE.Color(day ? '#8fa6bd' : '#1b2533');

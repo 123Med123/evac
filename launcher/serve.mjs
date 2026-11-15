@@ -48,7 +48,14 @@ const server = createServer((req, res) => {
       return;
     }
     let target = file;
-    if (!existsSync(target) || statSync(target).isDirectory()) target = join(root, 'index.html');
+    if (!existsSync(target) || statSync(target).isDirectory()) {
+      // A missing file with an extension is a real 404 (so the game falls back cleanly); only page-like paths get the home page.
+      if (extname(target)) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found');
+        return;
+      }
+      target = join(root, 'index.html');
+    }
     const type = TYPES[extname(target).toLowerCase()] ?? 'application/octet-stream';
     res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
     createReadStream(target).pipe(res);
@@ -67,21 +74,27 @@ function openBrowser(url) {
   }
 }
 
+// One 'listening' handler only: a busy port moves on to the next one and only the port that really opened is announced.
 function listen(port, tries = 0) {
-  server.once('error', (e) => {
+  const onError = (e) => {
+    server.off('listening', onListening);
     if (e.code === 'EADDRINUSE' && tries < 15) listen(port + 1, tries + 1);
     else {
       console.error('Could not start the server:', e.message);
       process.exit(1);
     }
-  });
-  server.listen(port, '127.0.0.1', () => {
+  };
+  const onListening = () => {
+    server.off('error', onError);
     const url = `http://localhost:${port}/`;
     console.log('\n  Evac is running (no internet needed).');
     console.log(`  Open ${url} in Chrome, Edge or Firefox.`);
-    console.log('  Press Ctrl+C in this window to stop.\n');
+    console.log('  Keep this window open while you play. Press Ctrl+C to stop.\n');
     openBrowser(url);
-  });
+  };
+  server.once('error', onError);
+  server.once('listening', onListening);
+  server.listen(port, '127.0.0.1');
 }
 
 listen(Number(process.env.PORT) || 5180);

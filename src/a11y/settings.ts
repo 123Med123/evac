@@ -15,8 +15,8 @@ export interface A11ySettings {
   voiceLang: string;
   sound: boolean;
   motion: 'full' | 'reduced';
-  /** Stop the 30-second light/dark switch (it can be tiring); Easy mode turns this on. */
-  holdTheme: boolean;
+  /** The colour theme the player chose. It never changes by itself. Standard mode starts dark, Easy mode light. */
+  theme: 'light' | 'dark';
   /** Show the words of every spoken line on the screen. */
   captions: boolean;
   /** 'steer' = the car steers itself, you choose when to go. 'auto' = the car also drives itself. */
@@ -31,7 +31,7 @@ export const STANDARD_DEFAULTS: A11ySettings = {
   voiceLang: 'en',
   sound: true,
   motion: 'full',
-  holdTheme: false,
+  theme: 'dark',
   captions: true,
   assist: 'off',
 };
@@ -44,7 +44,7 @@ export const EASY_DEFAULTS: A11ySettings = {
   voiceLang: 'en',
   sound: true,
   motion: 'reduced',
-  holdTheme: true,
+  theme: 'light',
   captions: true,
   assist: 'steer',
 };
@@ -58,7 +58,10 @@ function read(): A11ySettings {
     const raw = window.localStorage.getItem(KEY);
     if (raw) {
       const j = JSON.parse(raw) as Partial<A11ySettings>;
-      return { ...STANDARD_DEFAULTS, ...j };
+      // Settings saved before the theme choice existed have no `theme`: Easy mode kept the light one, Standard mode the dark one.
+      const base = j.mode === 'easy' ? EASY_DEFAULTS : STANDARD_DEFAULTS;
+      const theme = j.theme === 'light' || j.theme === 'dark' ? j.theme : base.theme;
+      return { ...STANDARD_DEFAULTS, ...j, theme };
     }
   } catch {
     /* private window or blocked storage: fall through to defaults */

@@ -1,0 +1,11 @@
+place,country,latitude,longitude,seconds,roads,shelter,crash,result
+Hyderabad,India,17.4239,78.4738,,,,,NOT TESTED
+Dhaka,Bangladesh,23.8103,90.4125,,,,,NOT TESTED
+Rotterdam,Netherlands,51.9225,4.4792,,,,,NOT TESTED
+Brisbane,Australia,-27.4705,153.026,,,,,NOT TESTED
+Hanoi,Vietnam,21.0278,105.8342,,,,,NOT TESTED
+Ellicott City,United States,39.2673,-76.7983,,,,,NOT TESTED
+Osaka,Japan,34.6937,135.5023,,,,,NOT TESTED
+Lagos,Nigeria,6.5244,3.3792,,,,,NOT TESTED
+Vancouver,Canada,49.2827,-123.1207,,,,,NOT TESTED
+Lima,Peru,-12.0464,-77.0428,,,,,NOT TESTED

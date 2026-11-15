@@ -1,0 +1,71 @@
+{
+  "language": "en",
+  "generator": "Flite slt synthetic preview",
+  "codec": "vorbis",
+  "sampleRate": 22050,
+  "channels": 1,
+  "nominalBitrate": 48000,
+  "review": "Human listening and in-game fit NOT TESTED",
+  "clips": {
+    "halfway": {
+      "file": "halfway.ogg",
+      "text": "You are halfway there.",
+      "durationSeconds": 1.650023
+    },
+    "slow": {
+      "file": "slow.ogg",
+      "text": "Slow and steady. You are doing well.",
+      "durationSeconds": 2.84
+    },
+    "turnaround": {
+      "file": "turnaround.ogg",
+      "text": "This road is flooded. We will take another way.",
+      "durationSeconds": 3.030023
+    },
+    "thanks": {
+      "file": "thanks.ogg",
+      "text": "Thank you for helping.",
+      "durationSeconds": 1.670023
+    },
+    "time_ok": {
+      "file": "time_ok.ogg",
+      "text": "There is plenty of time.",
+      "durationSeconds": 1.790023
+    },
+    "time_low": {
+      "file": "time_low.ogg",
+      "text": "Time is getting short. Keep going.",
+      "durationSeconds": 2.375011
+    },
+    "waiting": {
+      "file": "waiting.ogg",
+      "text": "Press GO when you are ready.",
+      "durationSeconds": 2.0
+    },
+    "paused": {
+      "file": "paused.ogg",
+      "text": "The game is paused.",
+      "durationSeconds": 1.230023
+    },
+    "resume": {
+      "file": "resume.ogg",
+      "text": "Back on the road.",
+      "durationSeconds": 1.250023
+    },
+    "settings_saved": {
+      "file": "settings_saved.ogg",
+      "text": "Your settings are saved.",
+      "durationSeconds": 1.815011
+    },
+    "signed_in": {
+      "file": "signed_in.ogg",
+      "text": "You are signed in.",
+      "durationSeconds": 1.365034
+    },
+    "score_saved": {
+      "file": "score_saved.ogg",
+      "text": "Your score is saved.",
+      "durationSeconds": 1.68
+    }
+  }
+}

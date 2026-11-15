@@ -1,0 +1,3 @@
+# Launcher blocker to forward to the build owner
+
+The supplied offline ZIP checks for Node in start.bat and stops when it cannot find it. The Unix equivalent did stop in the lab with Node removed from PATH. The app itself opened saved towns and began driving in a cold browser lab with 141 loopback requests, zero external requests and zero request failures. A separate PowerShell server candidate passed Linux service tests. Please test both the exact ZIP and candidate on the real Windows judging computer with Node absent, Wi-Fi off and Ethernet disconnected. Send the exact warning text, loopback URL, started town and time-to-play.

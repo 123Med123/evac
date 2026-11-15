@@ -62,7 +62,7 @@ export function A11yPanel({ onClose }: { onClose: () => void }) {
           if (v) say('Spoken help is on.', { force: true });
         })}
         {toggle('Calm screen', 'Less movement and no flashing', s.motion === 'reduced', (v) => setSettings({ motion: v ? 'reduced' : 'full' }))}
-        {toggle('Keep one colour theme', 'Stops the screen switching between light and dark', s.holdTheme, (v) => setSettings({ holdTheme: v }))}
+        {toggle('Dark screen', 'A dark background with light writing. Turn it off for a light screen.', s.theme === 'dark', (v) => setSettings({ theme: v ? 'dark' : 'light' }))}
         {s.mode === 'easy' &&
           toggle('Car drives itself', 'Off: you press GO and STOP. On: the car goes by itself and only stops for people and shelters.', s.assist === 'auto', (v) => setSettings({ assist: v ? 'auto' : 'steer' }))}
 

@@ -1,0 +1,44 @@
+asset or world file,screen,proposed alt,reason or check
+icons/baby_supplies.svg,Bag item asset,decorative,The adjacent item label identifies baby supplies. Confirm actual usage.
+icons/blanket.svg,Bag item asset,decorative,The adjacent item label identifies blanket. Confirm actual usage.
+icons/cash.svg,Bag item asset,decorative,The adjacent item label identifies cash. Confirm actual usage.
+icons/clothes.svg,Bag item asset,decorative,The adjacent item label identifies clothes. Confirm actual usage.
+icons/console.svg,Bag item asset,decorative,The adjacent item label identifies game console. Confirm actual usage.
+icons/documents.svg,Bag item asset,decorative,The adjacent item label identifies documents. Confirm actual usage.
+icons/first_aid.svg,Bag item asset,decorative,The adjacent item label identifies first-aid kit. Confirm actual usage.
+icons/flashlight.svg,Bag item asset,decorative,The adjacent item label identifies flashlight. Confirm actual usage.
+icons/food.svg,Bag item asset,decorative,The adjacent item label identifies ready-to-eat food. Confirm actual usage.
+icons/glasses.svg,Bag item asset,decorative,The adjacent item label identifies glasses. Confirm actual usage.
+icons/id_card.svg,Bag item asset,decorative,The adjacent item label identifies id card. Confirm actual usage.
+icons/laptop.svg,Bag item asset,decorative,The adjacent item label identifies laptop. Confirm actual usage.
+icons/lighter.svg,Bag item asset,decorative,The adjacent item label identifies lighter. Confirm actual usage.
+icons/map.svg,Bag item asset,decorative,The adjacent item label identifies paper map. Confirm actual usage.
+icons/mask.svg,Bag item asset,decorative,The adjacent item label identifies mask. Confirm actual usage.
+icons/medicine.svg,Bag item asset,decorative,The adjacent item label identifies medicine. Confirm actual usage.
+icons/pet.svg,Bag item asset,decorative,The adjacent item label identifies pet supplies. Confirm actual usage.
+icons/phone_cable.svg,Bag item asset,decorative,The adjacent item label identifies phone charging cable. Confirm actual usage.
+icons/photos.svg,Bag item asset,decorative,The adjacent item label identifies photo albums. Confirm actual usage.
+icons/plug.svg,Bag item asset,decorative,The adjacent item label identifies unplug devices. Confirm actual usage.
+icons/power_bank.svg,Bag item asset,decorative,The adjacent item label identifies portable phone charger. Confirm actual usage.
+icons/radio.svg,Bag item asset,decorative,The adjacent item label identifies radio. Confirm actual usage.
+icons/water.svg,Bag item asset,decorative,The adjacent item label identifies drinking water. Confirm actual usage.
+icons/whistle.svg,Bag item asset,decorative,The adjacent item label identifies whistle. Confirm actual usage.
+art/empty-leaderboard.svg,Status UI,decorative,Adjacent status text should communicate state.
+art/favicon.svg,Browser tab,Evac,Brand mark.
+art/how-to-01-easy-mode.svg,How to play,decorative,Same step already stated as adjacent text.
+art/how-to-02-choose-town.svg,How to play,decorative,Same step already stated as adjacent text.
+art/how-to-03-pack-bag.svg,How to play,decorative,Same step already stated as adjacent text.
+art/how-to-04-follow-road.svg,How to play,decorative,Same step already stated as adjacent text.
+art/how-to-05-hold-go.svg,How to play,decorative,Same step already stated as adjacent text.
+art/how-to-06-follow-arrow.svg,How to play,decorative,Same step already stated as adjacent text.
+art/how-to-07-give-a-ride.svg,How to play,decorative,Same step already stated as adjacent text.
+art/how-to-08-reach-shelter.svg,How to play,decorative,Same step already stated as adjacent text.
+art/offline.svg,Status UI,decorative,Adjacent status text should communicate state.
+art/saved.svg,Status UI,decorative,Adjacent status text should communicate state.
+thumbs/ellicott-city.webp,Home town card,decorative,"Adjacent town label identifies Ellicott City, MD."
+thumbs/hoboken.webp,Home town card,decorative,"Adjacent town label identifies Hoboken, NJ."
+thumbs/johnstown.webp,Home town card,decorative,"Adjacent town label identifies Johnstown, PA."
+thumbs/hyderabad-hussainsagar.webp,Home town card,decorative,"Adjacent town label identifies Hussain Sagar, Hyderabad."
+thumbs/hyderabad-musi.webp,Home town card,decorative,"Adjacent town label identifies Musi River, Hyderabad."
+thumbs/chennai-velachery.webp,Home town card,decorative,"Adjacent town label identifies Velachery, Chennai."
+thumbs/mumbai-mithi.webp,Home town card,decorative,"Adjacent town label identifies Mithi River, Mumbai."

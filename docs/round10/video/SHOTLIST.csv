@@ -1,0 +1,17 @@
+Shot,Seconds,Screen,Click path,Keep out of frame
+1,0–10,Ellicott City card,Home → Ellicott City tile,Personal browser tabs
+2,10–20,Home,Home → town choices,Typed address and browser profile
+3,20–30,Simulated road,Easy → Ellicott City → Leave home,Other accounts
+4,30–42,Easy mode selector,Home → Easy mode → Ellicott City,Other tabs
+5,42–54,Easy bag,Ellicott City → water → torch → medicines,Personal details
+6,54–66,Easy driving controls,Bag → Leave home,Desktop notifications
+7,66–78,Go and Stop,Easy drive → Go → wait for passenger cue → Stop,Private data
+8,78–90,Shelter and results,Easy drive → shelter → Results,Real player name
+9,90–105,Real town choices,Home → Ellicott City and Hussain Sagar,Capture map attribution
+10,105–120,Standard score and shop,Home → Standard mode → play → Results → Shop,Private data
+11,120–130,Public boards,Home → High scores → Easy mode → Standard mode,Private test-account data
+12,130–140,Test result,Authorized demo build → Results → save test name,Email and account identifier
+13,140–150,Renamed then removed test score,High scores → edit own fixture → save → delete,Other rows and private identifiers
+14,150–160,Offline launch,Disconnect venue hardware → start.bat → local URL,Device name and personal paths
+15,160–170,Offline saved town,Offline Home → Easy → saved town → Leave home,Login state
+16,170–180,Closing,Easy shelter → Home,Private details

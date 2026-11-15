@@ -1,0 +1,11 @@
+Role,OS,Browser,Feature,Who has it,Current evidence
+Judging computer,Windows 11,Edge or Chrome,Node-free offline start,Unassigned,NOT TESTED
+Clean compatibility PC,Windows 10,Edge,Node-free non-admin start,Unassigned,NOT TESTED
+Restricted computer,Windows school image,Edge,Policy and endpoint controls,Unassigned,NOT TESTED
+Older PC,Windows 10,Chrome,Frame rate and load time,Unassigned,NOT TESTED
+Additional independent PC,Windows 11,Firefox,Offline and input,Unassigned,NOT TESTED
+Apple laptop,macOS,Safari,Unix launch and VoiceOver Zoom,Unassigned,NOT TESTED
+Apple tablet,iPadOS,Safari,Touch and interruptions,Unassigned,NOT TESTED
+Android phone,Android,Chrome,390 px and soft keyboard,Unassigned,Emulation only
+QA lab,Linux,Chromium,Offline browser capture,QA runner,Recorded
+QA lab,Linux,PowerShell 7,Replacement listener,QA runner,Recorded

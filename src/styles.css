@@ -533,7 +533,7 @@ kbd {
 
 /* ============================ Round 2: theme, health, score, shop ============================ */
 
-/* Light mode (auto-switches with dark every 30 s). */
+/* Light mode (chosen in Comfort settings, "Dark screen"). */
 :root[data-theme='light'] {
   --bg: #eef3f8;
   --panel: #ffffff;

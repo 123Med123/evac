@@ -1,0 +1,25 @@
+cue,seconds,source peak,manifest gain,gain dB,loops,in-context listening
+rain_loop,7.80,-2.4 dB,0.55,-5.2,True,NOT TESTED
+water_rush_loop,9.50,-2.4 dB,0.48,-6.4,True,NOT TESTED
+engine_loop,7.33,-2.1 dB,0.42,-7.5,True,NOT TESTED
+thunder_1,7.50,-2.3 dB,0.75,-2.5,False,NOT TESTED
+thunder_2,4.60,-2.1 dB,0.68,-3.3,False,NOT TESTED
+thunder_3,10.00,-1.9 dB,0.68,-3.3,False,NOT TESTED
+splash_small,1.75,-2.6 dB,0.46,-6.7,False,NOT TESTED
+splash_big,5.00,-2.8 dB,0.72,-2.9,False,NOT TESTED
+wiper,0.53,-1.9 dB,0.4,-8.0,False,NOT TESTED
+door,0.65,-2.2 dB,0.65,-3.7,False,NOT TESTED
+wreck,2.62,-1.6 dB,0.75,-2.5,False,NOT TESTED
+siren_far,12.70,-2.2 dB,0.24,-12.4,True,NOT TESTED
+wind_loop,8.00,-2.3 dB,0.25,-12.0,True,NOT TESTED
+city_night_ambience_loop,8.00,-2.1 dB,0.23,-12.8,True,NOT TESTED
+crickets_loop,8.00,-2.0 dB,0.2,-14.0,True,NOT TESTED
+ui_click,0.12,-2.2 dB,0.38,-8.4,False,NOT TESTED
+coin,0.30,-2.3 dB,0.43,-7.3,False,NOT TESTED
+success_jingle,0.75,-2.3 dB,0.47,-6.6,False,NOT TESTED
+level_up,0.99,-1.9 dB,0.44,-7.1,False,NOT TESTED
+alarm_phone,1.23,-1.9 dB,0.46,-6.7,False,NOT TESTED
+car_horn,0.61,-1.9 dB,0.4,-8.0,False,NOT TESTED
+branch_crack,0.45,-2.2 dB,0.43,-7.3,False,NOT TESTED
+glass_break,0.80,-2.1 dB,0.43,-7.3,False,NOT TESTED
+heartbeat_loop,1.04,-2.1 dB,0.3,-10.5,True,NOT TESTED

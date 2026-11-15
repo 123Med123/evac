@@ -1,0 +1,44 @@
+{
+  "sha256": "536f022af0dbab3493f8e72a3cb5642662cf92bb34b21854c38eadd4b8143628",
+  "zipBytes": 5279331,
+  "extractedBytes": 16002915,
+  "extractSeconds": 0.256,
+  "directoryPermissions": [
+    [
+      "evac-offline\\app\\locales\\",
+      "0o0"
+    ]
+  ],
+  "noNode": [
+    1,
+    "Node.js is needed to run Evac offline. Install it from https://nodejs.org (one time, then no internet is needed)."
+  ],
+  "launch": {
+    "serverSeconds": 0.759,
+    "port": 5520,
+    "output": "Evac is running (no internet needed).\n  Open http://localhost:5520/ in Chrome, Edge or Firefox.\n  Press Ctrl+C in this window to stop.",
+    "missingStatus": 200,
+    "missingType": "text/html; charset=utf-8",
+    "urduStatus": 200,
+    "urduType": "application/json; charset=utf-8",
+    "opens": [
+      "http://localhost:5520/"
+    ],
+    "afterClose": "Connection refused"
+  },
+  "portCollision": {
+    "serverSeconds": 0.482,
+    "port": 5521,
+    "output": "Evac is running (no internet needed).\n  Open http://localhost:5520/ in Chrome, Edge or Firefox.\n  Press Ctrl+C in this window to stop.\n\n\n  Evac is running (no internet needed).\n  Open http://localhost:5521/ in Chrome, Edge or Firefox.\n  Press Ctrl+C in this window to stop.",
+    "missingStatus": 200,
+    "missingType": "text/html; charset=utf-8",
+    "urduStatus": 200,
+    "urduType": "application/json; charset=utf-8",
+    "opens": [
+      "http://localhost:5520/",
+      "http://localhost:5520/",
+      "http://localhost:5521/"
+    ],
+    "afterClose": "Connection refused"
+  }
+}

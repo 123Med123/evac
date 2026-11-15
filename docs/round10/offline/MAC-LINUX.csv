@@ -1,0 +1,3 @@
+Device,OS version,Node installed,Browser,Distribution,Extract All,Start result,Seconds to game visible,Windows warning,Antivirus,Terminal remained open,Browser opened automatically,5 min Easy with Wi-Fi off
+Linux runner,Linux x64,"Yes, v24.22.1",Headless Chromium,Attachment,Yes,PASS with Node / FAIL A-01 without Node,,Unavailable,NOT TESTED,Yes,xdg-open stub captured,Browser emulation only
+macOS,,,,,,NOT TESTED

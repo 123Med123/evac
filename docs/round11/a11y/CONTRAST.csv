@@ -1,0 +1,45 @@
+screen,theme,width,contrast setting,selector,foreground,resolved background,ratio,required,result
+account,dark,390,normal,".bits-blur > span[aria-hidden=""true""]:nth-child(1)",#0d1118,#070b12,1.04,4.5:1,FAIL — machine sample
+account-email-link,dark,390,normal,"span[aria-hidden=""true""]:nth-child(2)",#696e75,#070b12,3.83,4.5:1,FAIL — machine sample
+account-email-link,dark,390,normal,"span[aria-hidden=""true""]:nth-child(3)",#575b62,#070b12,2.88,4.5:1,FAIL — machine sample
+account-email-link,dark,390,normal,"span[aria-hidden=""true""]:nth-child(5)",#2b3037,#070b12,1.48,4.5:1,FAIL — machine sample
+account-email-link,dark,390,normal,"span[aria-hidden=""true""]:nth-child(6)",#13171e,#070b12,1.09,4.5:1,FAIL — machine sample
+account-guest,dark,390,normal,"span[aria-hidden=""true""]:nth-child(7)",#696e75,#070b12,3.83,4.5:1,FAIL — machine sample
+account-guest,dark,390,normal,"span[aria-hidden=""true""]:nth-child(8)",#575b62,#070b12,2.88,4.5:1,FAIL — machine sample
+account-guest,dark,390,normal,"span[aria-hidden=""true""]:nth-child(9)",#42464d,#070b12,2.07,4.5:1,FAIL — machine sample
+account-guest,dark,390,normal,"span[aria-hidden=""true""]:nth-child(10)",#2b3037,#070b12,1.48,4.5:1,FAIL — machine sample
+comfort,dark,390,normal,".bits-blur > span[aria-hidden=""true""]:nth-child(1)",#0d1118,#070b12,1.04,4.5:1,FAIL — machine sample
+comfort,dark,390,normal,".a11y-row:nth-child(9) > .a11y-switch[role=""switch""][type=""button""]",#ffffff,#1fa463,3.2,4.5:1,FAIL — machine sample
+guide,dark,390,normal,".bits-blur > span[aria-hidden=""true""]:nth-child(1)",#0d1118,#070b12,1.04,4.5:1,FAIL — machine sample
+scores,dark,390,normal,".bits-blur > span[aria-hidden=""true""]:nth-child(1)",#0d1118,#070b12,1.04,4.5:1,FAIL — machine sample
+home,light,768,normal,.home-kicker,#f2b705,#eef3f8,1.62,4.5:1,FAIL — machine sample
+account,light,768,normal,.home-kicker,#f2b705,#eef3f8,1.62,4.5:1,FAIL — machine sample
+account-email-link,light,768,normal,.home-kicker,#f2b705,#eef3f8,1.62,4.5:1,FAIL — machine sample
+account-email-link,light,768,normal,".bits-blur > span[aria-hidden=""true""]:nth-child(1)",#707a84,#eef3f8,3.91,4.5:1,FAIL — machine sample
+account-email-link,light,768,normal,"span[aria-hidden=""true""]:nth-child(2)",#7f8892,#eef3f8,3.22,4.5:1,FAIL — machine sample
+account-email-link,light,768,normal,"span[aria-hidden=""true""]:nth-child(3)",#9199a2,#eef3f8,2.58,4.5:1,FAIL — machine sample
+account-email-link,light,768,normal,"span[aria-hidden=""true""]:nth-child(5)",#b9c0c8,#eef3f8,1.64,4.5:1,FAIL — machine sample
+account-email-link,light,768,normal,"span[aria-hidden=""true""]:nth-child(6)",#d0d6dd,#eef3f8,1.31,4.5:1,FAIL — machine sample
+account-email-link,light,768,normal,"span[aria-hidden=""true""]:nth-child(7)",#e9eef3,#eef3f8,1.04,4.5:1,FAIL — machine sample
+account-guest,light,768,normal,.home-kicker,#f2b705,#eef3f8,1.62,4.5:1,FAIL — machine sample
+account-guest,light,768,normal,".bits-blur > span[aria-hidden=""true""]:nth-child(1)",#7e8892,#eef3f8,3.23,4.5:1,FAIL — machine sample
+account-guest,light,768,normal,"span[aria-hidden=""true""]:nth-child(2)",#9098a2,#eef3f8,2.61,4.5:1,FAIL — machine sample
+account-guest,light,768,normal,"span[aria-hidden=""true""]:nth-child(3)",#a3abb3,#eef3f8,2.08,4.5:1,FAIL — machine sample
+account-guest,light,768,normal,"span[aria-hidden=""true""]:nth-child(5)",#cfd5dc,#eef3f8,1.32,4.5:1,FAIL — machine sample
+account-guest,light,768,normal,"span[aria-hidden=""true""]:nth-child(6)",#e8edf2,#eef3f8,1.05,4.5:1,FAIL — machine sample
+comfort,light,768,normal,.home-kicker,#f2b705,#eef3f8,1.62,4.5:1,FAIL — machine sample
+comfort,light,768,normal,"span[aria-hidden=""true""]:nth-child(2)",#707a85,#eef3f8,3.9,4.5:1,FAIL — machine sample
+comfort,light,768,normal,"span[aria-hidden=""true""]:nth-child(3)",#808993,#eef3f8,3.17,4.5:1,FAIL — machine sample
+comfort,light,768,normal,"span[aria-hidden=""true""]:nth-child(5)",#a5adb5,#eef3f8,2.03,4.5:1,FAIL — machine sample
+comfort,light,768,normal,"span[aria-hidden=""true""]:nth-child(6)",#bac1c9,#eef3f8,1.62,4.5:1,FAIL — machine sample
+comfort,light,768,normal,"span[aria-hidden=""true""]:nth-child(7)",#d1d7de,#eef3f8,1.29,4.5:1,FAIL — machine sample
+comfort,light,768,normal,"span[aria-hidden=""true""]:nth-child(8)",#eaeff5,#eef3f8,1.03,4.5:1,FAIL — machine sample
+comfort,light,768,normal,".a11y-row:nth-child(9) > .a11y-switch[role=""switch""][type=""button""]",#ffffff,#1fa463,3.2,4.5:1,FAIL — machine sample
+guide,light,768,normal,.home-kicker,#f2b705,#eef3f8,1.62,4.5:1,FAIL — machine sample
+guide,light,768,normal,".bits-blur > span[aria-hidden=""true""]:nth-child(1)",#e8edf2,#eef3f8,1.05,4.5:1,FAIL — machine sample
+scores,light,768,normal,.home-kicker,#f2b705,#eef3f8,1.62,4.5:1,FAIL — machine sample
+scores,light,768,normal,".bits-blur > span[aria-hidden=""true""]:nth-child(1)",#e8edf2,#eef3f8,1.05,4.5:1,FAIL — machine sample
+bag,light,768,normal,.easy-kicker,#0b1623,#070b12,1.08,4.5:1,FAIL — machine sample
+bag,light,768,normal,h1,#0d1b2a,#070b12,1.13,3:1,FAIL — machine sample
+bag,light,768,normal,.easy-lead,#0b1623,#070b12,1.08,4.5:1,FAIL — machine sample
+comfort,dark,1280,normal,".a11y-row:nth-child(9) > .a11y-switch[role=""switch""][type=""button""]",#ffffff,#1fa463,3.2,4.5:1,FAIL — machine sample

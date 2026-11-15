@@ -41,7 +41,7 @@ Easy mode is an extra way to play for people who find the standard game fast or 
 - The car steers itself along a road that is safe from the water; you only choose **when to go and when to stop** (Space or Up arrow, or the big green GO button; Down arrow or the red STOP button).
 - Plain-language screen: one big arrow, one short sentence, large buttons, no jargon.
 - **Spoken help** uses the voices already on the computer (works offline); every spoken line is also on screen.
-- Comfort settings: text size, high contrast, calm screen (no motion or flashing), keep one colour theme, optionally let the car drive itself.
+- Comfort settings: text size, high contrast, calm screen (no motion or flashing), dark or light screen (it never switches by itself), optionally let the car drive itself.
 - Gentler rules: slower top speed, more time for rescues, the flood arrives more slowly, crashes and water do less damage, and the go-bag has no timer.
 - Keys: Space/Up go, Down stop, Esc pause, H help, M mute, V voice on/off, + and - text size.
 - **Ending a run:** a run used to end only when the car was wrecked. Now the player can choose **Finish and see my score** (in the pause menu in both modes, and as a button on the screen once a shelter has been reached). That opens the results, the score breakdown and **Save score** (found by testing the save flow end to end). In Easy mode, if the next person's road is already under water, the screen says "You are safe at the shelter" and offers Finish.

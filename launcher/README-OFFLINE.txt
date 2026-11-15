@@ -22,7 +22,7 @@ What needs the internet (and is simply switched off when you are offline):
   - The live weather line, sign-in, and the shared online high scores
 
 If start.bat does not work
-  - It first uses the PowerShell that comes with Windows. If your computer blocks that, it tries Node.js when it is installed.
+  - It first uses the PowerShell that comes with Windows (two different ways). If your computer blocks both, it tries Node.js when it is installed.
   - Another way: install Node.js once (https://nodejs.org), then double-click start.bat again, or run:  node serve.mjs
   - To use another port:  PowerShell:  $env:EVAC_PORT=8080 ; then run start.bat from the same window.
   - Use Chrome, Edge or Firefox. Your progress and settings are saved per address, so keep using http://localhost:5180 (the same port).

@@ -1,0 +1,22 @@
+Stop to give the person a ride.
+160 metres
+Go straight
+CAR HEALTH 100%
+SCORE
+4
+PEOPLE HELPED
+0
+FLOOD IS HIGHEST IN
+5:00
+▶
+Go
+Driving
+■
+Stop
+Down arrow
+Pause
+Esc
+Show controls
+H
+
+© OpenStreetMap contributors · Elevation: Mapzen Terrain Tiles (AWS Open Data)

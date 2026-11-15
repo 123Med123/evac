@@ -1,0 +1,92 @@
+[
+  {
+    "label": "How to play",
+    "w": 116,
+    "h": 40
+  },
+  {
+    "label": "Shop",
+    "w": 68,
+    "h": 40
+  },
+  {
+    "label": "High scores",
+    "w": 116,
+    "h": 40
+  },
+  {
+    "label": "Comfort settings",
+    "w": 154,
+    "h": 40
+  },
+  {
+    "label": "Sign in",
+    "w": 79,
+    "h": 40
+  },
+  {
+    "label": "Sign in or create an account",
+    "w": 254,
+    "h": 48
+  },
+  {
+    "label": "Easy mode\nThe car steers itself. You choose when to go and stop. Big buttons, spoken help, no rush.",
+    "w": 381,
+    "h": 142
+  },
+  {
+    "label": "Standard mode\nThe full game. You steer with the arrow keys and race the rising flood.",
+    "w": 381,
+    "h": 142
+  },
+  {
+    "label": "An address, or coordinates like 17.385, 78.487",
+    "w": 557,
+    "h": 56
+  },
+  {
+    "label": "Build my town",
+    "w": 167,
+    "h": 56
+  },
+  {
+    "label": "UNITED STATES\nEllicott City, MD\nFlash floods tore through Main Street in 2016 and 2018; in 2018 a creek rose five feet in 24 minutes.",
+    "w": 250,
+    "h": 529
+  },
+  {
+    "label": "UNITED STATES\nHoboken, NJ\nHurricane Sandy's storm surge flooded 80% of the city in 2012.",
+    "w": 250,
+    "h": 529
+  },
+  {
+    "label": "UNITED STATES\nJohnstown, PA\nIn 1889 a dam failure sent a flood wave down this valley into downtown.",
+    "w": 250,
+    "h": 529
+  },
+  {
+    "label": "INDIA\nHussain Sagar, Hyderabad\nExtreme rainfall hit Hyderabad and caused urban flooding on 13 October 2020.",
+    "w": 250,
+    "h": 556
+  },
+  {
+    "label": "INDIA\nMusi River, Hyderabad\nExplore a Musi riverside neighbourhood in a simulation inspired by the October 2020 Hyderabad floods.",
+    "w": 250,
+    "h": 556
+  },
+  {
+    "label": "INDIA\nVelachery, Chennai\nChennai and surrounding areas experienced severe flooding during heavy rain in early December 2015.",
+    "w": 250,
+    "h": 556
+  },
+  {
+    "label": "INDIA\nMithi River, Mumbai\nExceptionally heavy rainfall hit Mumbai’s suburbs on 26 July 2005.",
+    "w": 250,
+    "h": 509
+  },
+  {
+    "label": "GENERATED\nPractice valley\nA made-up river town. Great for learning the controls.",
+    "w": 250,
+    "h": 509
+  }
+]
