@@ -138,7 +138,7 @@ export function EasyHud({ data, shelterName, helpOpen, onGo, onStop, onPause, on
     <div className="easy-hud">
       <section className="easy-card easy-goal" aria-live="polite">
         <strong>{goal}</strong>
-        <span>{t('drive.distance', { n: metres })}</span>
+        {data.distanceM > 0 && <span>{t('drive.distance', { n: metres })}</span>}
         {!chasing && !data.unreachable && <span className="easy-sub">{shelterName}</span>}
         {data.unreachable && <span className="easy-sub">{EASY_TEXT.safeHereSub}</span>}
         {data.mission && data.mission.left >= 0 && <span className="easy-sub">Time left for this: {CLOCK(data.mission.left)}</span>}
