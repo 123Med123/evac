@@ -63,16 +63,23 @@ async function geocodeLoose(query: string): Promise<Place> {
 }
 
 async function streets(bbox: Bundle['bbox']): Promise<OsmElement[]> {
-  try {
-    return await fetchOsmFromApi(bbox);
-  } catch (first) {
-    // "Too dense" is a real answer, not an outage: don't wait on the backup service for it.
-    if (first instanceof DataError && first.code === 'EMPTY_AREA') throw first;
+  // The free public map service is sometimes slow or busy: try it twice, then the backup service.
+  let first: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      return await fetchOsm(bbox);
-    } catch {
-      throw first;
+      return await fetchOsmFromApi(bbox);
+    } catch (e) {
+      first = e;
+      // "Too dense" is a real answer, not an outage; "busy" will not clear in a second.
+      if (e instanceof DataError && (e.code === 'EMPTY_AREA' || e.code === 'RATE_LIMITED')) break;
+      if (attempt === 0) await new Promise((r) => setTimeout(r, 1500));
     }
+  }
+  if (first instanceof DataError && first.code === 'EMPTY_AREA') throw first;
+  try {
+    return await fetchOsm(bbox);
+  } catch {
+    throw first;
   }
 }
 

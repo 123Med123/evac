@@ -160,6 +160,6 @@ export async function fetchOsm(bbox: Bounds, signal?: AbortSignal): Promise<OsmE
     checkAbort(signal);
     return normalizeOsm(data);
   } catch (error) {
-    throw asDataError(error, "Could not load the streets and buildings. Check your connection or try a demo town.", signal);
+    throw asDataError(error, "Could not load the streets and buildings. The free map service may be busy: try again in a minute, or play one of the saved towns below.", signal);
   }
 }

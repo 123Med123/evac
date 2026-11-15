@@ -31,7 +31,7 @@ export async function fetchOsmFromApi(bbox: Bundle['bbox'], signal?: AbortSignal
     checkAbort(signal);
     return xmlToElements(xml);
   } catch (error) {
-    throw asDataError(error, 'Could not load the streets and buildings. Check your connection or try a demo town.', signal);
+    throw asDataError(error, 'Could not load the streets and buildings. The free map service may be busy: try again in a minute, or play one of the saved towns below.', signal);
   }
 }
 
