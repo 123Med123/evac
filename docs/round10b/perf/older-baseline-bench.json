@@ -1,0 +1,1525 @@
+{
+  "url": "http://127.0.0.1:5541/",
+  "mode": "standard",
+  "town": "Ellicott City",
+  "results": [
+    {
+      "profile": {
+        "name": "unthrottled",
+        "cpu": 1,
+        "latency": 0,
+        "rate": -1
+      },
+      "browser": "HeadlessChrome/131.0.6778.0",
+      "offline": true,
+      "summary": {
+        "home": {
+          "readyMs": 123,
+          "requests": 6,
+          "bytes": 954588,
+          "javascriptBytes": 894974,
+          "audioRequests": 0,
+          "audioBytes": 0,
+          "failures": 0,
+          "pending": 0
+        },
+        "town": {
+          "readyMs": 718,
+          "requests": 43,
+          "bytes": 1745018,
+          "javascriptBytes": 0,
+          "audioRequests": 25,
+          "audioBytes": 1129129,
+          "failures": 1,
+          "pending": 0
+        },
+        "drive": {
+          "readyMs": 976,
+          "requests": 24,
+          "bytes": 3389505,
+          "javascriptBytes": 0,
+          "audioRequests": 0,
+          "audioBytes": 0,
+          "failures": 0,
+          "pending": 0
+        }
+      },
+      "requests": [
+        {
+          "phase": "home",
+          "host": "127.0.0.1:5541",
+          "path": "/",
+          "type": "Document",
+          "bytes": 929,
+          "pending": false,
+          "status": 200,
+          "mime": "text/html"
+        },
+        {
+          "phase": "home",
+          "host": "127.0.0.1:5541",
+          "path": "/assets/index-CnjYOkkM.js",
+          "type": "Script",
+          "bytes": 350138,
+          "pending": false,
+          "status": 200,
+          "mime": "text/javascript"
+        },
+        {
+          "phase": "home",
+          "host": "127.0.0.1:5541",
+          "path": "/assets/three-BSvKMBWi.js",
+          "type": "Script",
+          "bytes": 544836,
+          "pending": false,
+          "status": 200,
+          "mime": "text/javascript"
+        },
+        {
+          "phase": "home",
+          "host": "127.0.0.1:5541",
+          "path": "/assets/index-D8mbz5qO.css",
+          "type": "Stylesheet",
+          "bytes": 34157,
+          "pending": false,
+          "status": 200,
+          "mime": "text/css"
+        },
+        {
+          "phase": "home",
+          "host": "127.0.0.1:5541",
+          "path": "/assets/space-grotesk-latin-wght-normal-BhU9QXUp.woff2",
+          "type": "Font",
+          "bytes": 22478,
+          "pending": false,
+          "status": 200,
+          "mime": "font/woff2"
+        },
+        {
+          "phase": "home",
+          "host": "127.0.0.1:5541",
+          "path": "/demo/index.json",
+          "type": "Fetch",
+          "bytes": 2050,
+          "pending": false,
+          "status": 200,
+          "mime": "application/json"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/manifest.json",
+          "type": "Fetch",
+          "bytes": 5541,
+          "pending": false,
+          "status": 200,
+          "mime": "application/json"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/demo/ellicott-city.json",
+          "type": "Fetch",
+          "bytes": 605839,
+          "pending": false,
+          "status": 200,
+          "mime": "application/json"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/rain_loop.ogg",
+          "type": "Fetch",
+          "bytes": 116915,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/water_rush_loop.ogg",
+          "type": "Fetch",
+          "bytes": 112463,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/engine_loop.ogg",
+          "type": "Fetch",
+          "bytes": 80025,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/thunder_1.ogg",
+          "type": "Fetch",
+          "bytes": 101264,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/thunder_2.ogg",
+          "type": "Fetch",
+          "bytes": 68681,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/thunder_3.ogg",
+          "type": "Fetch",
+          "bytes": 147057,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/splash_small.ogg",
+          "type": "Fetch",
+          "bytes": 20246,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/splash_big.ogg",
+          "type": "Fetch",
+          "bytes": 76920,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/wiper.ogg",
+          "type": "Fetch",
+          "bytes": 7137,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/door.ogg",
+          "type": "Fetch",
+          "bytes": 7342,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/wreck.ogg",
+          "type": "Fetch",
+          "bytes": 44398,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/siren_far.ogg",
+          "type": "Fetch",
+          "bytes": 189695,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/wind_loop.ogg",
+          "type": "Fetch",
+          "bytes": 38780,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/city_night_ambience_loop.ogg",
+          "type": "Fetch",
+          "bytes": 23651,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/crickets_loop.ogg",
+          "type": "Fetch",
+          "bytes": 41278,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/ui_click.ogg",
+          "type": "Fetch",
+          "bytes": 4378,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/coin.ogg",
+          "type": "Fetch",
+          "bytes": 4496,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/success_jingle.ogg",
+          "type": "Fetch",
+          "bytes": 5631,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/level_up.ogg",
+          "type": "Fetch",
+          "bytes": 6178,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/alarm_phone.ogg",
+          "type": "Fetch",
+          "bytes": 6220,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/car_horn.ogg",
+          "type": "Fetch",
+          "bytes": 4634,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/branch_crack.ogg",
+          "type": "Fetch",
+          "bytes": 5270,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/glass_break.ogg",
+          "type": "Fetch",
+          "bytes": 6279,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/heartbeat_loop.ogg",
+          "type": "Fetch",
+          "bytes": 4650,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/demo/ellicott-city.flood.json",
+          "type": "Fetch",
+          "bytes": 2482,
+          "pending": false,
+          "status": 200,
+          "mime": "application/json"
+        },
+        {
+          "phase": "town",
+          "host": "api.open-meteo.com",
+          "path": "[external]",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": false,
+          "failed": "net::ERR_INTERNET_DISCONNECTED"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/water.svg",
+          "type": "Image",
+          "bytes": 508,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/food.svg",
+          "type": "Image",
+          "bytes": 518,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/flashlight.svg",
+          "type": "Image",
+          "bytes": 479,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/first_aid.svg",
+          "type": "Image",
+          "bytes": 494,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/medicine.svg",
+          "type": "Image",
+          "bytes": 483,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/power_bank.svg",
+          "type": "Image",
+          "bytes": 475,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/documents.svg",
+          "type": "Image",
+          "bytes": 530,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/cash.svg",
+          "type": "Image",
+          "bytes": 486,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/whistle.svg",
+          "type": "Image",
+          "bytes": 486,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/clothes.svg",
+          "type": "Image",
+          "bytes": 438,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/pet.svg",
+          "type": "Image",
+          "bytes": 706,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/console.svg",
+          "type": "Image",
+          "bytes": 531,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/photos.svg",
+          "type": "Image",
+          "bytes": 514,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/laptop.svg",
+          "type": "Image",
+          "bytes": 472,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/plug.svg",
+          "type": "Image",
+          "bytes": 448,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/house_b.glb",
+          "type": "Fetch",
+          "bytes": 55949,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/house_c.glb",
+          "type": "Fetch",
+          "bytes": 67629,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/apartment_5.glb",
+          "type": "Fetch",
+          "bytes": 152170,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/shop_row.glb",
+          "type": "Fetch",
+          "bytes": 56161,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/school.glb",
+          "type": "Fetch",
+          "bytes": 61953,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/hospital.glb",
+          "type": "Fetch",
+          "bytes": 131118,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/place_of_worship.glb",
+          "type": "Fetch",
+          "bytes": 43085,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/fire_station.glb",
+          "type": "Fetch",
+          "bytes": 40577,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/shelter.glb",
+          "type": "Fetch",
+          "bytes": 119198,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/sandbags.glb",
+          "type": "Fetch",
+          "bytes": 134702,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/streetlight.glb",
+          "type": "Fetch",
+          "bytes": 70737,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/barricade.glb",
+          "type": "Fetch",
+          "bytes": 120778,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/person_red.glb",
+          "type": "Fetch",
+          "bytes": 330346,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/tree_b.glb",
+          "type": "Fetch",
+          "bytes": 286658,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/tree_a.glb",
+          "type": "Fetch",
+          "bytes": 286646,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/truck.glb",
+          "type": "Fetch",
+          "bytes": 132866,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/bus.glb",
+          "type": "Fetch",
+          "bytes": 185866,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/ambulance.glb",
+          "type": "Fetch",
+          "bytes": 122462,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/taxi.glb",
+          "type": "Fetch",
+          "bytes": 89953,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/dog.glb",
+          "type": "Fetch",
+          "bytes": 142474,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/traffic_light.glb",
+          "type": "Fetch",
+          "bytes": 55433,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/bush.glb",
+          "type": "Fetch",
+          "bytes": 27673,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/reeds.glb",
+          "type": "Fetch",
+          "bytes": 26741,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/car.glb",
+          "type": "Fetch",
+          "bytes": 648330,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        }
+      ]
+    },
+    {
+      "profile": {
+        "name": "slow4g-cpu4",
+        "cpu": 4,
+        "latency": 150,
+        "rate": 200000
+      },
+      "browser": "HeadlessChrome/131.0.6778.0",
+      "offline": true,
+      "summary": {
+        "home": {
+          "readyMs": 5482,
+          "requests": 6,
+          "bytes": 954588,
+          "javascriptBytes": 894974,
+          "audioRequests": 0,
+          "audioBytes": 0,
+          "failures": 0,
+          "pending": 0
+        },
+        "town": {
+          "readyMs": 11573,
+          "requests": 43,
+          "bytes": 1745018,
+          "javascriptBytes": 0,
+          "audioRequests": 25,
+          "audioBytes": 1129129,
+          "failures": 1,
+          "pending": 0
+        },
+        "drive": {
+          "readyMs": 1649,
+          "requests": 24,
+          "bytes": 325354,
+          "javascriptBytes": 0,
+          "audioRequests": 0,
+          "audioBytes": 0,
+          "failures": 0,
+          "pending": 18
+        }
+      },
+      "requests": [
+        {
+          "phase": "home",
+          "host": "127.0.0.1:5541",
+          "path": "/",
+          "type": "Document",
+          "bytes": 929,
+          "pending": false,
+          "status": 200,
+          "mime": "text/html"
+        },
+        {
+          "phase": "home",
+          "host": "127.0.0.1:5541",
+          "path": "/assets/index-CnjYOkkM.js",
+          "type": "Script",
+          "bytes": 350138,
+          "pending": false,
+          "status": 200,
+          "mime": "text/javascript"
+        },
+        {
+          "phase": "home",
+          "host": "127.0.0.1:5541",
+          "path": "/assets/three-BSvKMBWi.js",
+          "type": "Script",
+          "bytes": 544836,
+          "pending": false,
+          "status": 200,
+          "mime": "text/javascript"
+        },
+        {
+          "phase": "home",
+          "host": "127.0.0.1:5541",
+          "path": "/assets/index-D8mbz5qO.css",
+          "type": "Stylesheet",
+          "bytes": 34157,
+          "pending": false,
+          "status": 200,
+          "mime": "text/css"
+        },
+        {
+          "phase": "home",
+          "host": "127.0.0.1:5541",
+          "path": "/assets/space-grotesk-latin-wght-normal-BhU9QXUp.woff2",
+          "type": "Font",
+          "bytes": 22478,
+          "pending": false,
+          "status": 200,
+          "mime": "font/woff2"
+        },
+        {
+          "phase": "home",
+          "host": "127.0.0.1:5541",
+          "path": "/demo/index.json",
+          "type": "Fetch",
+          "bytes": 2050,
+          "pending": false,
+          "status": 200,
+          "mime": "application/json"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/manifest.json",
+          "type": "Fetch",
+          "bytes": 5541,
+          "pending": false,
+          "status": 200,
+          "mime": "application/json"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/demo/ellicott-city.json",
+          "type": "Fetch",
+          "bytes": 605839,
+          "pending": false,
+          "status": 200,
+          "mime": "application/json"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/rain_loop.ogg",
+          "type": "Fetch",
+          "bytes": 116915,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/water_rush_loop.ogg",
+          "type": "Fetch",
+          "bytes": 112463,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/engine_loop.ogg",
+          "type": "Fetch",
+          "bytes": 80025,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/thunder_1.ogg",
+          "type": "Fetch",
+          "bytes": 101264,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/thunder_2.ogg",
+          "type": "Fetch",
+          "bytes": 68681,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/thunder_3.ogg",
+          "type": "Fetch",
+          "bytes": 147057,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/splash_small.ogg",
+          "type": "Fetch",
+          "bytes": 20246,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/splash_big.ogg",
+          "type": "Fetch",
+          "bytes": 76920,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/wiper.ogg",
+          "type": "Fetch",
+          "bytes": 7137,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/door.ogg",
+          "type": "Fetch",
+          "bytes": 7342,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/wreck.ogg",
+          "type": "Fetch",
+          "bytes": 44398,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/siren_far.ogg",
+          "type": "Fetch",
+          "bytes": 189695,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/wind_loop.ogg",
+          "type": "Fetch",
+          "bytes": 38780,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/city_night_ambience_loop.ogg",
+          "type": "Fetch",
+          "bytes": 23651,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/crickets_loop.ogg",
+          "type": "Fetch",
+          "bytes": 41278,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/ui_click.ogg",
+          "type": "Fetch",
+          "bytes": 4378,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/coin.ogg",
+          "type": "Fetch",
+          "bytes": 4496,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/success_jingle.ogg",
+          "type": "Fetch",
+          "bytes": 5631,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/level_up.ogg",
+          "type": "Fetch",
+          "bytes": 6178,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/alarm_phone.ogg",
+          "type": "Fetch",
+          "bytes": 6220,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/car_horn.ogg",
+          "type": "Fetch",
+          "bytes": 4634,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/branch_crack.ogg",
+          "type": "Fetch",
+          "bytes": 5270,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/glass_break.ogg",
+          "type": "Fetch",
+          "bytes": 6279,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/audio/heartbeat_loop.ogg",
+          "type": "Fetch",
+          "bytes": 4650,
+          "pending": false,
+          "status": 200,
+          "mime": "audio/ogg"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/demo/ellicott-city.flood.json",
+          "type": "Fetch",
+          "bytes": 2482,
+          "pending": false,
+          "status": 200,
+          "mime": "application/json"
+        },
+        {
+          "phase": "town",
+          "host": "api.open-meteo.com",
+          "path": "[external]",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": false,
+          "failed": "net::ERR_INTERNET_DISCONNECTED"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/water.svg",
+          "type": "Image",
+          "bytes": 508,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/food.svg",
+          "type": "Image",
+          "bytes": 518,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/flashlight.svg",
+          "type": "Image",
+          "bytes": 479,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/first_aid.svg",
+          "type": "Image",
+          "bytes": 494,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/medicine.svg",
+          "type": "Image",
+          "bytes": 483,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/power_bank.svg",
+          "type": "Image",
+          "bytes": 475,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/documents.svg",
+          "type": "Image",
+          "bytes": 530,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/cash.svg",
+          "type": "Image",
+          "bytes": 486,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/whistle.svg",
+          "type": "Image",
+          "bytes": 486,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/clothes.svg",
+          "type": "Image",
+          "bytes": 438,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/pet.svg",
+          "type": "Image",
+          "bytes": 706,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/console.svg",
+          "type": "Image",
+          "bytes": 531,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/photos.svg",
+          "type": "Image",
+          "bytes": 514,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/laptop.svg",
+          "type": "Image",
+          "bytes": 472,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "town",
+          "host": "127.0.0.1:5541",
+          "path": "/icons/plug.svg",
+          "type": "Image",
+          "bytes": 448,
+          "pending": false,
+          "status": 200,
+          "mime": "image/svg+xml"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/house_b.glb",
+          "type": "Fetch",
+          "bytes": 55949,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/house_c.glb",
+          "type": "Fetch",
+          "bytes": 67629,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/apartment_5.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/shop_row.glb",
+          "type": "Fetch",
+          "bytes": 56161,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/school.glb",
+          "type": "Fetch",
+          "bytes": 61953,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/hospital.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/place_of_worship.glb",
+          "type": "Fetch",
+          "bytes": 43085,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/fire_station.glb",
+          "type": "Fetch",
+          "bytes": 40577,
+          "pending": false,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/shelter.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/sandbags.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true,
+          "status": 200,
+          "mime": "model/gltf-binary"
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/streetlight.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/barricade.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/person_red.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/tree_b.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/tree_a.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/truck.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/bus.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/ambulance.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/taxi.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/dog.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/traffic_light.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/bush.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/reeds.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true
+        },
+        {
+          "phase": "drive",
+          "host": "127.0.0.1:5541",
+          "path": "/models/car.glb",
+          "type": "Fetch",
+          "bytes": 0,
+          "pending": true
+        }
+      ]
+    }
+  ]
+}
