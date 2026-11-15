@@ -1,0 +1,132 @@
+{
+  "intro": {
+    "file": "intro.ogg",
+    "text": "हरे आश्रय तक जाएँ। चलने के लिए हरा चलें बटन या स्पेस बार दबाएँ। गाड़ी खुद मुड़ती है।",
+    "seconds": 7.005
+  },
+  "left": {
+    "file": "left.ogg",
+    "text": "आगे बाएँ मुड़ें।",
+    "seconds": 1.398
+  },
+  "right": {
+    "file": "right.ogg",
+    "text": "आगे दाएँ मुड़ें।",
+    "seconds": 1.364
+  },
+  "arrive": {
+    "file": "arrive.ogg",
+    "text": "आप बस पहुँचने वाले हैं।",
+    "seconds": 2.053
+  },
+  "stop": {
+    "file": "stop.ogg",
+    "text": "यहाँ रुकें।",
+    "seconds": 1.113
+  },
+  "noroad": {
+    "file": "noroad.ogg",
+    "text": "अभी कोई सुरक्षित रास्ता नहीं है। थोड़ी देर यहीं रुकें।",
+    "seconds": 3.905
+  },
+  "pickedup": {
+    "file": "pickedup.ogg",
+    "text": "आपके पड़ोसी गाड़ी में हैं। अब उन्हें आश्रय तक ले जाएँ।",
+    "seconds": 4.205
+  },
+  "delivered": {
+    "file": "delivered.ogg",
+    "text": "बहुत अच्छे। सभी सुरक्षित हैं।",
+    "seconds": 2.455
+  },
+  "arrived": {
+    "file": "arrived.ogg",
+    "text": "आप आश्रय तक पहुँच गए हैं। आप सुरक्षित हैं।",
+    "seconds": 3.293
+  },
+  "bump": {
+    "file": "bump.ogg",
+    "text": "हल्की टक्कर लगी। गाड़ी ठीक है। आगे चलें।",
+    "seconds": 3.505
+  },
+  "water": {
+    "file": "water.ogg",
+    "text": "सड़क पर पानी है। गाड़ी धीमी हो रही है।",
+    "seconds": 3.105
+  },
+  "lowhealth": {
+    "file": "lowhealth.ogg",
+    "text": "गाड़ी को नुकसान हुआ है। ध्यान से चलें।",
+    "seconds": 3.105
+  },
+  "voice_on": {
+    "file": "voice_on.ogg",
+    "text": "बोलकर मदद चालू है।",
+    "seconds": 1.894
+  },
+  "bag_intro": {
+    "file": "bag_intro.ogg",
+    "text": "अपना बैग भरें। घर छोड़ना पड़े तो जो सामान ले जाएँगे, उसे चुनें। समय की कोई सीमा नहीं है।",
+    "seconds": 7.105
+  },
+  "halfway": {
+    "file": "halfway.ogg",
+    "text": "आपने आधा रास्ता तय कर लिया है।",
+    "seconds": 2.752
+  },
+  "slow": {
+    "file": "slow.ogg",
+    "text": "धीरे और संभलकर चलें। आप अच्छा कर रहे हैं।",
+    "seconds": 3.705
+  },
+  "turnaround": {
+    "file": "turnaround.ogg",
+    "text": "इस सड़क पर बाढ़ का पानी है। हम दूसरा रास्ता लेंगे।",
+    "seconds": 3.905
+  },
+  "thanks": {
+    "file": "thanks.ogg",
+    "text": "मदद करने के लिए धन्यवाद।",
+    "seconds": 2.327
+  },
+  "time_ok": {
+    "file": "time_ok.ogg",
+    "text": "अभी काफ़ी समय है।",
+    "seconds": 1.655
+  },
+  "time_low": {
+    "file": "time_low.ogg",
+    "text": "समय कम है। आगे चलें।",
+    "seconds": 2.024
+  },
+  "waiting": {
+    "file": "waiting.ogg",
+    "text": "जब तैयार हों, चलें बटन दबाएँ।",
+    "seconds": 2.681
+  },
+  "paused": {
+    "file": "paused.ogg",
+    "text": "खेल रुका हुआ है।",
+    "seconds": 1.469
+  },
+  "resume": {
+    "file": "resume.ogg",
+    "text": "फिर से सड़क पर हैं।",
+    "seconds": 1.668
+  },
+  "settings_saved": {
+    "file": "settings_saved.ogg",
+    "text": "आपकी सेटिंग सहेज दी गई है।",
+    "seconds": 2.325
+  },
+  "signed_in": {
+    "file": "signed_in.ogg",
+    "text": "आपने साइन इन कर लिया है।",
+    "seconds": 2.173
+  },
+  "score_saved": {
+    "file": "score_saved.ogg",
+    "text": "आपके अंक सहेज दिए गए हैं।",
+    "seconds": 2.165
+  }
+}

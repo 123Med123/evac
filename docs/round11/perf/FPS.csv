@@ -1,0 +1,4 @@
+renderer request,profile,game graphics preset,frames,sample seconds,mean fps,p95 frame ms
+ANGLE SwiftShader,baseline,unchanged,29,11.03,2.63,1066.7
+ANGLE SwiftShader,4x-slow4g,unchanged,26,10.3,2.52,466.7
+ANGLE SwiftShader,6x-slow4g,unchanged,28,10.65,2.63,1066.6

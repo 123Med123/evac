@@ -1,0 +1,132 @@
+{
+  "intro": {
+    "file": "intro.ogg",
+    "text": "Drive to the green shelter. Press the green GO button, or the space bar, to start driving. The car steers itself.",
+    "seconds": 7.005
+  },
+  "left": {
+    "file": "left.ogg",
+    "text": "Turn left ahead",
+    "seconds": 1.148
+  },
+  "right": {
+    "file": "right.ogg",
+    "text": "Turn right ahead",
+    "seconds": 1.053
+  },
+  "arrive": {
+    "file": "arrive.ogg",
+    "text": "Nearly there",
+    "seconds": 0.843
+  },
+  "stop": {
+    "file": "stop.ogg",
+    "text": "Stop here",
+    "seconds": 0.852
+  },
+  "noroad": {
+    "file": "noroad.ogg",
+    "text": "No safe road right now. Wait here for a moment.",
+    "seconds": 2.892
+  },
+  "pickedup": {
+    "file": "pickedup.ogg",
+    "text": "Your neighbour is on board. Now take them to the shelter.",
+    "seconds": 2.985
+  },
+  "delivered": {
+    "file": "delivered.ogg",
+    "text": "Well done. Everyone is safe.",
+    "seconds": 1.846
+  },
+  "arrived": {
+    "file": "arrived.ogg",
+    "text": "You are at the shelter. You are safe.",
+    "seconds": 2.074
+  },
+  "bump": {
+    "file": "bump.ogg",
+    "text": "A gentle bump. The car is fine. Keep going.",
+    "seconds": 2.854
+  },
+  "water": {
+    "file": "water.ogg",
+    "text": "There is water on the road. The car is slowing down.",
+    "seconds": 2.905
+  },
+  "lowhealth": {
+    "file": "lowhealth.ogg",
+    "text": "The car is damaged. Take care.",
+    "seconds": 2.046
+  },
+  "voice_on": {
+    "file": "voice_on.ogg",
+    "text": "Spoken help is on.",
+    "seconds": 1.372
+  },
+  "bag_intro": {
+    "file": "bag_intro.ogg",
+    "text": "Pack your go-bag. Tick the things you would take if you had to leave now. There is no timer. Take your time.",
+    "seconds": 6.005
+  },
+  "halfway": {
+    "file": "halfway.ogg",
+    "text": "You are halfway there.",
+    "seconds": 1.215
+  },
+  "slow": {
+    "file": "slow.ogg",
+    "text": "Slow and steady. You are doing well.",
+    "seconds": 2.202
+  },
+  "turnaround": {
+    "file": "turnaround.ogg",
+    "text": "This road is flooded. We will take another way.",
+    "seconds": 2.725
+  },
+  "thanks": {
+    "file": "thanks.ogg",
+    "text": "Thank you for helping.",
+    "seconds": 1.302
+  },
+  "time_ok": {
+    "file": "time_ok.ogg",
+    "text": "There is plenty of time.",
+    "seconds": 1.352
+  },
+  "time_low": {
+    "file": "time_low.ogg",
+    "text": "Time is getting short. Keep going.",
+    "seconds": 2.046
+  },
+  "waiting": {
+    "file": "waiting.ogg",
+    "text": "Press GO when you are ready.",
+    "seconds": 1.493
+  },
+  "paused": {
+    "file": "paused.ogg",
+    "text": "The game is paused.",
+    "seconds": 1.214
+  },
+  "resume": {
+    "file": "resume.ogg",
+    "text": "Back on the road.",
+    "seconds": 1.082
+  },
+  "settings_saved": {
+    "file": "settings_saved.ogg",
+    "text": "Your settings are saved.",
+    "seconds": 1.373
+  },
+  "signed_in": {
+    "file": "signed_in.ogg",
+    "text": "You are signed in.",
+    "seconds": 1.063
+  },
+  "score_saved": {
+    "file": "score_saved.ogg",
+    "text": "Your score is saved.",
+    "seconds": 1.286
+  }
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "form": "mobile",
+    "run": 1,
+    "version": "13.6.0",
+    "url": "https://evac-xi.vercel.app/",
+    "error": null,
+    "scores": {
+      "performance": 1,
+      "accessibility": 0.96,
+      "best-practices": 1
+    }
+  },
+  {
+    "form": "mobile",
+    "run": 2,
+    "version": "13.6.0",
+    "url": "https://evac-xi.vercel.app/",
+    "error": null,
+    "scores": {
+      "performance": 1,
+      "accessibility": 0.96,
+      "best-practices": 1
+    }
+  },
+  {
+    "form": "mobile",
+    "run": 3,
+    "version": "13.6.0",
+    "url": "https://evac-xi.vercel.app/",
+    "error": null,
+    "scores": {
+      "performance": 1,
+      "accessibility": 0.96,
+      "best-practices": 1
+    }
+  },
+  {
+    "form": "desktop",
+    "run": 1,
+    "version": "13.6.0",
+    "url": "https://evac-xi.vercel.app/",
+    "error": null,
+    "scores": {
+      "performance": 1,
+      "accessibility": 0.96,
+      "best-practices": 1
+    }
+  },
+  {
+    "form": "desktop",
+    "run": 2,
+    "version": "13.6.0",
+    "url": "https://evac-xi.vercel.app/",
+    "error": null,
+    "scores": {
+      "performance": 1,
+      "accessibility": 0.96,
+      "best-practices": 1
+    }
+  },
+  {
+    "form": "desktop",
+    "run": 3,
+    "version": "13.6.0",
+    "url": "https://evac-xi.vercel.app/",
+    "error": null,
+    "scores": {
+      "performance": 1,
+      "accessibility": 0.96,
+      "best-practices": 1
+    }
+  }
+]

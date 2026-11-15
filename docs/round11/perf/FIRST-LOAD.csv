@@ -1,0 +1,10 @@
+profile,cpu slowdown,slow 4g,phase,checkpoint,elapsed seconds,requests started,completed by checkpoint,pending at checkpoint,failed,encoded bytes by checkpoint
+baseline,1,False,home,Easy mode selected with a bundled town visible,2.951,16,8,8,0,390156
+baseline,1,False,town,Go-bag loaded and accepted a selection,2.249,30,26,4,0,1241412
+baseline,1,False,drive,Easy drive GO control visible,18.899,25,25,0,0,414144
+4x-slow4g,4,True,home,Easy mode selected with a bundled town visible,2.962,16,8,8,0,390162
+4x-slow4g,4,True,town,Go-bag loaded and accepted a selection,8.272,31,30,1,0,1260087
+4x-slow4g,4,True,drive,Easy drive GO control visible,17.13,24,24,0,0,403322
+6x-slow4g,6,True,home,Easy mode selected with a bundled town visible,3.075,16,8,8,0,390186
+6x-slow4g,6,True,town,Go-bag loaded and accepted a selection,8.892,31,30,1,0,1260069
+6x-slow4g,6,True,drive,Easy drive GO control visible,16.938,24,24,0,0,403326

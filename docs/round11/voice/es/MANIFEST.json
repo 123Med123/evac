@@ -1,0 +1,132 @@
+{
+  "intro": {
+    "file": "intro.ogg",
+    "text": "Ve al refugio verde. Pulsa Avanzar o la barra espaciadora. El coche gira solo.",
+    "seconds": 4.805
+  },
+  "left": {
+    "file": "left.ogg",
+    "text": "Gira a la izquierda más adelante.",
+    "seconds": 2.13
+  },
+  "right": {
+    "file": "right.ogg",
+    "text": "Gira a la derecha más adelante.",
+    "seconds": 2.155
+  },
+  "arrive": {
+    "file": "arrive.ogg",
+    "text": "Ya casi llegas.",
+    "seconds": 1.269
+  },
+  "stop": {
+    "file": "stop.ogg",
+    "text": "Para aquí.",
+    "seconds": 0.698
+  },
+  "noroad": {
+    "file": "noroad.ogg",
+    "text": "Ahora no hay un camino seguro. Espera aquí un momento.",
+    "seconds": 3.105
+  },
+  "pickedup": {
+    "file": "pickedup.ogg",
+    "text": "Tu vecino ya está en el coche. Llévalo al refugio.",
+    "seconds": 3.205
+  },
+  "delivered": {
+    "file": "delivered.ogg",
+    "text": "Bien hecho. Todos están a salvo.",
+    "seconds": 2.042
+  },
+  "arrived": {
+    "file": "arrived.ogg",
+    "text": "Has llegado al refugio. Estás a salvo.",
+    "seconds": 2.329
+  },
+  "bump": {
+    "file": "bump.ogg",
+    "text": "Ha sido un golpe leve. El coche está bien. Sigue.",
+    "seconds": 2.831
+  },
+  "water": {
+    "file": "water.ogg",
+    "text": "Hay agua en la carretera. El coche va más despacio.",
+    "seconds": 3.105
+  },
+  "lowhealth": {
+    "file": "lowhealth.ogg",
+    "text": "El coche está dañado. Ve con cuidado.",
+    "seconds": 2.413
+  },
+  "voice_on": {
+    "file": "voice_on.ogg",
+    "text": "La ayuda por voz está activada.",
+    "seconds": 2.132
+  },
+  "bag_intro": {
+    "file": "bag_intro.ogg",
+    "text": "Prepara tu mochila de emergencia. Marca lo que llevarías si tuvieras que salir ahora. No hay prisa.",
+    "seconds": 5.805
+  },
+  "halfway": {
+    "file": "halfway.ogg",
+    "text": "Ya has recorrido la mitad del camino.",
+    "seconds": 2.192
+  },
+  "slow": {
+    "file": "slow.ogg",
+    "text": "Ve despacio y con cuidado. Lo estás haciendo bien.",
+    "seconds": 3.205
+  },
+  "turnaround": {
+    "file": "turnaround.ogg",
+    "text": "Esta carretera está inundada. Tomaremos otro camino.",
+    "seconds": 3.305
+  },
+  "thanks": {
+    "file": "thanks.ogg",
+    "text": "Gracias por ayudar.",
+    "seconds": 1.393
+  },
+  "time_ok": {
+    "file": "time_ok.ogg",
+    "text": "Hay tiempo de sobra.",
+    "seconds": 1.353
+  },
+  "time_low": {
+    "file": "time_low.ogg",
+    "text": "Queda poco tiempo. Sigue avanzando.",
+    "seconds": 2.189
+  },
+  "waiting": {
+    "file": "waiting.ogg",
+    "text": "Pulsa Avanzar cuando estés listo.",
+    "seconds": 2.184
+  },
+  "paused": {
+    "file": "paused.ogg",
+    "text": "El juego está en pausa.",
+    "seconds": 1.739
+  },
+  "resume": {
+    "file": "resume.ogg",
+    "text": "Ya estás de vuelta en la carretera.",
+    "seconds": 2.082
+  },
+  "settings_saved": {
+    "file": "settings_saved.ogg",
+    "text": "Se han guardado tus ajustes.",
+    "seconds": 1.857
+  },
+  "signed_in": {
+    "file": "signed_in.ogg",
+    "text": "Has iniciado sesión.",
+    "seconds": 1.5
+  },
+  "score_saved": {
+    "file": "score_saved.ogg",
+    "text": "Se ha guardado tu puntuación.",
+    "seconds": 1.834
+  }
+}

@@ -1,0 +1,476 @@
+{
+  "en": [
+    {
+      "id": "intro",
+      "seconds": 6.923174603174603,
+      "manifest": 7.005,
+      "channels": 1
+    },
+    {
+      "id": "left",
+      "seconds": 1.1479818594104307,
+      "manifest": 1.148,
+      "channels": 1
+    },
+    {
+      "id": "right",
+      "seconds": 1.0530612244897959,
+      "manifest": 1.053,
+      "channels": 1
+    },
+    {
+      "id": "arrive",
+      "seconds": 0.8316553287981859,
+      "manifest": 0.843,
+      "channels": 1
+    },
+    {
+      "id": "stop",
+      "seconds": 0.8417233560090703,
+      "manifest": 0.852,
+      "channels": 1
+    },
+    {
+      "id": "noroad",
+      "seconds": 2.892108843537415,
+      "manifest": 2.892,
+      "channels": 1
+    },
+    {
+      "id": "pickedup",
+      "seconds": 2.9852607709750565,
+      "manifest": 2.985,
+      "channels": 1
+    },
+    {
+      "id": "delivered",
+      "seconds": 1.84562358276644,
+      "manifest": 1.846,
+      "channels": 1
+    },
+    {
+      "id": "arrived",
+      "seconds": 2.0742403628117914,
+      "manifest": 2.074,
+      "channels": 1
+    },
+    {
+      "id": "bump",
+      "seconds": 2.854104308390023,
+      "manifest": 2.854,
+      "channels": 1
+    },
+    {
+      "id": "water",
+      "seconds": 2.9048979591836734,
+      "manifest": 2.905,
+      "channels": 1
+    },
+    {
+      "id": "lowhealth",
+      "seconds": 2.0458049886621317,
+      "manifest": 2.046,
+      "channels": 1
+    },
+    {
+      "id": "voice_on",
+      "seconds": 1.3717460317460317,
+      "manifest": 1.372,
+      "channels": 1
+    },
+    {
+      "id": "bag_intro",
+      "seconds": 5.985034013605442,
+      "manifest": 6.005,
+      "channels": 1
+    },
+    {
+      "id": "halfway",
+      "seconds": 1.2152834467120182,
+      "manifest": 1.215,
+      "channels": 1
+    },
+    {
+      "id": "slow",
+      "seconds": 2.202403628117914,
+      "manifest": 2.202,
+      "channels": 1
+    },
+    {
+      "id": "turnaround",
+      "seconds": 2.725079365079365,
+      "manifest": 2.725,
+      "channels": 1
+    },
+    {
+      "id": "thanks",
+      "seconds": 1.3020861678004536,
+      "manifest": 1.302,
+      "channels": 1
+    },
+    {
+      "id": "time_ok",
+      "seconds": 1.3521995464852608,
+      "manifest": 1.352,
+      "channels": 1
+    },
+    {
+      "id": "time_low",
+      "seconds": 2.045578231292517,
+      "manifest": 2.046,
+      "channels": 1
+    },
+    {
+      "id": "waiting",
+      "seconds": 1.4933333333333334,
+      "manifest": 1.493,
+      "channels": 1
+    },
+    {
+      "id": "paused",
+      "seconds": 1.2143310657596371,
+      "manifest": 1.214,
+      "channels": 1
+    },
+    {
+      "id": "resume",
+      "seconds": 1.0817687074829931,
+      "manifest": 1.082,
+      "channels": 1
+    },
+    {
+      "id": "settings_saved",
+      "seconds": 1.372607709750567,
+      "manifest": 1.373,
+      "channels": 1
+    },
+    {
+      "id": "signed_in",
+      "seconds": 1.062766439909297,
+      "manifest": 1.063,
+      "channels": 1
+    },
+    {
+      "id": "score_saved",
+      "seconds": 1.286122448979592,
+      "manifest": 1.286,
+      "channels": 1
+    }
+  ],
+  "hi": [
+    {
+      "id": "intro",
+      "seconds": 6.901723356009071,
+      "manifest": 7.005,
+      "channels": 1
+    },
+    {
+      "id": "left",
+      "seconds": 1.3978684807256236,
+      "manifest": 1.398,
+      "channels": 1
+    },
+    {
+      "id": "right",
+      "seconds": 1.3643083900226758,
+      "manifest": 1.364,
+      "channels": 1
+    },
+    {
+      "id": "arrive",
+      "seconds": 2.0532879818594103,
+      "manifest": 2.053,
+      "channels": 1
+    },
+    {
+      "id": "stop",
+      "seconds": 1.1127891156462586,
+      "manifest": 1.113,
+      "channels": 1
+    },
+    {
+      "id": "noroad",
+      "seconds": 3.8845351473922904,
+      "manifest": 3.905,
+      "channels": 1
+    },
+    {
+      "id": "pickedup",
+      "seconds": 4.143219954648526,
+      "manifest": 4.205,
+      "channels": 1
+    },
+    {
+      "id": "delivered",
+      "seconds": 2.4547392290249435,
+      "manifest": 2.455,
+      "channels": 1
+    },
+    {
+      "id": "arrived",
+      "seconds": 3.2932879818594105,
+      "manifest": 3.293,
+      "channels": 1
+    },
+    {
+      "id": "bump",
+      "seconds": 3.4369160997732426,
+      "manifest": 3.505,
+      "channels": 1
+    },
+    {
+      "id": "water",
+      "seconds": 3.030748299319728,
+      "manifest": 3.105,
+      "channels": 1
+    },
+    {
+      "id": "lowhealth",
+      "seconds": 3.0214965986394557,
+      "manifest": 3.105,
+      "channels": 1
+    },
+    {
+      "id": "voice_on",
+      "seconds": 1.8938321995464853,
+      "manifest": 1.894,
+      "channels": 1
+    },
+    {
+      "id": "bag_intro",
+      "seconds": 7.055102040816327,
+      "manifest": 7.105,
+      "channels": 1
+    },
+    {
+      "id": "halfway",
+      "seconds": 2.7519727891156465,
+      "manifest": 2.752,
+      "channels": 1
+    },
+    {
+      "id": "slow",
+      "seconds": 3.705124716553288,
+      "manifest": 3.705,
+      "channels": 1
+    },
+    {
+      "id": "turnaround",
+      "seconds": 3.853922902494331,
+      "manifest": 3.905,
+      "channels": 1
+    },
+    {
+      "id": "thanks",
+      "seconds": 2.3272562358276643,
+      "manifest": 2.327,
+      "channels": 1
+    },
+    {
+      "id": "time_ok",
+      "seconds": 1.654920634920635,
+      "manifest": 1.655,
+      "channels": 1
+    },
+    {
+      "id": "time_low",
+      "seconds": 2.024263038548753,
+      "manifest": 2.024,
+      "channels": 1
+    },
+    {
+      "id": "waiting",
+      "seconds": 2.681451247165533,
+      "manifest": 2.681,
+      "channels": 1
+    },
+    {
+      "id": "paused",
+      "seconds": 1.4691609977324263,
+      "manifest": 1.469,
+      "channels": 1
+    },
+    {
+      "id": "resume",
+      "seconds": 1.6681632653061225,
+      "manifest": 1.668,
+      "channels": 1
+    },
+    {
+      "id": "settings_saved",
+      "seconds": 2.3249433106575963,
+      "manifest": 2.325,
+      "channels": 1
+    },
+    {
+      "id": "signed_in",
+      "seconds": 2.1733786848072563,
+      "manifest": 2.173,
+      "channels": 1
+    },
+    {
+      "id": "score_saved",
+      "seconds": 2.165034013605442,
+      "manifest": 2.165,
+      "channels": 1
+    }
+  ],
+  "es": [
+    {
+      "id": "intro",
+      "seconds": 4.753424036281179,
+      "manifest": 4.805,
+      "channels": 1
+    },
+    {
+      "id": "left",
+      "seconds": 2.1295691609977325,
+      "manifest": 2.13,
+      "channels": 1
+    },
+    {
+      "id": "right",
+      "seconds": 2.1552834467120183,
+      "manifest": 2.155,
+      "channels": 1
+    },
+    {
+      "id": "arrive",
+      "seconds": 1.2690702947845804,
+      "manifest": 1.269,
+      "channels": 1
+    },
+    {
+      "id": "stop",
+      "seconds": 0.6866213151927437,
+      "manifest": 0.698,
+      "channels": 1
+    },
+    {
+      "id": "noroad",
+      "seconds": 3.0819047619047617,
+      "manifest": 3.105,
+      "channels": 1
+    },
+    {
+      "id": "pickedup",
+      "seconds": 3.1052607709750566,
+      "manifest": 3.205,
+      "channels": 1
+    },
+    {
+      "id": "delivered",
+      "seconds": 2.0420861678004534,
+      "manifest": 2.042,
+      "channels": 1
+    },
+    {
+      "id": "arrived",
+      "seconds": 2.328888888888889,
+      "manifest": 2.329,
+      "channels": 1
+    },
+    {
+      "id": "bump",
+      "seconds": 2.830748299319728,
+      "manifest": 2.831,
+      "channels": 1
+    },
+    {
+      "id": "water",
+      "seconds": 3.0542857142857143,
+      "manifest": 3.105,
+      "channels": 1
+    },
+    {
+      "id": "lowhealth",
+      "seconds": 2.4127437641723355,
+      "manifest": 2.413,
+      "channels": 1
+    },
+    {
+      "id": "voice_on",
+      "seconds": 2.1317460317460317,
+      "manifest": 2.132,
+      "channels": 1
+    },
+    {
+      "id": "bag_intro",
+      "seconds": 5.76249433106576,
+      "manifest": 5.805,
+      "channels": 1
+    },
+    {
+      "id": "halfway",
+      "seconds": 2.1923809523809523,
+      "manifest": 2.192,
+      "channels": 1
+    },
+    {
+      "id": "slow",
+      "seconds": 3.185578231292517,
+      "manifest": 3.205,
+      "channels": 1
+    },
+    {
+      "id": "turnaround",
+      "seconds": 3.2610884353741496,
+      "manifest": 3.305,
+      "channels": 1
+    },
+    {
+      "id": "thanks",
+      "seconds": 1.3926530612244898,
+      "manifest": 1.393,
+      "channels": 1
+    },
+    {
+      "id": "time_ok",
+      "seconds": 1.3534240362811791,
+      "manifest": 1.353,
+      "channels": 1
+    },
+    {
+      "id": "time_low",
+      "seconds": 2.1891156462585033,
+      "manifest": 2.189,
+      "channels": 1
+    },
+    {
+      "id": "waiting",
+      "seconds": 2.183673469387755,
+      "manifest": 2.184,
+      "channels": 1
+    },
+    {
+      "id": "paused",
+      "seconds": 1.739455782312925,
+      "manifest": 1.739,
+      "channels": 1
+    },
+    {
+      "id": "resume",
+      "seconds": 2.0820861678004534,
+      "manifest": 2.082,
+      "channels": 1
+    },
+    {
+      "id": "settings_saved",
+      "seconds": 1.8568707482993196,
+      "manifest": 1.857,
+      "channels": 1
+    },
+    {
+      "id": "signed_in",
+      "seconds": 1.5001814058956917,
+      "manifest": 1.5,
+      "channels": 1
+    },
+    {
+      "id": "score_saved",
+      "seconds": 1.833922902494331,
+      "manifest": 1.834,
+      "channels": 1
+    }
+  ]
+}
