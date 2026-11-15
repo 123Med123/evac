@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Evac: Team Study Guide</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1d1d1f; margin: 0; }
+  h1 { font-size: 30pt; letter-spacing: -0.03em; margin: 0 0 4pt; line-height: 1.05; }
+  h2 { font-size: 17pt; letter-spacing: -0.02em; margin: 0 0 8pt; padding-top: 4pt; border-top: 3pt solid #0071e3; page-break-before: always; }
+  h3 { font-size: 12pt; margin: 14pt 0 4pt; letter-spacing: -0.01em; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 8pt 16pt; padding: 0; }
+  li { margin: 0 0 3pt; }
+  code { font: 9pt/1.3 Consolas, Menlo, monospace; background: #f0f2f5; padding: 0 3pt; border-radius: 3pt; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 9.5pt; }
+  th, td { border: 0.6pt solid #cfd3da; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #f2f4f7; font-weight: 650; }
+  tr { page-break-inside: avoid; }
+  .cover { padding-top: 40mm; }
+  .sub { font-size: 14pt; color: #6e6e73; margin-bottom: 18pt; }
+  .box { background: #f2f7ff; border-left: 3pt solid #0071e3; padding: 6pt 9pt; margin: 6pt 0 10pt; border-radius: 3pt; }
+  .warn { background: #fff7ec; border-left: 3pt solid #ff9f0a; padding: 6pt 9pt; margin: 6pt 0 10pt; border-radius: 3pt; }
+  .small { font-size: 9pt; color: #6e6e73; }
+  .q { font-weight: 650; margin: 8pt 0 2pt; page-break-after: avoid; }
+  .a { margin: 0 0 6pt; }
+  pre { font: 8.5pt/1.35 Consolas, Menlo, monospace; background: #f6f7f9; border: 0.6pt solid #dde1e7; padding: 7pt; border-radius: 4pt; white-space: pre-wrap; margin: 4pt 0 10pt; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Evac<br>Team study guide</h1>
+  <p class="sub">Know your way out. Everything we need to present and answer questions: the project, the audience, the live demo, the source files and the likely questions.</p>
+  <p><b>Live game for judges:</b> https://evac-judges.vercel.app &nbsp;·&nbsp; <b>Same build:</b> https://evac-xi.vercel.app<br>
+  <b>Code:</b> github.com/123Med123/evac &nbsp;·&nbsp; <b>Offline version:</b> evac-offline.zip (extract, double-click start.bat)</p>
+  <div class="box"><b>Contents</b><br>
+  1. The project in one page &nbsp; 2. Target audience &nbsp; 3. The live demo, step by step &nbsp; 4. How it works (the big ideas)<br>
+  5. Source files: what every file does &nbsp; 6. What the judges asked for, and where to see it &nbsp; 7. 30 likely questions and answers<br>
+  8. Honest limits &nbsp; 9. Who says what</div>
+  <p class="small">Rule for every answer: say only what is true. If you do not know, say "I would have to check that file," then name the file. Two things to say plainly if asked: real older-player test sessions are planned but not done yet, and AI tools helped us write code.</p>
+</div>
+
+<h2>1. The project in one page</h2>
+<p><b>Evac</b> is a single-player 3D flood-evacuation game built from <b>real places</b>. You pack a go-bag, drive out along real streets while the flood rises, rescue a neighbour, reach a shelter, and get a printable family evacuation plan.</p>
+<div class="box"><b>The problem.</b> In a 2023 FEMA survey, only <b>31%</b> of people had learned their evacuation routes. When a flood warning arrives you have minutes. Emergency guides are long and hard to read, and most safety tools are not designed for older adults.</div>
+<h3>What it does</h3>
+<ul>
+<li><b>Any place on Earth:</b> type an address or coordinates and the game builds your real streets and terrain from OpenStreetMap (needs internet).</li>
+<li><b>Seven real flood towns saved inside the game</b> (work offline): Ellicott City MD (2016, 2018), Hoboken NJ (Hurricane Sandy 2012), Johnstown PA (1889 dam failure), Hussain Sagar and Musi River in Hyderabad (October 2020), Velachery in Chennai (December 2015), Mithi River in Mumbai (26 July 2005). Plus a made-up Practice valley for learning.</li>
+<li><b>Real flood data:</b> each town's water rise follows a curve built from real gauge or tide records (Johnstown 1889 is reconstructed, because no gauge existed).</li>
+<li><b>Easy mode (for people over 60):</b> the car steers itself; the player only presses big GO and STOP; spoken help with on-screen captions; large text; high-contrast option; calm screen (no motion); packing the bag has no timer; gentler damage. 10 languages (drafts).</li>
+<li><b>Standard mode:</b> you steer with the arrow keys and race the rising flood.</li>
+<li><b>Score:</b> built from named parts (distance, reaching a shelter, people rescued, go-bag choices, car condition) and shown as a breakdown. Easy and Standard have separate leaderboards.</li>
+<li><b>Database (Supabase):</b> high scores are saved online; a player can add, rename and delete their scores.</li>
+<li><b>Accounts:</b> email and password, an emailed link, or guest. Coins, shop items and best scores are saved.</li>
+<li><b>Offline:</b> runs from a zip with nothing to install on Windows; the hosted site also works offline after one visit.</li>
+</ul>
+<h3>Built with</h3>
+<p>React, TypeScript, Vite, three.js (3D), Supabase (database and sign-in), OpenStreetMap (maps), Mapzen terrain tiles (elevation), Open-Meteo (weather line), Vercel (hosting). 201 automated tests pass.</p>
+
+<h2>2. Target audience</h2>
+<h3>Who it is for</h3>
+<table>
+<tr><th style="width:24%">Group</th><th>Why them, and what Evac gives them</th></tr>
+<tr><td><b>Adults aged 60+ (main audience)</b></td><td>They are among the most at risk in floods and the least served by fast, twitchy games and long manuals. Easy mode removes the steering skill: the car drives itself and the player decides only when to go and stop, with big buttons, spoken help, captions, large text and no timer while packing.</td></tr>
+<tr><td><b>Families and caregivers</b></td><td>They can play together, then print the family evacuation plan and a go-bag checklist. A grandchild can set it up for a grandparent.</td></tr>
+<tr><td><b>People in flood-prone places</b></td><td>The game uses their own streets (any address) and seven real flood towns in the US and India, where floods really happened.</td></tr>
+<tr><td><b>Schools, teachers and local preparedness groups</b></td><td>A free, offline-capable classroom or community activity: no install on Windows, runs from a zip, no account needed.</td></tr>
+</table>
+<h3>Why a game, and why this design</h3>
+<ul>
+<li>People remember routes they have practised. Driving your own streets while the water rises makes the route concrete in a way a leaflet does not.</li>
+<li>Easy mode is a different <b>set of rules</b>, not a separate app: same towns, same flood, same goal (get out, help a neighbour). Standard mode stays for people who want the full challenge.</li>
+<li>Design choices for older players: autopilot steering, big GO/STOP buttons, voice plus captions, text size up to 175%, high contrast, calm screen, no timer in the bag, plain words, keyboard-only use, 10 languages, right-to-left for Urdu.</li>
+<li>Works without internet because floods knock out networks.</li>
+</ul>
+<div class="warn"><b>Honest evidence statement.</b> We built a full test-session kit for older adults (script, observation sheet, questionnaire), but <b>real sessions with people over 55 have not been run yet</b>. What we can show today: automated tests, an accessibility audit by machine, keyboard and screen checks, and a design built for the audience. Say this clearly.</div>
+
+<h2>3. The live demo, step by step</h2>
+<h3>Before you go on stage (2 minutes)</h3>
+<ol>
+<li>Open <b>https://evac-judges.vercel.app</b> in Chrome on the presenting computer, once, so it is cached. Reload and check Home looks right.</li>
+<li>Close other windows and tabs. Turn off notifications. Set the browser zoom to 100%.</li>
+<li>Have the offline zip extracted on the desktop and test that <code>start.bat</code> opens the game (backup plan).</li>
+<li>Know the shortcut: during a drive press <b>Esc</b>, then <b>Finish and see my score</b> to jump to the results without waiting for the whole route.</li>
+<li>Do not demo emailed sign-in links or password reset (email delivery is limited). Use <b>Continue as a guest</b>.</li>
+</ol>
+<h3>The 3-minute demo</h3>
+<table>
+<tr><th style="width:9%">Time</th><th style="width:38%">What you do (exact clicks)</th><th>What you say</th></tr>
+<tr><td>0:00</td><td>Home page is showing.</td><td>"This is Evac. Your real neighbourhood, a real flood, minutes to get out. Only 31% of people had learned their evacuation routes."</td></tr>
+<tr><td>0:15</td><td>Click <b>Easy mode</b> in the switch.</td><td>"First, Easy mode. It is made for people over sixty: the car steers itself, you only choose when to go and stop."</td></tr>
+<tr><td>0:30</td><td>Click the search box, type <code>17.5449, 78.3860</code>, press <b>Build my town</b> (about 5 to 15 seconds).</td><td>"We can build any place on Earth. This is near our school in Bachupally, made live from OpenStreetMap." <i>If it is slow or fails: click a saved town instead (Hoboken) and say "these seven real flood towns work with no internet".</i></td></tr>
+<tr><td>0:50</td><td>Bag screen: tick 3 items (water, important papers, medicines), press <b>Leave home</b>.</td><td>"There is no timer while packing. Medicines, papers and water are the real go-bag basics."</td></tr>
+<tr><td>1:05</td><td>Press <b>Enter</b> to skip the intro, then <b>GO</b>.</td><td>"I only press GO. The car plans a route that avoids the water and steers itself. The arrow and the voice tell me what is coming."</td></tr>
+<tr><td>1:25</td><td>When the screen says to stop for a person, press <b>STOP</b>, then <b>GO</b>.</td><td>"It asks me to stop to pick up my neighbour. Then I take them to the shelter."</td></tr>
+<tr><td>1:45</td><td>Press <b>Esc</b>, then <b>Finish and see my score</b>.</td><td>"To save time I will finish here." (Say "in a full run the car reaches the shelter first".)</td></tr>
+<tr><td>1:55</td><td>Results: point at the score breakdown. Type a name, press <b>Save score</b>.</td><td>"The score shows where every point came from. It is saved in a real Supabase database."</td></tr>
+<tr><td>2:15</td><td>Home, <b>High scores</b>: show the row, press <b>Rename</b>, then <b>Delete</b>.</td><td>"Players can add, rename and delete their own scores. Guests only touch their own rows."</td></tr>
+<tr><td>2:35</td><td><b>Comfort settings</b>: press <b>Bigger</b> text twice, switch <b>High contrast</b> on, close.</td><td>"Text up to 175%, high contrast, calm screen, ten languages."</td></tr>
+<tr><td>2:50</td><td>Show the offline folder (or say it).</td><td>"And it runs with no internet from a zip: double-click start.bat, nothing to install."</td></tr>
+</table>
+<p class="small">Delete the test score you saved before the next presentation (use the Delete button). Name test scores "QA-" so you recognise them.</p>
+<h3>If something goes wrong</h3>
+<table>
+<tr><th style="width:34%">Problem</th><th>What to do</th></tr>
+<tr><td>Typed place will not build, or is slow</td><td>The free map server may be busy. Say so honestly, click a saved town (Hoboken or Ellicott City) and continue. Saved towns never need the map server.</td></tr>
+<tr><td>Venue Wi-Fi is down</td><td>Open the offline zip with <code>start.bat</code> (http://localhost:5180). Everything in the demo works except typing a new address, weather, sign-in and shared scores.</td></tr>
+<tr><td>Car seems slow on screen</td><td>The 3D view needs a graphics chip. Press <b>Esc</b> then <b>Finish and see my score</b> to move on, and mention it runs on school laptops.</td></tr>
+<tr><td>Sound does not play</td><td>Browsers allow sound only after a click. Click once on the page. Captions on screen show every spoken line anyway.</td></tr>
+<tr><td>High scores shows "Could not load"</td><td>The database could not be reached: the game falls back to local scores. Say "if the database is down the game keeps working".</td></tr>
+<tr><td>A judge presses something unexpected</td><td>Press <b>Esc</b> for the pause menu, or reload. Settings and progress are saved in the browser.</td></tr>
+</table>
+<h3>If you have only 60 seconds</h3>
+<p>Home, click <b>Easy mode</b>, click <b>Ellicott City</b>, tick one item, <b>Leave home</b>, <b>Enter</b>, <b>GO</b>, let the car drive for 20 seconds while you say what it is doing, then <b>Esc</b>, <b>Finish and see my score</b>, and show the breakdown.</p>
+
+<h2>4. How it works (the big ideas)</h2>
+<pre>address / coordinates --search.ts--&gt; OpenStreetMap + terrain tiles --&gt; Bundle --+
+saved town JSON (public/demo) -------------------------------------------------+
+                                                                                v
+                   world/build.ts + world/setup.ts --&gt; World (road graph, buildings, flood model)
+                                                                                v
+   game/drive.ts (simulation) &lt;-- game/assist.ts (Easy autopilot) &lt;-- player presses GO / STOP
+                                                                                v
+        render/scene.ts (3D, three.js) + ui/DriveScreen.tsx + ui/EasyHud.tsx (what you see)
+                                                                                v
+   game/scoring.ts --&gt; highScores / supabaseScores --&gt; Supabase      game/plan.ts --&gt; printable plan</pre>
+<table>
+<tr><th style="width:22%">Idea</th><th>Plain explanation</th></tr>
+<tr><td><b>The Bundle</b></td><td>The map in one file: name, centre, bounding box, roads, buildings, water, shelters, and an elevation grid. Saved towns are baked Bundles; a typed address produces the same shape, so the game treats both alike.</td></tr>
+<tr><td><b>The World</b> (<code>src/world</code>)</td><td>Roads become a graph (junctions and road pieces) the car drives on. Buildings that overlap a road lane are dropped so cars never drive through houses. <code>setup.ts</code> makes any map fair: a start point, a reachable shelter, and flood timing that is neither impossible nor trivial. This code has no screen or 3D inside, so it is tested in Node.</td></tr>
+<tr><td><b>The flood</b> (<code>world/flood.ts</code>)</td><td>"Priority flood": for every cell of the terrain we precompute the lowest water height at which water from a river or sea can reach it. At any moment a cell is flooded if the current water level is above that. So water follows real terrain and reaches only places connected to the water. How fast the level rises comes from a real gauge or tide curve (<code>public/demo/&lt;town&gt;.flood.json</code>).</td></tr>
+<tr><td><b>The drive</b> (<code>game/drive.ts</code>)</td><td>A pure function: <code>stepDrive(world, state, input, dt)</code> returns the new state. The car is "on rails" on the road graph (you choose turns at junctions). Each step: move the car, rise the water, apply damage in deep water, check pickups and shelters, check the end conditions.</td></tr>
+<tr><td><b>Easy-mode autopilot</b> (<code>game/assist.ts</code>)</td><td>Plans a route that avoids water at the time the car will arrive; steers by pure pursuit (aim at a point ahead on the path); slows for corners, water, pickups and shelters; looks ahead for obstacles using the car's real collision test; un-sticks itself if it stops making progress. Easy rules: gentler damage, longer deadlines, a speed cap, a slower flood clock. Tests: a bot that only holds GO must reach a shelter in all seven towns without crashing.</td></tr>
+<tr><td><b>Scoring</b> (<code>game/scoring.ts</code>)</td><td>Named parts shown on the results screen: distance driven, reaching a shelter, people rescued, go-bag choices, car condition. Separate leaderboards for Easy and Standard.</td></tr>
+<tr><td><b>Scores database</b> (<code>highScores.ts</code>, <code>supabaseScores.ts</code>, <code>supabase/</code>)</td><td>Screens talk to a <code>ScoreRepository</code> interface (list, add, rename, delete). One version uses browser storage; the other talks to Supabase with plain <code>fetch</code>. The anon key is public by design: protection is <b>row-level security</b> in the database (everyone can read; guests add and change/delete only their own; signed-in players only their own; only the name can be changed). If Supabase is down the game falls back to local scores.</td></tr>
+<tr><td><b>Accounts</b> (<code>src/auth</code>)</td><td>Supabase Auth: email and password, an emailed link, or guest ("anonymous sign-in"). Coins, shop items and best scores are saved in a <code>profiles</code> table and merged with the local copy at sign-in so nothing is lost. A guest can add an email later to keep progress.</td></tr>
+<tr><td><b>Offline</b></td><td>(1) The zip: a small local web server (PowerShell compiling a C# server with the .NET that ships with Windows; Node or Python on Mac) serves the built game from your computer. (2) The hosted site's service worker saves the page and files after the first visit. Only new-address search, live weather, sign-in and shared scores need internet.</td></tr>
+<tr><td><b>Accessibility</b></td><td>Easy mode design plus settings: text 100 to 175%, high contrast, calm screen, light or dark, 10 languages, right-to-left for Urdu, spoken help with captions, keyboard-only use, dialogs that keep keyboard focus inside.</td></tr>
+<tr><td><b>Speed</b></td><td>All buildings are one merged 3D mesh, all roads one mesh, water is one shader, no post-processing, pixel ratio capped: so it runs on school laptops.</td></tr>
+</table>
+
+<h2>5. Source files: what every file does</h2>
+<h3>Top level</h3>
+<table>
+<tr><th style="width:27%">Path</th><th>What it does</th></tr>
+<tr><td><code>index.html</code>, <code>vite.config.ts</code>, <code>package.json</code></td><td>App entry and build settings. <code>npm run build</code> = typecheck (tsc) + Vite build + <code>scripts/warm-list.mjs</code> (list of files the offline cache downloads).</td></tr>
+<tr><td><code>public/</code></td><td>Files shipped as they are: <code>demo/</code> (7 towns + flood curves), <code>models/</code> (3D .glb: car, houses, people), <code>audio/</code> (sounds, <code>voice/</code> spoken clips), <code>thumbs/</code> (town pictures), <code>locales/simple/</code> (10 translations), <code>art/</code>, <code>sw.js</code> (service worker).</td></tr>
+<tr><td><code>scripts/</code></td><td><code>bake.ts</code> (download a town from OpenStreetMap into a JSON bundle under 4 MB), <code>flood-curves/</code> (build flood curves from gauge data), <code>make-release.mjs</code> (build the offline zip).</td></tr>
+<tr><td><code>launcher/</code></td><td>Offline launcher: <code>start.bat</code> runs <code>serve.ps1</code> (PowerShell + C# server), falling back to <code>serve-lite.ps1</code> (plain PowerShell), then <code>serve.mjs</code> (Node). <code>start.command</code> for Mac/Linux.</td></tr>
+<tr><td><code>supabase/</code></td><td><code>schema.sql</code> (scores table + rules), <code>accounts.sql</code> (profiles table + guest rules).</td></tr>
+<tr><td><code>docs/</code>, <code>handoff/</code></td><td>Guides, friend reports, this study guide; work packs for helpers.</td></tr>
+</table>
+<h3>src/: the game</h3>
+<table>
+<tr><th style="width:27%">File or folder</th><th>What it does</th></tr>
+<tr><td><code>main.tsx</code>, <code>App.tsx</code></td><td>Start-up. <code>App.tsx</code> is the screen state machine: start (Home) &rarr; loading &rarr; bag &rarr; drive &rarr; plan/results. Owns the wallet and account, calls everything else.</td></tr>
+<tr><td><code>contracts.ts</code></td><td>The shared types (Bundle, Wallet, PlanData and others).</td></tr>
+<tr><td><code>data/geocode.ts</code></td><td>Address to coordinates (Nominatim).</td></tr>
+<tr><td><code>data/osmApi.ts</code>, <code>data/overpass.ts</code></td><td>Download roads, buildings, water: main OSM map API, with Overpass as backup.</td></tr>
+<tr><td><code>data/terrain.ts</code></td><td>Elevation from terrain tiles (PNG decoded to heights).</td></tr>
+<tr><td><code>data/bundle.ts</code></td><td>Assemble and check a Bundle.</td></tr>
+<tr><td><code>data/weather.ts</code>, <code>offlineSearch.ts</code></td><td>Live weather line (Open-Meteo); search among saved towns with no internet.</td></tr>
+<tr><td><code>world/build.ts</code></td><td>Bundle to World: road graph, buildings (drops those on roads), water, shelters.</td></tr>
+<tr><td><code>world/setup.ts</code></td><td>Makes any map fair to play (start, reachable shelter, flood timing).</td></tr>
+<tr><td><code>world/flood.ts</code></td><td>The priority-flood model.</td></tr>
+<tr><td><code>world/route.ts</code>, <code>geo.ts</code>, <code>synthetic.ts</code>, <code>propsPlan.ts</code></td><td>Route finding; latitude/longitude to metres; the generated Practice valley; where trees, lights and cars go.</td></tr>
+<tr><td><code>game/drive.ts</code></td><td>The simulation step (car, water, damage, pickups, shelters, end).</td></tr>
+<tr><td><code>game/assist.ts</code></td><td>Easy-mode autopilot.</td></tr>
+<tr><td><code>game/scoring.ts</code>, <code>plan.ts</code></td><td>Score parts; builds the printable evacuation plan (routes with real flood timing).</td></tr>
+<tr><td><code>game/wallet.ts</code>, <code>shopItems.ts</code>, <code>bagItems.ts</code></td><td>Coins, shop rules and persistence; the 15 go-bag items.</td></tr>
+<tr><td><code>game/highScores.ts</code>, <code>supabaseScores.ts</code></td><td>Score interface + local storage; the Supabase version.</td></tr>
+<tr><td><code>game/sound.ts</code></td><td>Game sounds.</td></tr>
+<tr><td><code>render/scene.ts</code>, <code>buildings.ts</code>, <code>props.ts</code>, <code>townModels.ts</code>, <code>realism.ts</code></td><td>three.js: the 3D neighbourhood, merged building mesh, props, 3D models, procedural water, sky, rain and light.</td></tr>
+<tr><td><code>ui/DriveScreen.tsx</code></td><td>Mounts the 3D view, runs the game loop, handles keys, pause menu (Finish, Mute, Settings, Quit).</td></tr>
+<tr><td><code>ui/EasyHud.tsx</code></td><td>Easy HUD: big GO/STOP buttons, direction arrow, goal and distance, hints, captions.</td></tr>
+<tr><td><code>ui/WaterLine.tsx</code>, <code>useModalFocus.ts</code></td><td>The calm wave on Home; keeps keyboard focus inside dialogs and gives it back when closed.</td></tr>
+<tr><td><code>screens/Home.tsx</code></td><td>Start page: Easy/Standard switch, address search, saved towns, sign-in.</td></tr>
+<tr><td><code>screens/EasyBag.tsx</code>, <code>GoBag.tsx</code></td><td>Packing screens (Easy has no timer).</td></tr>
+<tr><td><code>screens/Scores.tsx</code>, <code>Account.tsx</code>, <code>Shop.tsx</code>, <code>HowTo.tsx</code>, <code>A11yPanel.tsx</code>, <code>PlanPage.tsx</code></td><td>High scores (list, rename, delete); account dialog; shop; how-to guide; Comfort settings; printable plan.</td></tr>
+<tr><td><code>auth/client.ts</code>, <code>auth.ts</code>, <code>profile.ts</code></td><td>Supabase client created only when needed; sign-in methods; saving and merging progress.</td></tr>
+<tr><td><code>a11y/settings.ts</code>, <code>i18n.ts</code>, <code>voice.ts</code>, <code>cues.ts</code>, <code>easyText.ts</code>, <code>easy.css</code></td><td>Comfort settings store; translations; spoken clips and captions; sound cues; Easy-mode wording; Easy-mode and accessibility styles.</td></tr>
+<tr><td><code>app/search.ts</code>, <code>coordinates.ts</code>, <code>offlineCache.ts</code>, <code>network.ts</code></td><td>Address or coordinates to Bundle (with one retry); reads coordinates in many formats; registers the service worker; online/offline status.</td></tr>
+<tr><td><code>*.test.ts</code></td><td>201 tests: world, flood, drive, Easy autopilot on all towns, scoring, scores, Supabase adapter, auth, coordinates, translations, and "nothing loads from the internet except allowed map services".</td></tr>
+</table>
+
+<h2>6. What the judges asked for, and where to see it</h2>
+<table>
+<tr><th style="width:26%">Requirement</th><th>Where to see it (30 seconds)</th><th style="width:28%">Code</th></tr>
+<tr><td><b>Junior:</b> accessibility twist, usable by a 60-year-old; add a mode without scrapping the game</td><td>Home &rarr; <b>Easy mode</b> &rarr; any town. Then <b>Comfort settings</b> (text size, contrast, calm screen).</td><td><code>game/assist.ts</code>, <code>ui/EasyHud.tsx</code>, <code>a11y/</code></td></tr>
+<tr><td><b>Junior:</b> works locally with no internet</td><td>Extract <code>evac-offline.zip</code>, double-click <code>start.bat</code>, turn Wi-Fi off, play a saved town.</td><td><code>launcher/</code>, <code>public/sw.js</code></td></tr>
+<tr><td><b>Senior:</b> high-score calculation</td><td>Finish a run &rarr; results screen shows the score breakdown.</td><td><code>game/scoring.ts</code></td></tr>
+<tr><td><b>Senior:</b> Supabase add, modify, delete</td><td>Save score &rarr; Home &rarr; <b>High scores</b> &rarr; Rename &rarr; Delete.</td><td><code>game/supabaseScores.ts</code>, <code>supabase/schema.sql</code></td></tr>
+<tr><td><b>Drop 3:</b> several sign-in methods saving progress and best scores</td><td>Sign in &rarr; email and password, emailed link, or guest. Coins and best scores shown after sign-in.</td><td><code>auth/</code>, <code>supabase/accounts.sql</code></td></tr>
+<tr><td>Better, less "vibe coded" start page</td><td>Home: one headline, an Easy/Standard switch, one search box, a swipeable row of real towns.</td><td><code>screens/Home.tsx</code>, <code>home.css</code></td></tr>
+<tr><td>One-minute video, everyone speaks</td><td><code>release/evac-video-60s-v2.mp4</code></td><td></td></tr>
+</table>
+
+<h2>7. 30 likely questions and answers</h2>
+<p class="small">Short, true answers. If you are unsure, name the file and say you would check it.</p>
+
+<p class="q">Who is Evac for?</p><p class="a">Mainly adults over 60 and their families, and anyone who lives somewhere that floods. Easy mode is built for older players; Standard mode is for everyone else.</p>
+<p class="q">Why a game and not a leaflet?</p><p class="a">People remember a route they have practised. Driving your real streets while the water rises makes the route concrete, and a printable plan comes out at the end.</p>
+<p class="q">Why does the car steer itself? Is that still a game?</p><p class="a">Yes. You still choose when to go and stop, what to pack, who to rescue and which shelter to reach, and you earn points. Easy mode lowers the physical skill needed, not the goal.</p>
+<p class="q">How did you test with older people?</p><p class="a">We built a full session kit (script, observation sheet, questionnaire) and ran automated and accessibility tests. Real sessions with older adults are planned and have not been run yet.</p>
+<p class="q">How do you get the map?</p><p class="a">From OpenStreetMap: Nominatim finds the place, the OSM map API (Overpass as backup) returns roads, buildings and water, and terrain tiles give elevation. Seven towns are saved inside the game so they work offline.</p>
+<p class="q">How is the flood simulated, and is it real?</p><p class="a">A priority-flood model on the terrain (water reaches only places connected to the water) driven by a water-level curve from real gauge or tide records. Johnstown 1889 is reconstructed. It is a game model, not an engineering simulation.</p>
+<p class="q">How does the Easy-mode autopilot work?</p><p class="a">It plans a flood-aware route, steers by pure pursuit, slows for corners, water, pickups and shelters, avoids obstacles with the car's real collision test, and un-sticks itself. <code>game/assist.ts</code>.</p>
+<p class="q">How do you stop cars driving through buildings?</p><p class="a">Buildings that overlap a road lane are removed when the world is built, and the autopilot looks ahead with the real collision test.</p>
+<p class="q">How is the score calculated?</p><p class="a">From named parts: distance driven, reaching a shelter, people rescued, go-bag choices and car condition. The results screen shows each part. <code>game/scoring.ts</code>.</p>
+<p class="q">Can someone cheat the leaderboard?</p><p class="a">The game runs in the browser, so a determined person could send a fake score. The database stops people editing others' rows or changing scores after saving; we do not claim it is cheat-proof.</p>
+<p class="q">Why Supabase and what is stored?</p><p class="a">The brief asked for it: Postgres, sign-in and row-level security. We store score rows, and for accounts an email, display name, coins, shop items, best scores and run count. Guest play stores no email.</p>
+<p class="q">Is the Supabase key a secret?</p><p class="a">The anon key is public by design. Protection comes from row-level security rules. The secret service key is not in the game.</p>
+<p class="q">What are the sign-in methods?</p><p class="a">Email and password, an emailed link, and guest. A guest can add an email later to keep progress.</p>
+<p class="q">What if Supabase is down?</p><p class="a">The game falls back to local scores and keeps working.</p>
+<p class="q">What happens with no internet?</p><p class="a">Saved towns, driving, shop, bag and local scores work. The game says what needs internet: new-address search, weather, sign-in, shared scores.</p>
+<p class="q">How does the offline zip work with nothing installed?</p><p class="a">On Windows, <code>start.bat</code> runs PowerShell, which compiles a small C# web server using the built-in .NET, serves the game on localhost and opens the browser. Mac and Linux use Node or Python.</p>
+<p class="q">Why does building a typed place sometimes fail?</p><p class="a">It depends on free public map servers that can be busy. We retry once and show a clear message; saved towns never depend on them.</p>
+<p class="q">What if a place has no shelter or road?</p><p class="a"><code>world/setup.ts</code> checks the map is playable; otherwise the game says so and suggests a saved town.</p>
+<p class="q">How big is the download?</p><p class="a">About 16 MB: the seven town files, 3D models and sounds. The start page is small; the 3D scene loads when a drive starts.</p>
+<p class="q">How do you keep the 3D fast?</p><p class="a">All buildings are one merged mesh, roads one mesh, water one shader, no post-processing, capped pixel ratio.</p>
+<p class="q">How is the code organised?</p><p class="a"><code>world</code> and <code>game</code> are pure logic (no screen), <code>render</code> is three.js, <code>screens</code> and <code>ui</code> are React, <code>auth</code> is sign-in, <code>a11y</code> is accessibility and translations.</p>
+<p class="q">How is it tested?</p><p class="a">201 automated tests (vitest), including a bot that holds only GO and must reach a shelter in every saved town, and a test that nothing loads from the internet except allowed map services.</p>
+<p class="q">Which parts did AI write?</p><p class="a">AI tools helped write much of the code, art and text. The team set the requirements, designed the experience, tested it and reviewed it.</p>
+<p class="q">Why seven towns, and why these?</p><p class="a">They are real flood events with public records: US and India, river, coast and dam failure. They show the game works for different kinds of floods.</p>
+<p class="q">Which languages are supported?</p><p class="a">Ten language drafts for the Easy-mode screens (Hindi, Telugu, Tamil, Bengali, Marathi, Gujarati, Kannada, Malayalam, Urdu, Spanish) plus English. No native speaker has reviewed them yet.</p>
+<p class="q">Does it work on phones and tablets?</p><p class="a">The layout adapts to phone width, but it is designed and tested mainly for laptops. We have not run a full test on real tablets or Safari.</p>
+<p class="q">Is it accessible by keyboard and screen reader?</p><p class="a">Keyboard use is supported and dialogs keep focus inside. A machine accessibility audit was run. A full screen-reader pass (VoiceOver) is not done yet.</p>
+<p class="q">What data sources and licences do you use?</p><p class="a">Map data &copy; OpenStreetMap contributors (ODbL); elevation from Mapzen terrain tiles; weather from Open-Meteo; flood levels from public gauge and tide records. Credits are on the Home page and in the repo.</p>
+<p class="q">What was the hardest part?</p><p class="a">Making the Easy-mode autopilot reliable on real, messy maps: roads through buildings, tight corners and floodwater all had to be handled, then proved with tests on every town.</p>
+<p class="q">What would you build next?</p><p class="a">Sessions with older players, native-speaker review of translations, more real towns, a better English voice and Safari and screen-reader testing.</p>
+<p class="q">What are the main risks you know about?</p><p class="a">Free map servers can be slow; translations are drafts; not yet tested on Safari or with real older players.</p>
+
+<h2>8. Honest limits (say these before a judge finds them)</h2>
+<ul>
+<li>Real test sessions with older adults are <b>not done yet</b> (kit ready).</li>
+<li>Building a new place depends on <b>free public map servers</b> that can be slow or busy.</li>
+<li>The ten translations are <b>drafts</b> with no native-speaker review.</li>
+<li>Emailed sign-in and password-reset links depend on Supabase's free email limits; guest and email-and-password are the safe ones to demo.</li>
+<li>Not yet tested on <b>Safari or macOS</b>, with <b>VoiceOver</b>, or on a second physical Windows computer for the offline zip.</li>
+<li>The flood is a <b>game model</b>, not an engineering simulation; Johnstown 1889 is reconstructed.</li>
+<li>AI tools helped build it; the team designed, tested and reviewed.</li>
+</ul>
+
+<h2>9. Who says what</h2>
+<table>
+<tr><th style="width:20%">Speaker</th><th>Topic</th><th style="width:24%">Read in this guide</th></tr>
+<tr><td><b>Speaker 1</b></td><td>The problem (31%), the idea, the target audience, real towns, where the map comes from.</td><td>Sections 1, 2 and the Bundle row of section 4</td></tr>
+<tr><td><b>Speaker 2</b></td><td>The game: drive, flood, rescue, shelter, plan; the Easy-mode autopilot. Runs the live demo.</td><td>Sections 3 and 4</td></tr>
+<tr><td><b>Speaker 3</b></td><td>Score, Supabase table and rules, accounts and guest, what is stored.</td><td>Section 4 (scoring, database, accounts), section 6</td></tr>
+<tr><td><b>Speaker 4</b></td><td>Accessibility, offline zip, tests, source files overview, honest limits, what is next.</td><td>Sections 5 and 8</td></tr>
+</table>
+<p class="small">Everyone reads section 7 (questions). If a question is about a file you do not know, say which folder it lives in (section 5) and that you would check the file.</p>
+
+</body>
+</html>
