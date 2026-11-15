@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useModalFocus } from '../ui/useModalFocus';
 import { MAX_NAME, getScoreRepository, type PlayMode, type ScoreEntry } from '../game/highScores';
 
 /**
@@ -27,6 +28,9 @@ export function Scores({ initialMode, userId, onClose }: { initialMode: PlayMode
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  const panelRef = useRef<HTMLDivElement>(null);
+  useModalFocus(panelRef);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -57,7 +61,7 @@ export function Scores({ initialMode, userId, onClose }: { initialMode: PlayMode
 
   return (
     <div className="a11y-backdrop">
-      <div className="scores-panel" role="dialog" aria-modal="true" aria-label="High scores">
+      <div className="scores-panel" role="dialog" aria-modal="true" aria-label="High scores" ref={panelRef}>
         <header>
           <h2>High scores</h2>
           <div className="scores-tabs" role="tablist">

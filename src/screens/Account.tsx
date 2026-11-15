@@ -15,6 +15,7 @@ import {
 } from '../auth/auth';
 import { useProfile } from '../auth/profile';
 import { useOnline } from '../app/network';
+import { useModalFocus } from '../ui/useModalFocus';
 
 /**
  * Sign in, create an account, or continue as a guest. Three ways in: email and password, an emailed link,
@@ -33,6 +34,8 @@ export function Account({ onClose }: { onClose: () => void }) {
   const auth = useAuth();
   const online = useOnline();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useModalFocus(panelRef);
 
   const closeNow = useRef(onClose);
   closeNow.current = onClose;
@@ -51,7 +54,7 @@ export function Account({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="a11y-backdrop">
-      <div className="a11y-panel account-panel" role="dialog" aria-modal="true" aria-label="Your account">
+      <div className="a11y-panel account-panel" role="dialog" aria-modal="true" aria-label="Your account" ref={panelRef}>
         {auth.recovery ? (
           <NewPassword busy={auth.busy} />
         ) : auth.status === 'off' ? (

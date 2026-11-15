@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../a11y/i18n';
+import { useModalFocus } from '../ui/useModalFocus';
 
 /**
  * A step-by-step "How to play" guide with one picture and one short sentence per step. Works with the
@@ -20,6 +21,8 @@ export function HowTo({ onClose }: { onClose: () => void }) {
   const t = useT();
   const [i, setI] = useState(0);
   const nextRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useModalFocus(panelRef);
   const closeNow = useRef(onClose);
   closeNow.current = onClose;
   const last = i === STEPS.length - 1;
@@ -40,7 +43,7 @@ export function HowTo({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="a11y-backdrop">
-      <div className="a11y-panel howto-panel" role="dialog" aria-modal="true" aria-label="How to play">
+      <div className="a11y-panel howto-panel" role="dialog" aria-modal="true" aria-label="How to play" ref={panelRef}>
         <h2>{t('howto.title')}</h2>
         <p className="howto-count" aria-live="polite">
           {t('howto.progress', { n: i + 1 })}

@@ -1,202 +1,539 @@
-/* Start screen. Colours come from the shared tokens, so it works in light, dark and high contrast. */
+/* Start screen. Quiet and Apple-like: system font, soft greys, one blue, plenty of air, one calm moving thing (the water line).
+   Colours are the page's own --h-* tokens; Easy mode swaps the font, and High contrast hands every colour back to the shared tokens. */
 .home {
-  position: relative;
+  --h-font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI Variable Display', 'Segoe UI', Roboto, 'Helvetica Neue', system-ui, sans-serif;
+  --h-bg: #000000;
+  --h-surface: #1c1c1e;
+  --h-thumb: #48484a;
+  --h-fill: rgb(255 255 255 / 0.12);
+  --h-ink: #f5f5f7;
+  --h-ink-2: #a1a1a6;
+  --h-line: rgb(255 255 255 / 0.14);
+  --h-blue: #0071e3;
+  --h-on-blue: #ffffff;
+  --h-blue-text: #2997ff;
+  --h-red: #ff6961;
+  --h-wave: 41 151 255;
+  --h-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 14px 34px rgb(0 0 0 / 0.35);
   min-height: 100vh;
-  padding: 0 clamp(16px, 4vw, 56px) 56px;
-  color: var(--ink);
-  background: var(--bg);
-  overflow: hidden;
-  isolation: isolate;
+  background: var(--h-bg);
+  color: var(--h-ink);
+  font-family: var(--h-font);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
 }
-.home > *:not(.bits-aurora) {
-  position: relative;
-  z-index: 1;
+:root[data-theme='light'] .home {
+  --h-bg: #f5f5f7;
+  --h-surface: #ffffff;
+  --h-thumb: #ffffff;
+  --h-fill: rgb(0 0 0 / 0.07);
+  --h-ink: #1d1d1f;
+  --h-ink-2: #6e6e73;
+  --h-line: rgb(0 0 0 / 0.1);
+  --h-blue-text: #0066cc;
+  --h-red: #d70015;
+  --h-wave: 0 113 227;
+  --h-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 14px 34px rgb(0 0 0 / 0.08);
 }
-.home-nav {
+:root[data-mode='easy'] .home {
+  --h-font: var(--font);
+}
+:root[data-contrast='high'] .home {
+  --h-bg: var(--bg);
+  --h-surface: var(--panel);
+  --h-thumb: var(--accent);
+  --h-fill: var(--panel-2);
+  --h-ink: var(--ink);
+  --h-ink-2: var(--ink);
+  --h-line: var(--ink);
+  --h-blue: var(--accent);
+  --h-on-blue: var(--bg);
+  --h-blue-text: var(--accent);
+  --h-red: var(--danger);
+}
+.home button,
+.home input {
+  font-family: inherit;
+}
+.home :focus-visible {
+  outline: 3px solid var(--h-blue-text);
+  outline-offset: 3px;
+}
+
+/* ---------- Top bar ---------- */
+.h-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--h-bg) 78%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--h-line);
+}
+.h-nav nav {
+  max-width: 1120px;
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 0 clamp(12px, 4vw, 32px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 18px 0;
+  gap: 0 12px;
 }
-.home-brand {
-  font-weight: 800;
-  letter-spacing: 0.28em;
-  font-size: 1.05rem;
+.h-brand {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
-.home-nav-actions {
+.h-nav-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 0 2px;
 }
-.home-nav-actions button,
-.home-chip {
-  min-height: 40px;
-  padding: 0 14px;
-  display: inline-flex;
-  align-items: center;
+.h-nav-links button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
-  background: color-mix(in srgb, var(--panel) 80%, transparent);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.95rem;
-  backdrop-filter: blur(8px);
-}
-.home-nav-actions button {
+  background: none;
+  color: var(--h-ink-2);
+  font-size: 15px;
   cursor: pointer;
+  transition: color 0.2s, background-color 0.2s;
+}
+.h-nav-links button:hover {
+  color: var(--h-ink);
+  background: var(--h-fill);
+}
+.h-nav-links .h-nav-account {
+  color: var(--h-blue-text);
   font-weight: 600;
 }
-.home-nav-actions button:hover {
-  border-color: var(--accent);
+
+/* ---------- Hero ---------- */
+.h-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(56px, 11vh, 120px) clamp(16px, 4vw, 32px) 160px;
+  text-align: center;
 }
-.home-hero {
-  max-width: 980px;
-  padding: clamp(28px, 7vh, 80px) 0 28px;
+.h-hero > :not(.h-water) {
+  position: relative;
+  z-index: 1;
 }
-.home-kicker {
-  margin: 0 0 10px;
-  color: var(--accent);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  font-size: 0.85rem;
+.h-water {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 240px;
+  pointer-events: none;
 }
-.home-hero h1 {
-  margin: 0;
-  font-size: clamp(2.6rem, 8vw, 5.6rem);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-}
-.home-tag {
-  margin: 16px 0 0;
-  font-size: clamp(1.1rem, 2.4vw, 1.6rem);
-  color: var(--ink-2);
-  max-width: 34ch;
-}
-.home-stats {
-  list-style: none;
-  margin: 28px 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 14px;
-}
-.home-stats li {
-  display: grid;
-  gap: 2px;
-  padding-left: 14px;
-  border-left: 3px solid var(--accent);
-}
-.home-stats strong {
-  font-size: 2rem;
-  line-height: 1.1;
-}
-.home-stats li > span {
-  color: var(--ink-2);
-  font-size: 0.95rem;
-  line-height: 1.35;
-}
-.home-block {
-  max-width: 1100px;
-  margin-top: 30px;
-}
-.home-block h2 {
+.h-eyebrow {
   margin: 0 0 12px;
-  font-size: 1.25rem;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--h-ink-2);
 }
-.home-block h3 {
-  margin: 26px 0 12px;
-  font-size: 1.05rem;
-  color: var(--ink-2);
-}
-.home-modes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 14px;
-}
-.home-modes .bits-spot {
-  display: grid;
-  gap: 6px;
-}
-.home-modes .bits-spot strong {
-  font-size: 1.3rem;
-}
-.home-modes .bits-spot > span {
-  color: var(--ink-2);
-  line-height: 1.4;
-}
-.home-search {
-  display: grid;
-  gap: 8px;
-  padding: 18px 20px;
-  border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
-  background: color-mix(in srgb, var(--panel) 86%, transparent);
-  backdrop-filter: blur(8px);
-}
-.home-search label {
+.home h1 {
+  margin: 0 auto;
+  font-size: clamp(44px, 9.5vw, 96px);
   font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  text-wrap: balance;
 }
-.home-search > div {
+.h-lead {
+  max-width: 40ch;
+  margin: 18px auto 0;
+  font-size: clamp(19px, 2.6vw, 28px);
+  line-height: 1.25;
+  color: var(--h-ink-2);
+  text-wrap: balance;
+}
+
+/* Easy / Standard: a segmented control, as on Apple's own screens. */
+.h-seg {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 40px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--h-fill);
+}
+.h-seg button {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  min-width: 156px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--h-ink-2);
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.h-seg button[aria-checked='true'] {
+  color: var(--h-ink);
+}
+:root[data-contrast='high'] .home .h-seg button[aria-checked='true'] {
+  color: var(--bg);
+}
+.h-seg-thumb {
+  position: absolute;
+  z-index: 0;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: var(--h-thumb);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.h-seg-thumb[data-pos='standard'] {
+  transform: translateX(100%);
+}
+.h-seg-note {
+  min-height: 3em;
+  max-width: 40ch;
+  margin: 14px auto 0;
+  font-size: 17px;
+  color: var(--h-ink-2);
+}
+
+/* Search: one pill, one button. */
+.h-search {
+  max-width: 640px;
+  margin: 32px auto 0;
+  text-align: left;
+}
+.h-search label {
+  display: block;
+  margin: 0 0 8px 22px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--h-ink-2);
+}
+.h-search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 22px;
+  border: 1px solid var(--h-line);
+  border-radius: 999px;
+  background: var(--h-surface);
+  box-shadow: var(--h-shadow);
+}
+.h-search-field:focus-within {
+  outline: 3px solid var(--h-blue-text);
+  outline-offset: 2px;
+}
+.h-search-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--h-ink);
+  font-size: 18px;
+}
+.h-search-field input::placeholder {
+  color: var(--h-ink-2);
+  opacity: 1;
+}
+.h-search-field button {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--h-blue);
+  color: var(--h-on-blue);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+.h-search-field button:hover {
+  filter: brightness(1.1);
+}
+.h-help {
+  margin: 12px 22px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--h-ink-2);
+}
+.h-error {
+  max-width: 640px;
+  margin: 16px auto 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--h-red);
+}
+.h-offline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 640px;
+  margin: 28px auto 0;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: var(--h-fill);
+  font-size: 15px;
+  text-align: left;
+}
+.h-offline img {
+  flex: none;
+}
+.h-welcome {
+  max-width: 640px;
+  margin: 28px auto 0;
+  font-size: 16px;
+  color: var(--h-ink-2);
+}
+.h-welcome p {
+  margin: 0;
+}
+.h-welcome strong,
+.h-welcome b {
+  color: var(--h-ink);
+}
+.h-welcome ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  justify-content: center;
+  gap: 4px 22px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
 }
-.home-search input {
-  flex: 1 1 280px;
-  min-height: 56px;
-  padding: 0 16px;
-  border-radius: 12px;
-  border: 2px solid color-mix(in srgb, var(--ink) 30%, transparent);
-  background: var(--bg);
-  color: var(--ink);
+.h-link {
+  padding: 10px 2px;
+  border: 0;
+  background: none;
+  color: var(--h-blue-text);
   font: inherit;
-  font-size: 1.05rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
-.home-search small {
-  color: var(--ink-2);
-  line-height: 1.4;
+.h-meta {
+  margin: 18px 0 0;
+  font-size: 14px;
+  color: var(--h-ink-2);
 }
-.home-towns {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 14px;
+
+/* ---------- Real towns: one swipeable row ---------- */
+.h-towns {
+  padding-top: clamp(56px, 9vw, 104px);
 }
-.home-towns > div {
-  display: grid;
+.h-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 32px);
 }
-.home-town {
-  display: grid;
+.home h2 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.h-section-head p {
+  margin: 8px 0 0;
+  font-size: 19px;
+  color: var(--h-ink-2);
+}
+.h-arrows {
+  display: flex;
+  gap: 8px;
+}
+.h-arrows button {
+  width: 44px;
+  height: 44px;
+  padding: 0 0 4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--h-fill);
+  color: var(--h-ink);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+.h-rail {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 28px max(20px, calc((100vw - 1120px) / 2 + 20px)) 40px;
+  scroll-padding-inline: max(20px, calc((100vw - 1120px) / 2 + 20px));
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.h-rail::-webkit-scrollbar {
+  display: none;
+}
+.h-card {
+  flex: 0 0 min(80vw, 340px);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  scroll-snap-align: start;
+  border: 1px solid var(--h-line);
+  border-radius: 24px;
+  background: var(--h-surface);
+  color: var(--h-ink);
+  font: inherit;
+  text-align: left;
+  box-shadow: var(--h-shadow);
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.h-card:hover {
+  transform: translateY(-4px);
+}
+.h-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--h-fill);
+}
+.h-card-body {
+  display: flex;
+  flex-direction: column;
   gap: 4px;
-  align-content: start;
+  padding: 18px 20px 22px;
+}
+.h-card-body em {
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--h-ink-2);
+}
+.h-card-body strong {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.h-card-body > span {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--h-ink-2);
+}
+.h-practice-art {
+  display: block;
+  aspect-ratio: 16 / 10;
+  color: var(--h-blue-text);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--h-blue-text) 14%, var(--h-surface)), var(--h-surface));
+}
+.h-practice-art svg {
+  display: block;
+  width: 100%;
   height: 100%;
 }
-.home-town em {
-  font-style: normal;
-  font-size: 0.78rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent);
+
+/* ---------- Why, in three plain lines ---------- */
+.h-statement {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: clamp(72px, 12vw, 140px) clamp(16px, 4vw, 32px) 24px;
+  text-align: center;
+}
+.h-big {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 56px);
   font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  text-wrap: balance;
 }
-.home-town strong {
-  font-size: 1.1rem;
+.h-big mark {
+  background: none;
+  color: var(--h-blue-text);
 }
-.home-town > span {
-  color: var(--ink-2);
-  font-size: 0.95rem;
-  line-height: 1.35;
+.h-sub {
+  margin: 20px 0 0;
+  font-size: clamp(19px, 2.4vw, 26px);
+  color: var(--h-ink-2);
 }
-.home-foot {
-  margin-top: 40px;
-  color: var(--ink-3);
-  font-size: 0.85rem;
+.h-features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 56px clamp(16px, 4vw, 32px) 24px;
 }
-:root[data-theme='light'] .home {
-  --aurora-a: #7cc0ff;
-  --aurora-b: #8be9c0;
-  --aurora-c: #c3b4ff;
+.h-features > div {
+  padding-top: 20px;
+  border-top: 1px solid var(--h-line);
+}
+.h-features h3 {
+  margin: 0 0 8px;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.h-features p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--h-ink-2);
+}
+.h-foot {
+  padding: 56px 16px 48px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--h-ink-2);
+}
+
+@media (max-width: 780px) {
+  .h-features {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .h-arrows {
+    display: none;
+  }
+  .h-seg {
+    width: min(100%, 380px);
+  }
+  .h-seg button {
+    min-width: 0;
+    padding: 0 12px;
+  }
+  .h-hero {
+    padding-bottom: 130px;
+  }
+}
+
+/* High contrast gives every input a box; inside the search pill the pill is the box. */
+:root[data-contrast='high'] .home .h-search-field input {
+  border: 0;
+  outline: 0;
 }

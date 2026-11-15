@@ -2,12 +2,15 @@ import { useEffect, useRef } from 'react';
 import { TEXT_SCALES, setSettings, useSettings } from '../a11y/settings';
 import { LANGUAGES, useT } from '../a11y/i18n';
 import { say } from '../a11y/voice';
+import { useModalFocus } from '../ui/useModalFocus';
 
 /** Comfort settings: text size, contrast, spoken help, calm motion. Reachable from the start screen and the pause menu. */
 export function A11yPanel({ onClose }: { onClose: () => void }) {
   const s = useSettings();
   const t = useT();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useModalFocus(panelRef);
   useEffect(() => {
     closeRef.current?.focus();
     const key = (e: KeyboardEvent) => {
@@ -38,7 +41,7 @@ export function A11yPanel({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="a11y-backdrop">
-      <div className="a11y-panel" role="dialog" aria-modal="true" aria-label="Comfort settings">
+      <div className="a11y-panel" role="dialog" aria-modal="true" aria-label="Comfort settings" ref={panelRef}>
         <h2>Comfort settings</h2>
         <p>These stay on this computer and work with no internet.</p>
 
@@ -48,11 +51,11 @@ export function A11yPanel({ onClose }: { onClose: () => void }) {
             <span>{Math.round(s.textScale * 100)} percent</span>
           </div>
           <div className="a11y-size">
-            <button type="button" onClick={smaller} disabled={idx === 0} aria-label="Smaller text">
-              A−
+            <button type="button" onClick={smaller} disabled={idx === 0}>
+              A− Smaller
             </button>
-            <button type="button" onClick={bigger} disabled={idx === TEXT_SCALES.length - 1} aria-label="Bigger text">
-              A+
+            <button type="button" onClick={bigger} disabled={idx === TEXT_SCALES.length - 1}>
+              A+ Bigger
             </button>
           </div>
         </div>
